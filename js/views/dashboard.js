@@ -142,6 +142,8 @@ window.FC = window.FC || {};
         .slice(0, 6);
       const xp = FC.store.getXpStats();
       const settings = FC.store.getSettings();
+      const cloud = FC.cloud?.getSnapshot?.() || { guest: true, admin: false };
+      const site = cloud.siteSettings || {};
       const achievements = FC.store.getAchievements();
       const unlockedCount = achievements.filter((a) => a.unlocked).length;
 
@@ -152,22 +154,63 @@ window.FC = window.FC || {};
       const days14 = FC.store.activityHistory(14);
       const reviewCount = g.due + g.learning;
 
+      const announcementHtml = site.announcement_enabled && (site.announcement_title || site.announcement_body)
+        ? `
+          <div class="announcement-banner announcement-banner--${esc(site.announcement_type || 'info')}">
+            <div class="announcement-banner__icon"><i data-lucide="megaphone"></i></div>
+            <div class="announcement-banner__body">
+              ${site.announcement_title ? `<strong>${esc(site.announcement_title)}</strong>` : ''}
+              ${site.announcement_body ? `<p>${esc(site.announcement_body)}</p>` : ''}
+            </div>
+          </div>`
+        : '';
+
+      const guestOrStatusBanner = cloud.banned
+        ? `
+          <div class="announcement-banner announcement-banner--danger">
+            <div class="announcement-banner__icon"><i data-lucide="ban"></i></div>
+            <div class="announcement-banner__body">
+              <strong>Tài khoản đang bị tạm khóa</strong>
+              <p>Tài khoản của bạn tạm thời không thể đồng bộ tiến trình lên máy chủ.</p>
+            </div>
+          </div>`
+        : cloud.guest
+          ? `
+            <div class="guest-banner">
+              <div class="guest-banner__info">
+                <span class="guest-banner__badge"><i data-lucide="user-x"></i>Chế độ Khách</span>
+                <p>Bạn có thể học thử tự do mọi tính năng, nhưng <strong>tiến trình sẽ không được lưu</strong> khi tải lại trang.</p>
+              </div>
+              <div class="guest-banner__actions">
+                <button type="button" class="btn btn--primary btn--sm" data-auth-open="login"><i data-lucide="log-in"></i>Đăng nhập / Tạo tài khoản</button>
+              </div>
+            </div>`
+          : '';
+
+      const avatarMarkup = cloud.hasSession && cloud.profile?.avatar_url
+        ? `<img src="${esc(cloud.profile.avatar_url)}" alt="Avatar" referrerpolicy="no-referrer" />`
+        : FC.art.avatar();
+
       document.title = 'ThreeStick Education — Bảng điều khiển học từ vựng';
 
       root.innerHTML = `
         <section class="dashboard">
+          ${announcementHtml}
+          ${guestOrStatusBanner}
+
           <!-- Khu vực 1, 2, 3: Profile + Daily Goal + Streak -->
           <div class="dash-top">
             <div class="card welcome-card">
-              <div class="welcome-card__avatar">${FC.art.avatar()}</div>
+              <div class="welcome-card__avatar">${avatarMarkup}</div>
               <div class="welcome-card__info">
                 <p class="welcome-card__greet">${timeGreeting()}</p>
-                <h1 class="welcome-card__name">${esc(settings.userName || 'Vocabulary Explorer')}</h1>
-                <p class="welcome-card__user">@${esc(settings.username || 'threestick_edu')}</p>
+                <h1 class="welcome-card__name">${esc(settings.userName || cloud.profile?.display_name || 'Vocabulary Explorer')}</h1>
+                <p class="welcome-card__user">@${esc(settings.username || cloud.profile?.username || 'threestick_edu')}${cloud.admin ? ' · <strong class="admin-tag">ADMIN</strong>' : ''}</p>
                 <div class="welcome-card__badges">
                   <span class="xp-pill"><i data-lucide="sparkles"></i>Level ${xp.level} · ${xp.xp.toLocaleString('vi-VN')} XP</span>
                   <span class="badge badge--success"><i data-lucide="check-circle-2"></i>${g.mastered} từ đã thuộc</span>
                   <a href="#/achievements" class="badge badge--purple"><i data-lucide="trophy"></i>${unlockedCount}/${achievements.length} thành tựu</a>
+                  ${cloud.admin ? '<a href="#/admin" class="badge badge--blue"><i data-lucide="shield"></i>Trang quản trị</a>' : ''}
                 </div>
               </div>
             </div>
@@ -210,10 +253,10 @@ window.FC = window.FC || {};
           <!-- Hero Banner -->
           <div class="hero-banner">
             <div class="hero-banner__content">
-              <span class="hero-banner__badge">✦ YOUR LEARNING JOURNEY</span>
+              <span class="hero-banner__badge">${esc(site.hero_badge || '✦ YOUR LEARNING JOURNEY')}</span>
               <h2 class="hero-banner__title">Chinh phục <span>${Math.max(5000, g.total).toLocaleString('vi-VN')} từ vựng</span> tiếng Anh</h2>
-              <p class="hero-banner__accent">Mỗi ngày tiến bộ một chút!</p>
-              <p class="hero-banner__desc">Học từ vựng thông minh, ghi nhớ lâu hơn với Flashcard 3D và thuật toán lặp lại ngắt quãng.</p>
+              <p class="hero-banner__accent">${esc(site.hero_accent || 'Mỗi ngày tiến bộ một chút!')}</p>
+              <p class="hero-banner__desc">${esc(site.hero_desc || 'Học từ vựng thông minh, ghi nhớ lâu hơn với Flashcard 3D và thuật toán lặp lại ngắt quãng.')}</p>
               <div class="hero-banner__actions">
                 <a href="#/adventure" class="btn btn--orange btn--lg"><i data-lucide="compass"></i>Phiêu lưu 66 Biomes</a>
                 <a href="#/study" class="btn btn--primary btn--lg"><i data-lucide="play"></i>Học Flashcard</a>
@@ -281,6 +324,12 @@ window.FC = window.FC || {};
     }
 
     root.addEventListener('click', (e) => {
+      const authOpen = e.target.closest('[data-auth-open]');
+      if (authOpen) {
+        FC.cloud?.openAuthModal?.(authOpen.dataset.authOpen || 'login');
+        return;
+      }
+
       const quickEl = e.target.closest('[data-quick]');
       if (!quickEl) return;
       const action = quickEl.dataset.quick;
@@ -305,9 +354,11 @@ window.FC = window.FC || {};
       }
     });
 
+    const unsubCloud = FC.cloud?.subscribe?.(() => render());
     render();
     return {
       destroy() {
+        unsubCloud?.();
         document.title = 'ThreeStick Education — Học từ vựng tiếng Anh phong cách Minecraft';
       },
     };

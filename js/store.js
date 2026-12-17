@@ -293,55 +293,137 @@ window.FC = window.FC || {};
 
   /* ---------------- Persistence ---------------- */
 
-  function load() {
+  function clearGuestStorage() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        const needUiUpgrade = !parsed.settings || parsed.settings.uiVersion !== 3;
-        const upgradedUsername =
-          needUiUpgrade && parsed.settings && parsed.settings.username === 'lexicard_pro'
-            ? 'threestick_edu'
-            : undefined;
-        state = {
-          version: STORAGE_VERSION,
-          decks: Array.isArray(parsed.decks) ? parsed.decks.map(hydrateDeck) : [],
-          dismissedTopics: Array.isArray(parsed.dismissedTopics) ? [...new Set(parsed.dismissedTopics)] : [],
-          stats: { ...defaultStats(), ...parsed.stats },
-          settings: {
-            ...defaultSettings(),
-            ...parsed.settings,
-            ...(needUiUpgrade ? { theme: 'dark', uiVersion: 3 } : {}),
-            ...(upgradedUsername ? { username: upgradedUsername } : {}),
-          },
-        };
-        if (!state.stats.masteredHistory) state.stats.masteredHistory = {};
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+    } catch (e) {}
+  }
 
-        const needCatalogSync = (state.settings.catalogVersion || 0) < CURRENT_CATALOG_VERSION;
-        if (needCatalogSync) {
-          syncTopicCatalog(null, false, { includeDismissed: false });
-          state.settings.catalogVersion = CURRENT_CATALOG_VERSION;
-        }
-        if (!localStorage.getItem(STORAGE_KEY) || needUiUpgrade || needCatalogSync || parsed.version !== STORAGE_VERSION) {
-          save();
-        }
+  function applyPublicSiteDefaults() {
+    const site = FC.cloud?.getSiteSettings?.();
+    if (!site || !state) return;
+    if (!FC.cloud?.isAuthenticated?.() && Number(site.default_daily_goal) >= 5) {
+      state.settings.dailyGoal = Number(site.default_daily_goal);
+    }
+  }
+
+  function syncCatalogOverrides(notify = true) {
+    if (!state || !FC.topicRegistry) return;
+    const topics = FC.topicRegistry.getTopics();
+    const dismissedSet = new Set(Array.isArray(state.dismissedTopics) ? state.dismissedTopics : []);
+
+    topics.forEach((topic) => {
+      if (dismissedSet.has(topic.id)) return;
+      let deck = findTopicDeck(topic);
+      if (!deck) {
+        deck = createDeckObject({
+          name: topic.deckName,
+          description: topic.description,
+          color: topic.color,
+          topicId: topic.id,
+          icon: topic.icon,
+        });
+        deck.cards = topic.cards.map((c) => createCatalogCard(topic.id, c));
+        state.decks.push(deck);
         return;
       }
-    } catch (err) {
-      console.warn('[ThreeStick Education] Không đọc được dữ liệu, khởi tạo lại.', err);
-    }
+
+      if (!deck.topicId) deck.topicId = topic.id;
+      const deletedSet = new Set(Array.isArray(deck.deletedCatalogWords) ? deck.deletedCatalogWords : []);
+      const baseMap = new Map(topic.cards.map((c) => [c.word.trim().toLowerCase(), c]));
+      const existingMap = new Map();
+
+      // Giữ nguyên tiến độ SRS, cập nhật nội dung thẻ catalog hoặc ẩn nếu Admin đã hide
+      deck.cards = deck.cards.filter((card) => {
+        const w = String(card.word || '').trim().toLowerCase();
+        const isCatalogId = String(card.id || '').startsWith(`cat:${topic.id}:`);
+        const base = baseMap.get(w);
+        if (!base) {
+          return !isCatalogId; // Chỉ xóa thẻ có id từ catalog gốc nếu bị Admin hide
+        }
+        if (isCatalogId) {
+          card.word = base.word;
+          card.ipa = normalizeIpa(base.ipa);
+          card.pos = normalizePos(base.pos);
+          card.meaning = base.meaning;
+          card.example = base.example;
+          card.exampleVi = base.exampleVi;
+        }
+        existingMap.set(w, card);
+        return true;
+      });
+
+      topic.cards.forEach((base) => {
+        const w = base.word.trim().toLowerCase();
+        if (deletedSet.has(w) || existingMap.has(w)) return;
+        deck.cards.push(createCatalogCard(topic.id, base));
+      });
+    });
+
+    if (notify) listeners.forEach((fn) => fn(state));
+  }
+
+  function load() {
+    // Chế độ Khách (chưa đăng nhập): luôn khởi tạo sạch trong RAM, không đọc/lưu tiến trình vào localStorage
+    clearGuestStorage();
     state = { version: STORAGE_VERSION, decks: seedDecks(), dismissedTopics: [], stats: defaultStats(), settings: defaultSettings() };
     syncTopicCatalog(null, false, { includeDismissed: false });
     state.settings.catalogVersion = CURRENT_CATALOG_VERSION;
-    save();
+    applyPublicSiteDefaults();
   }
 
-  function save() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeState(state)));
-    } catch (err) {
-      FC.utils.toast('Không thể lưu dữ liệu (bộ nhớ trình duyệt đầy?)', 'error');
+  function resetToGuest() {
+    clearGuestStorage();
+    state = { version: STORAGE_VERSION, decks: seedDecks(), dismissedTopics: [], stats: defaultStats(), settings: defaultSettings() };
+    syncTopicCatalog(null, false, { includeDismissed: false });
+    state.settings.catalogVersion = CURRENT_CATALOG_VERSION;
+    applyPublicSiteDefaults();
+    listeners.forEach((fn) => fn(state));
+  }
+
+  function loadFromRemote(parsed, profileInfo) {
+    if (parsed && Array.isArray(parsed.decks) && parsed.decks.length > 0) {
+      state = {
+        version: STORAGE_VERSION,
+        decks: parsed.decks.map(hydrateDeck),
+        dismissedTopics: Array.isArray(parsed.dismissedTopics) ? [...new Set(parsed.dismissedTopics)] : [],
+        stats: { ...defaultStats(), ...(parsed.stats || {}) },
+        settings: {
+          ...defaultSettings(),
+          ...(parsed.settings || {}),
+          uiVersion: 3,
+        },
+      };
+      if (!state.stats.masteredHistory) state.stats.masteredHistory = {};
+      if ((state.settings.catalogVersion || 0) < CURRENT_CATALOG_VERSION) {
+        syncTopicCatalog(null, false, { includeDismissed: false });
+        state.settings.catalogVersion = CURRENT_CATALOG_VERSION;
+      }
+      syncCatalogOverrides(false);
+    } else {
+      state = { version: STORAGE_VERSION, decks: seedDecks(), dismissedTopics: [], stats: defaultStats(), settings: defaultSettings() };
+      const site = FC.cloud?.getSiteSettings?.();
+      if (site && Number(site.default_daily_goal) >= 5) {
+        state.settings.dailyGoal = Number(site.default_daily_goal);
+      }
+      if (profileInfo) {
+        if (profileInfo.display_name) state.settings.userName = profileInfo.display_name;
+        if (profileInfo.username) state.settings.username = profileInfo.username;
+      }
+      syncTopicCatalog(null, false, { includeDismissed: false });
+      state.settings.catalogVersion = CURRENT_CATALOG_VERSION;
     }
+    listeners.forEach((fn) => fn(state));
+  }
+
+  const exportStateObject = () => serializeState(state);
+
+  function save() {
+    if (FC.cloud && typeof FC.cloud.isAuthenticated === 'function' && FC.cloud.isAuthenticated()) {
+      FC.cloud.scheduleSync?.();
+    }
+    // Khách không được lưu tiến trình xuống localStorage
     listeners.forEach((fn) => fn(state));
   }
 
@@ -691,6 +773,10 @@ window.FC = window.FC || {};
   FC.store = {
     DECK_COLORS,
     load,
+    loadFromRemote,
+    resetToGuest,
+    exportStateObject,
+    syncCatalogOverrides,
     subscribe,
     getDecks,
     getDeck,

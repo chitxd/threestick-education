@@ -15,6 +15,61 @@ window.FC = window.FC || {};
   ];
 
   function mount(root) {
+    function renderAccountCard() {
+      const cloud = FC.cloud?.getSnapshot?.() || { guest: true };
+      if (!cloud.hasSession) {
+        return `
+          <div class="card settings-card settings-card--full">
+            <div class="card__head">
+              <div>
+                <h2 class="card__title">Tài khoản & Đồng bộ đám mây</h2>
+                <p class="card__sub">Bạn đang dùng <strong>Chế độ Khách</strong> — tiến độ học sẽ không được lưu khi tải lại trang</p>
+              </div>
+              <span class="badge badge--warning">Khách · Không lưu</span>
+            </div>
+            <div class="settings-choices">
+              <button type="button" class="btn btn--primary" data-auth="login">
+                <i data-lucide="log-in"></i>Đăng nhập / Tạo tài khoản
+              </button>
+              <button type="button" class="btn btn--google" data-auth="google">
+                <i data-lucide="chrome"></i>Tiếp tục với Google
+              </button>
+            </div>
+          </div>`;
+      }
+
+      const email = cloud.user?.email || '';
+      const syncInfo = cloud.syncing
+        ? 'Đang đồng bộ lên Cloud...'
+        : cloud.lastSyncAt
+          ? `Đã đồng bộ lúc ${new Date(cloud.lastSyncAt).toLocaleTimeString('vi-VN')}`
+          : 'Tài khoản đã kết nối Cloud';
+
+      return `
+        <div class="card settings-card settings-card--full">
+          <div class="card__head">
+            <div>
+              <h2 class="card__title">Tài khoản: ${esc(email || cloud.profile?.display_name || 'Thành viên')}</h2>
+              <p class="card__sub">${esc(syncInfo)}</p>
+            </div>
+            <span class="badge ${cloud.admin ? 'badge--purple' : 'badge--success'}">
+              ${cloud.admin ? 'Quản trị viên (Admin)' : 'Thành viên · Đã bật lưu Cloud'}
+            </span>
+          </div>
+          <div class="settings-choices">
+            <button type="button" class="btn btn--primary" data-action="cloud-sync">
+              <i data-lucide="cloud-upload"></i>Đồng bộ ngay
+            </button>
+            ${cloud.admin
+              ? '<a href="#/admin" class="btn btn--secondary"><i data-lucide="shield"></i>Mở Trang quản trị Admin</a>'
+              : '<button type="button" class="btn btn--secondary" data-action="claim-admin"><i data-lucide="key-round"></i>Kích hoạt quyền Admin</button>'}
+            <button type="button" class="btn btn--danger" data-action="sign-out">
+              <i data-lucide="log-out"></i>Đăng xuất
+            </button>
+          </div>
+        </div>`;
+    }
+
     function render() {
       const s = FC.store.getSettings();
       document.title = 'Cài đặt — ThreeStick Education';
@@ -25,11 +80,12 @@ window.FC = window.FC || {};
             <div>
               <span class="eyebrow">TÙY CHỈNH HỆ THỐNG</span>
               <h1 class="page-title">Cài đặt & Hồ sơ</h1>
-              <p class="page-subtitle">Cá nhân hóa mục tiêu học tập, giọng đọc và sao lưu dữ liệu của bạn.</p>
+              <p class="page-subtitle">Quản lý tài khoản đám mây, mục tiêu học tập, giọng đọc và sao lưu dữ liệu của bạn.</p>
             </div>
           </header>
 
           <div class="settings-grid">
+            ${renderAccountCard()}
             <form class="card settings-card" id="profile-form">
               <div class="card__head">
                 <div>
@@ -114,7 +170,7 @@ window.FC = window.FC || {};
               <div class="card__head">
                 <div>
                   <h2 class="card__title">Quản lý dữ liệu & Sao lưu</h2>
-                  <p class="card__sub">Toàn bộ dữ liệu được lưu cục bộ trong <code>LocalStorage</code></p>
+                  <p class="card__sub">Tiến độ chỉ được lưu khi đã đăng nhập tài khoản · Có thể xuất/nhập thủ công bằng file JSON</p>
                 </div>
               </div>
               <div class="settings-choices">
@@ -178,10 +234,31 @@ window.FC = window.FC || {};
         return;
       }
 
+      const authBtn = e.target.closest('[data-auth]');
+      if (authBtn) {
+        if (authBtn.dataset.auth === 'google') {
+          FC.cloud?.signInWithGoogle?.().catch((err) => toast(err?.message || 'Lỗi đăng nhập Google', 'error'));
+        } else {
+          FC.cloud?.openAuthModal?.('login');
+        }
+        return;
+      }
+
       const actionBtn = e.target.closest('[data-action]');
       if (!actionBtn) return;
 
-      if (actionBtn.dataset.action === 'test-voice') {
+      if (actionBtn.dataset.action === 'cloud-sync') {
+        FC.cloud?.syncNow?.().then((ok) => {
+          toast(ok ? 'Đã đồng bộ dữ liệu lên Cloud!' : 'Chưa thể đồng bộ lúc này', ok ? 'success' : 'error');
+        });
+      } else if (actionBtn.dataset.action === 'claim-admin') {
+        FC.cloud?.openClaimAdminModal?.();
+      } else if (actionBtn.dataset.action === 'sign-out') {
+        FC.cloud?.signOut?.().then(() => {
+          toast('Đã đăng xuất', 'default');
+          render();
+        });
+      } else if (actionBtn.dataset.action === 'test-voice') {
         FC.speech.speak('Practice makes perfect every single day.', actionBtn);
       } else if (actionBtn.dataset.action === 'export-json') {
         const date = FC.utils.dateKey();
@@ -220,9 +297,11 @@ window.FC = window.FC || {};
       e.target.value = '';
     });
 
+    const unsubCloud = FC.cloud?.subscribe?.(() => render());
     render();
     return {
       destroy() {
+        unsubCloud?.();
         FC.speech.stop();
         document.title = 'ThreeStick Education — Học từ vựng tiếng Anh phong cách Minecraft';
       },

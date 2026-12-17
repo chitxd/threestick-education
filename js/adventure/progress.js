@@ -20,34 +20,44 @@ window.FC = window.FC || {};
 
   let cache = null;
 
+  function clearGuestStorage() {
+    try {
+      localStorage.removeItem(PROGRESS_KEY);
+    } catch (e) {}
+  }
+
   function load() {
     if (cache) return cache;
-    try {
-      const raw = localStorage.getItem(PROGRESS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        cache = {
-          ...defaultData(),
-          ...parsed,
-          stages: parsed && typeof parsed.stages === 'object' && parsed.stages ? parsed.stages : {},
-          customDecks: parsed && typeof parsed.customDecks === 'object' && parsed.customDecks ? parsed.customDecks : {},
-        };
-        return cache;
-      }
-    } catch (err) {
-      console.warn('[World Adventure] Không đọc được tiến độ, khởi tạo mới.', err);
-    }
+    // Khách không lưu tiến trình vào localStorage
+    clearGuestStorage();
     cache = defaultData();
-    save();
+    return cache;
+  }
+
+  function loadFromRemote(parsed) {
+    if (parsed && typeof parsed === 'object' && parsed.stages) {
+      cache = {
+        ...defaultData(),
+        ...parsed,
+        stages: typeof parsed.stages === 'object' && parsed.stages ? parsed.stages : {},
+        customDecks: typeof parsed.customDecks === 'object' && parsed.customDecks ? parsed.customDecks : {},
+      };
+    } else {
+      cache = defaultData();
+    }
+    return cache;
+  }
+
+  function resetToGuest() {
+    clearGuestStorage();
+    cache = defaultData();
     return cache;
   }
 
   function save() {
     if (!cache) return;
-    try {
-      localStorage.setItem(PROGRESS_KEY, JSON.stringify(cache));
-    } catch (err) {
-      FC.utils?.toast?.('Không thể lưu tiến độ Adventure (bộ nhớ đầy?)', 'error');
+    if (FC.cloud && typeof FC.cloud.isAuthenticated === 'function' && FC.cloud.isAuthenticated()) {
+      FC.cloud.scheduleSync?.();
     }
   }
 
@@ -191,6 +201,8 @@ window.FC = window.FC || {};
   FC.adventureProgress = {
     PROGRESS_KEY,
     getState,
+    loadFromRemote,
+    resetToGuest,
     isCreativeMode,
     setCreativeMode,
     isSoundEnabled,

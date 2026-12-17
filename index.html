@@ -11,22 +11,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=20260417b" />
+  <link rel="stylesheet" href="css/styles.css?v=20260417i" />
   <link rel="stylesheet" href="css/adventure.css?v=20260417g" />
 
-  <!-- Áp dụng theme trước khi render để tránh nhấp nháy -->
   <script>
-    (function () {
-      try {
-        var raw = localStorage.getItem('threestick:v1') || localStorage.getItem('lexicard:v1');
-        var saved = JSON.parse(raw || 'null');
-        var s = saved && saved.settings;
-        var theme = s && s.uiVersion === 3 && s.theme ? s.theme : 'dark';
-        document.documentElement.dataset.theme = theme;
-      } catch (e) {
-        document.documentElement.dataset.theme = 'dark';
-      }
-    })();
+    document.documentElement.dataset.theme = 'dark';
   </script>
 </head>
 <body>
@@ -49,9 +38,15 @@
           <a href="#/quiz" class="nav-link" data-nav="quiz"><i data-lucide="target"></i><span>Quiz</span></a>
           <a href="#/stats" class="nav-link" data-nav="stats"><i data-lucide="bar-chart-3"></i><span>Thống kê</span></a>
           <a href="#/achievements" class="nav-link" data-nav="achievements"><i data-lucide="trophy"></i><span>Thành tựu</span></a>
+          <a href="#/admin" class="nav-link nav-admin-link" data-nav="admin" hidden><i data-lucide="shield"></i><span>Quản trị</span></a>
         </nav>
 
         <div class="navbar__actions">
+          <button type="button" class="chip-btn chip-btn--auth" id="auth-nav-btn" title="Tài khoản & Đồng bộ tiến độ">
+            <i data-lucide="user"></i>
+            <span id="auth-nav-label">Đăng nhập</span>
+          </button>
+
           <button type="button" class="chip-btn" id="voice-toggle" title="Đổi giọng đọc Anh-Mỹ / Anh-Anh">
             <i data-lucide="volume-2"></i>
             <span id="voice-label">US</span>
@@ -91,6 +86,7 @@
         <a href="#/quiz" class="nav-link" data-nav="quiz"><i data-lucide="target"></i><span>Quiz</span></a>
         <a href="#/stats" class="nav-link" data-nav="stats"><i data-lucide="bar-chart-3"></i><span>Thống kê</span></a>
         <a href="#/achievements" class="nav-link" data-nav="achievements"><i data-lucide="trophy"></i><span>Thành tựu</span></a>
+        <a href="#/admin" class="nav-link nav-admin-link" data-nav="admin" hidden><i data-lucide="shield"></i><span>Quản trị Admin</span></a>
         <a href="#/settings" class="nav-link" data-nav="settings"><i data-lucide="settings"></i><span>Cài đặt</span></a>
       </nav>
     </div>
@@ -122,7 +118,7 @@
   <script src="js/mockData.js"></script>
 
   <!-- Kho 25 chủ đề từ vựng chuẩn (5.000 từ) -->
-  <script src="js/data/topicRegistry.js?v=20260417h"></script>
+  <script src="js/data/topicRegistry.js?v=20260417i"></script>
   <script src="js/data/topics/01-family.js"></script>
   <script src="js/data/topics/02-school.js"></script>
   <script src="js/data/topics/03-friends.js"></script>
@@ -177,8 +173,12 @@
   <script src="js/data/topics-ext/25-education-ext.js"></script>
 
   <script src="js/srs.js"></script>
-  <script src="js/store.js?v=20260417h"></script>
+  <script src="js/store.js?v=20260417i"></script>
   <script src="js/speech.js"></script>
+
+  <!-- Supabase Auth & Cloud Sync -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabaseClient.js?v=20260417i"></script>
 
   <!-- Components -->
   <script src="js/components/modal.js"></script>
@@ -195,14 +195,14 @@
   <script src="js/adventure/biomes/caveAndVoid.js"></script>
   <script src="js/adventure/biomes/nether.js"></script>
   <script src="js/adventure/biomes/end.js"></script>
-  <script src="js/adventure/progress.js"></script>
+  <script src="js/adventure/progress.js?v=20260417i"></script>
   <script src="js/adventure/sfx.js"></script>
   <script src="js/adventure/vocabularyProvider.js?v=20260417"></script>
   <script src="js/adventure/biomeArt.js?v=20260417c"></script>
   <script src="js/adventure/atmosphere.js?v=20260417g"></script>
 
   <!-- Views -->
-  <script src="js/views/dashboard.js?v=20260417h"></script>
+  <script src="js/views/dashboard.js?v=20260417i"></script>
   <script src="js/views/deckList.js"></script>
   <script src="js/views/deckDetail.js"></script>
   <script src="js/views/wordStudio.js?v=20260417h"></script>
@@ -211,9 +211,10 @@
   <script src="js/views/quiz.js"></script>
   <script src="js/views/stats.js"></script>
   <script src="js/views/achievements.js"></script>
-  <script src="js/views/settings.js"></script>
+  <script src="js/views/settings.js?v=20260417i"></script>
+  <script src="js/views/admin.js?v=20260417i"></script>
 
   <!-- Khởi động -->
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=20260417i"></script>
 </body>
 </html>

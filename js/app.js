@@ -9,6 +9,8 @@ window.FC = window.FC || {};
   const appRoot = document.getElementById('app');
   const brandLogo = document.getElementById('brand-logo');
   const navAvatar = document.getElementById('nav-avatar');
+  const authNavBtn = document.getElementById('auth-nav-btn');
+  const authNavLabel = document.getElementById('auth-nav-label');
   const voiceToggle = document.getElementById('voice-toggle');
   const voiceLabel = document.getElementById('voice-label');
   const themeToggle = document.getElementById('theme-toggle');
@@ -72,6 +74,100 @@ window.FC = window.FC || {};
       </div>`;
     FC.utils.renderIcons();
   }
+
+  function syncAuthUi(snap) {
+    const cloud = snap || FC.cloud?.getSnapshot?.() || { guest: true, admin: false };
+    document.querySelectorAll('.nav-admin-link').forEach((el) => {
+      el.hidden = !cloud.admin;
+    });
+
+    if (authNavBtn && authNavLabel) {
+      if (cloud.hasSession) {
+        const displayName =
+          cloud.profile?.display_name ||
+          FC.store.getSettings().userName ||
+          cloud.user?.email?.split('@')[0] ||
+          'Tài khoản';
+        const shortName = displayName.length > 14 ? `${displayName.slice(0, 12)}…` : displayName;
+        authNavLabel.textContent = cloud.admin ? `${shortName} · Admin` : shortName;
+        authNavBtn.classList.add('is-signed-in');
+        authNavBtn.classList.toggle('is-admin', Boolean(cloud.admin));
+      } else {
+        authNavLabel.textContent = 'Đăng nhập';
+        authNavBtn.classList.remove('is-signed-in', 'is-admin');
+      }
+    }
+
+    if (navAvatar) {
+      const avatarUrl = cloud.hasSession && cloud.profile?.avatar_url;
+      if (avatarUrl) {
+        navAvatar.innerHTML = `<img src="${FC.utils.escapeHtml(avatarUrl)}" alt="Avatar" referrerpolicy="no-referrer" />`;
+      } else if (FC.art) {
+        navAvatar.innerHTML = FC.art.avatar();
+      }
+    }
+  }
+
+  function openAccountModal() {
+    const cloud = FC.cloud?.getSnapshot?.();
+    if (!cloud || !cloud.hasSession) {
+      FC.cloud?.openAuthModal?.('login');
+      return;
+    }
+    const esc = FC.utils.escapeHtml;
+    const name = cloud.profile?.display_name || FC.store.getSettings().userName || 'Thành viên';
+    const email = cloud.user?.email || '';
+    const syncText = cloud.syncing
+      ? 'Đang đồng bộ lên Cloud...'
+      : cloud.lastSyncError
+        ? `Lỗi đồng bộ: ${cloud.lastSyncError}`
+        : cloud.lastSyncAt
+          ? `Đã lưu Cloud lúc ${new Date(cloud.lastSyncAt).toLocaleTimeString('vi-VN')}`
+          : 'Đang kết nối Cloud';
+
+    FC.modal.open({
+      title: 'Thông tin Tài khoản',
+      size: 'sm',
+      body: `
+        <div class="account-modal">
+          <div class="account-modal__head">
+            <div>
+              <strong>${esc(name)}</strong>
+              <p>${esc(email)}</p>
+            </div>
+            <span class="badge ${cloud.admin ? 'badge--purple' : 'badge--blue'}">${cloud.admin ? 'Admin' : 'Thành viên'}</span>
+          </div>
+          <p class="account-modal__sync">${esc(syncText)}</p>
+          <div class="account-modal__actions">
+            ${cloud.admin ? '<a href="#/admin" class="btn btn--primary btn--block" data-modal-close><i data-lucide="shield"></i>Mở Bảng điều khiển Admin</a>' : '<button type="button" class="btn btn--secondary btn--block" id="acc-claim-admin"><i data-lucide="key-round"></i>Kích hoạt quyền Admin</button>'}
+            <button type="button" class="btn btn--secondary btn--block" id="acc-sync-now"><i data-lucide="cloud-upload"></i>Đồng bộ tiến độ ngay</button>
+            <a href="#/settings" class="btn btn--ghost btn--block" data-modal-close><i data-lucide="settings"></i>Cài đặt hồ sơ</a>
+            <button type="button" class="btn btn--danger btn--block" id="acc-signout"><i data-lucide="log-out"></i>Đăng xuất</button>
+          </div>
+        </div>`,
+      onMount(el, close) {
+        el.querySelector('#acc-claim-admin')?.addEventListener('click', () => {
+          close();
+          FC.cloud.openClaimAdminModal();
+        });
+        el.querySelector('#acc-sync-now')?.addEventListener('click', async () => {
+          const ok = await FC.cloud.syncNow();
+          FC.utils.toast(ok ? 'Đã đồng bộ tiến độ lên Cloud!' : 'Chưa thể đồng bộ lúc này', ok ? 'success' : 'error');
+          if (ok) close();
+        });
+        el.querySelector('#acc-signout')?.addEventListener('click', async () => {
+          close();
+          await FC.cloud.signOut();
+          FC.utils.toast('Đã đăng xuất (chế độ Khách không lưu tiến trình)', 'default');
+        });
+      },
+    });
+  }
+
+  authNavBtn?.addEventListener('click', () => {
+    if (FC.cloud?.hasSession?.()) openAccountModal();
+    else FC.cloud?.openAuthModal?.('login');
+  });
 
   function syncTopbar() {
     const settings = FC.store.getSettings();
@@ -144,6 +240,9 @@ window.FC = window.FC || {};
 
   function parseRoute() {
     const hash = window.location.hash.replace(/^#\/?/, '');
+    if (hash.startsWith('access_token=') || hash.startsWith('error=') || hash.startsWith('refresh_token=')) {
+      return { route: '', param: '', param2: '' };
+    }
     const parts = hash.split('/').filter(Boolean);
     const route = parts[0] || '';
     const param = parts[1] ? decodeURIComponent(parts[1]) : '';
@@ -233,6 +332,9 @@ window.FC = window.FC || {};
     } else if (route === 'settings') {
       setActiveNav('settings');
       currentView = FC.views.settings.mount(viewEl);
+    } else if (route === 'admin') {
+      setActiveNav('admin');
+      currentView = FC.views.admin.mount(viewEl);
     } else {
       setActiveNav('home');
       currentView = FC.views.dashboard.mount(viewEl);
@@ -264,10 +366,41 @@ window.FC = window.FC || {};
 
   /* ---------------- Khởi động ---------------- */
 
-  mountArtwork();
-  FC.store.load();
-  FC.store.subscribe(syncTopbar);
-  syncTopbar();
-  window.addEventListener('hashchange', renderRoute);
-  renderRoute();
+  async function bootstrap() {
+    mountArtwork();
+    FC.store.load();
+    FC.store.subscribe(syncTopbar);
+    syncTopbar();
+    syncAuthUi();
+
+    let lastSessionKey = '';
+    if (FC.cloud) {
+      FC.cloud.subscribe((snap) => {
+        syncAuthUi(snap);
+        const nextKey = `${snap.hasSession ? snap.user?.id : 'guest'}:${snap.admin ? '1' : '0'}:${snap.catalogOverridesCount}`;
+        if (snap.authReady && nextKey !== lastSessionKey) {
+          lastSessionKey = nextKey;
+          const activeTag = document.activeElement?.tagName;
+          const typingInForm = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+          if (!typingInForm && !FC.modal.isOpen()) {
+            renderRoute();
+          }
+        }
+      });
+
+      await Promise.race([
+        FC.cloud.init(),
+        new Promise((resolve) => setTimeout(resolve, 1800)),
+      ]);
+      const snap = FC.cloud.getSnapshot();
+      lastSessionKey = `${snap.hasSession ? snap.user?.id : 'guest'}:${snap.admin ? '1' : '0'}:${snap.catalogOverridesCount}`;
+      syncTopbar();
+      syncAuthUi(snap);
+    }
+
+    window.addEventListener('hashchange', renderRoute);
+    renderRoute();
+  }
+
+  bootstrap();
 })(window.FC);
