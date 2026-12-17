@@ -201,23 +201,50 @@ window.FC = window.FC || {};
       </svg>`;
   }
 
-  /** Trái tim pixel 9x9 chuẩn Minecraft (đầy hoặc rỗng) */
+  /** Trái tim pixel 9x9 chuẩn Minecraft (đầy hoặc rỗng, tọa độ tuyệt đối bằng rect) */
   function renderHeartSvg(filled = true) {
-    const outline = 'M2 0h2v1H2zm3 0h2v1H5zM1 1h1v1H1zm3 0h1v1H4zm3 0h1v1H7zM0 2h1v3H0zm8 0h1v3H8zM1 5h1v1H1zm7 0h1v1H7zM2 6h1v1H2zm6 0h1v1H6zM3 7h1v1H3zm5 0h1v1H5zM4 8h1v1H4z';
+    const outline =
+      '<rect x="2" y="0" width="2" height="1"/><rect x="5" y="0" width="2" height="1"/>' +
+      '<rect x="1" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/>' +
+      '<rect x="0" y="2" width="1" height="3"/><rect x="8" y="2" width="1" height="3"/>' +
+      '<rect x="1" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/>' +
+      '<rect x="2" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/>' +
+      '<rect x="3" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/>' +
+      '<rect x="4" y="8" width="1" height="1"/>';
+
+    const baseFill =
+      '<rect x="2" y="1" width="2" height="1"/><rect x="5" y="1" width="2" height="1"/>' +
+      '<rect x="1" y="2" width="7" height="3"/>' +
+      '<rect x="2" y="5" width="5" height="1"/>' +
+      '<rect x="3" y="6" width="3" height="1"/>' +
+      '<rect x="4" y="7" width="1" height="1"/>';
+
+    const innerDark =
+      '<rect x="2" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/>' +
+      '<rect x="2" y="3" width="2" height="1"/><rect x="5" y="3" width="2" height="1"/>' +
+      '<rect x="3" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/>';
+
     if (!filled) {
       return `
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
-          <path fill="#000000" d="${outline}"/>
-          <path fill="#2c2c32" d="M2 1h2v1H2zm3 0h2v1H5zM1 2h7v2H1zm1 2h5v1H2zm1 1h3v1H3zm1 1h1v1H4z"/>
-          <path fill="#1a1a1f" d="M2 2h1v1H2zm4 0h1v1H6zM2 3h2v1H2zm3 0h2v1H5zM3 4h1v1H3zm2 0h1v1H5zM4 7h1v1H4z"/>
+          <g fill="#000000">${outline}</g>
+          <g fill="#2c2c32">${baseFill}</g>
+          <g fill="#1a1a1f">${innerDark}</g>
         </svg>`;
     }
+
+    const rimShade =
+      '<rect x="1" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/>' +
+      '<rect x="2" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/>' +
+      '<rect x="3" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/>' +
+      '<rect x="4" y="7" width="1" height="1"/>';
+
     return `
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
-        <path fill="#000000" d="${outline}"/>
-        <path fill="#ff0000" d="M2 1h2v1H2zm3 0h2v1H5zM1 2h1v2H1zm2 0h3v1H3zm4 0h1v2H7zM4 3h1v3H4zM2 4h1v1H2zm4 0h1v1H6zM3 5h1v1H3zm2 0h1v1H5zM4 6h1v1H4z"/>
-        <path fill="#bb1414" d="M1 4h1v1H1zm6 0h1v1H7zM2 5h1v1H2zm4 0h1v1H6zM3 6h1v1H3zm2 0h1v1H5zM4 7h1v1H4z"/>
-        <path fill="#600000" d="M2 2h1v1H2zm4 0h1v1H6zM2 3h2v1H2zm3 0h2v1H5zM3 4h1v1H3zm2 0h1v1H5z"/>
+        <g fill="#000000">${outline}</g>
+        <g fill="#ff0000">${baseFill}</g>
+        <g fill="#bb1414">${rimShade}</g>
+        <g fill="#600000">${innerDark}</g>
       </svg>`;
   }
 
