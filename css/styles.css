@@ -2106,7 +2106,37 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
   left: 0;
   top: 0;
   transform-style: preserve-3d;
-  transform: translate3d(34px, 22px, 14px) rotateX(-54deg);
+  transform: translate3d(34px, 21px, 15px) rotateX(-48deg);
+}
+.mc3d-voxel-sword {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+  transform: translate3d(2px, -19px, 0) rotateZ(-45deg);
+}
+.mc3d-voxel-grid {
+  position: absolute;
+  left: calc(var(--size) / -2);
+  top: calc(var(--size) / -2);
+  width: var(--size);
+  height: var(--size);
+  transform-style: preserve-3d;
+}
+.mc3d-vface {
+  position: absolute;
+  inset: 0;
+  backface-visibility: visible;
+}
+.mc3d-vface svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+.mc3d-vedge {
+  position: absolute;
+  backface-visibility: visible;
 }
 .mc3d-shield-rig {
   position: absolute;

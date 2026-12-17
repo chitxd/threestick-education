@@ -897,6 +897,74 @@ window.FC = window.FC || {};
     return box3dHtml('mc3d-sub', w, h, d, { front, back: front, left: s, right: s, top: t, bottom: b }, tr);
   }
 
+  const SWORD_GRID_16 = [
+    '.............DDD',
+    '............DHMD',
+    '...........DHMHD',
+    '..........DHMHD.',
+    '.........DHMHD..',
+    '........DHMHD...',
+    '.......DHMHD....',
+    '..DD..DHMHD.....',
+    '..DGD.DHMD......',
+    '...DGDDHD.......',
+    '....DGGMD.......',
+    '...DBWDGD.......',
+    '..DBWDDGD.......',
+    'DDDWDD..DD......',
+    'DGD.............',
+    'DDD.............',
+  ];
+
+  const SWORD_PALETTES = {
+    iron:      { D: '#3F444D', M: '#D8DDE6', H: '#FFFFFF', G: '#7A828F', W: '#996B2F', B: '#5C3D21' },
+    gold:      { D: '#78480A', M: '#FACC15', H: '#FEF08A', G: '#D97706', W: '#996B2F', B: '#5C3D21' },
+    diamond:   { D: '#0D5C58', M: '#2BC0BC', H: '#67FFF2', G: '#13827C', W: '#996B2F', B: '#5C3D21' },
+    netherite: { D: '#241C20', M: '#6B5A62', H: '#A18E98', G: '#C084FC', W: '#5C3D21', B: '#3B2418' },
+  };
+
+  function extrudeVoxelGrid(grid, palette, pixelSize = 3, depth = 4) {
+    const rows = grid.length;
+    const cols = grid[0].length;
+    const size = cols * pixelSize;
+    const halfD = depth / 2;
+    let svgRects = '';
+    let edges = '';
+
+    for (let y = 0; y < rows; y++) {
+      const row = grid[y];
+      for (let x = 0; x < cols; x++) {
+        const ch = row[x];
+        if (ch === '.') continue;
+        const col = palette[ch] || palette.D;
+        svgRects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col}"/>`;
+
+        const px = x * pixelSize;
+        const py = y * pixelSize;
+        if (y === 0 || grid[y - 1][x] === '.') {
+          edges += `<div class="mc3d-vedge" style="width:${pixelSize}px;height:${depth}px;left:${px}px;top:${py - halfD}px;background:${shadeHex(col, 10)};transform:rotateX(90deg)"></div>`;
+        }
+        if (y === rows - 1 || grid[y + 1][x] === '.') {
+          edges += `<div class="mc3d-vedge" style="width:${pixelSize}px;height:${depth}px;left:${px}px;top:${py + pixelSize - halfD}px;background:${shadeHex(col, -24)};transform:rotateX(-90deg)"></div>`;
+        }
+        if (x === 0 || row[x - 1] === '.') {
+          edges += `<div class="mc3d-vedge" style="width:${depth}px;height:${pixelSize}px;left:${px - halfD}px;top:${py}px;background:${shadeHex(col, -12)};transform:rotateY(-90deg)"></div>`;
+        }
+        if (x === cols - 1 || row[x + 1] === '.') {
+          edges += `<div class="mc3d-vedge" style="width:${depth}px;height:${pixelSize}px;left:${px + pixelSize - halfD}px;top:${py}px;background:${shadeHex(col, -20)};transform:rotateY(90deg)"></div>`;
+        }
+      }
+    }
+
+    const faceSvg = `<svg viewBox="0 0 ${cols} ${rows}" shape-rendering="crispEdges">${svgRects}</svg>`;
+    return `
+      <div class="mc3d-voxel-grid" style="--size:${size}px">
+        <div class="mc3d-vface" style="transform:translateZ(${halfD}px)">${faceSvg}</div>
+        <div class="mc3d-vface" style="transform:rotateY(180deg) translateZ(${halfD}px);filter:brightness(0.85)">${faceSvg}</div>
+        ${edges}
+      </div>`;
+  }
+
   function renderWeapon3D(weaponId) {
     if (!weaponId || weaponId === 'none') return '';
     if (weaponId === 'stick3') {
@@ -935,13 +1003,9 @@ window.FC = window.FC || {};
         solidCube(4, 10, 4, 11, -21, 0, p.hi, p.main, '#E6C15A'),
       ].join('');
     }
-    const p = armorMaterialFromId(weaponId) || MATERIAL_PALETTES.iron;
-    return [
-      solidCube(5, 12, 5, 0, 3, 0, '#76502E', '#5C3D21', '#996B2F'),
-      solidCube(16, 5, 6, 0, -5, 0, p.dark, shadeHex(p.dark, -20), p.main),
-      solidCube(6, 28, 4, 0, -21, 0, p.main, p.dark, p.hi),
-      solidCube(4, 5, 3, 0, -37, 0, p.hi, p.main, '#FFFFFF'),
-    ].join('');
+    const matKey = weaponId.replace('sword_', '');
+    const pal = SWORD_PALETTES[matKey] || SWORD_PALETTES.iron;
+    return `<div class="mc3d-voxel-sword">${extrudeVoxelGrid(SWORD_GRID_16, pal, 3, 4)}</div>`;
   }
 
   function renderShield3D(shieldId) {
