@@ -159,7 +159,7 @@ window.FC = window.FC || {};
         kind,
         card,
         prompt: kind === 'en-vi' ? card.word : card.meaning,
-        ipa: hideMeta ? '' : card.ipa,
+        ipa: hideMeta || kind === 'vi-en' ? '' : card.ipa,
         pos: hideMeta ? '' : card.pos,
         canAutoSpeak: kind === 'en-vi',
         options: buildMcOptions(card, pool, kind, rng),

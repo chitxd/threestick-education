@@ -294,10 +294,20 @@ window.FC = window.FC || {};
       let wrongPenaltySec = 0;
       let typingHintRevealed = '';
       let outcomeInfo = null;
-      let visualFxClass = '';
+      const activeFx = new Set();
+      const fxTimers = new Map();
+
+      function clearVisualFx() {
+        fxTimers.forEach((t) => clearTimeout(t));
+        fxTimers.clear();
+        activeFx.clear();
+        const shell = root.querySelector('.adv-stage-shell');
+        if (shell) shell.classList.remove('fx-shake', 'fx-hurt', 'fx-poison', 'fx-frost');
+      }
 
       function resetSession() {
         clearTimers();
+        clearVisualFx();
         FC.speech.stop();
         session = FC.adventureVocab.buildStageSession(biome, stageIndex);
         phase = stageIndex === 1 ? 'preview' : 'playing';
@@ -318,7 +328,6 @@ window.FC = window.FC || {};
         wrongPenaltySec = 0;
         typingHintRevealed = '';
         outcomeInfo = null;
-        visualFxClass = '';
         renderPlayUi();
         if (phase === 'playing') {
           startQuestionTimer();
@@ -329,12 +338,17 @@ window.FC = window.FC || {};
       }
 
       function triggerVisualFx(cls, duration = 450) {
-        visualFxClass = cls;
-        const shell = root.querySelector('.adv-stage-shell');
-        if (shell) {
-          shell.classList.add(cls);
-          setTimeout(() => shell.classList.remove(cls), duration);
-        }
+        activeFx.add(cls);
+        const curShell = root.querySelector('.adv-stage-shell');
+        if (curShell) curShell.classList.add(cls);
+        if (fxTimers.has(cls)) clearTimeout(fxTimers.get(cls));
+        const timerId = setTimeout(() => {
+          fxTimers.delete(cls);
+          activeFx.delete(cls);
+          const latestShell = root.querySelector('.adv-stage-shell');
+          if (latestShell) latestShell.classList.remove(cls);
+        }, duration);
+        fxTimers.set(cls, timerId);
       }
 
       function computeStars() {
@@ -351,6 +365,7 @@ window.FC = window.FC || {};
 
       function finishVictory() {
         clearTimers();
+        clearVisualFx();
         FC.speech.stop();
         phase = 'won';
         const stars = computeStars();
@@ -530,6 +545,7 @@ window.FC = window.FC || {};
         answered = false;
         lastFeedback = null;
         typingHintRevealed = '';
+        clearVisualFx();
         renderPlayUi();
         startQuestionTimer();
         applyMiningFatigue();
@@ -587,6 +603,7 @@ window.FC = window.FC || {};
         const pct = Math.round(((qIndex + (answered ? 1 : 0)) / session.questions.length) * 100);
         const bossPct = Math.max(0, Math.round((bossHp / bossMaxHp) * 100));
         const shellExtraClass = mechanic === 'wind-sway' && phase === 'playing' ? 'fx-wind' : mechanic === 'levitation' && phase === 'playing' ? 'fx-levitate' : '';
+        const activeFxClass = phase === 'playing' ? [...activeFx].join(' ') : '';
 
         let bodyHtml = '';
         if (phase === 'preview') {
@@ -689,7 +706,7 @@ window.FC = window.FC || {};
 
         root.innerHTML = `
           <section class="adv-wrap">
-            <div class="adv-stage-shell ${shellExtraClass} ${visualFxClass}" style="${atm().themeVars(biome)}" data-frame="${esc(biome.frameStyle)}">
+            <div class="adv-stage-shell ${shellExtraClass} ${activeFxClass}" style="${atm().themeVars(biome)}" data-frame="${esc(biome.frameStyle)}">
               ${atm().renderAmbient(biome.ambientEffect)}
 
               <div class="adv-hud">
@@ -791,6 +808,7 @@ window.FC = window.FC || {};
         },
         destroy() {
           clearTimers();
+          clearVisualFx();
           FC.speech.stop();
           document.title = 'ThreeStick Education — Học từ vựng tiếng Anh phong cách Minecraft';
         },
