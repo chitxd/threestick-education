@@ -14,6 +14,46 @@ window.FC = window.FC || {};
     let showSkinDrawer = false;
     let skinTab = 'appearance';
     let dragInfo = null; // { itemId, slot, source: 'inv' | 'equip' }
+    let rotX = -8;
+    let rotY = -24;
+    let autoSpin = false;
+    let spinRaf = null;
+    let spinLastTs = 0;
+    let rotateDrag = null; // { startX, startY, baseX, baseY }
+
+    function applyRigTransform() {
+      const rig = root.querySelector('.mc3d-rig');
+      if (!rig) return;
+      rig.style.setProperty('--rx', `${rotX}deg`);
+      rig.style.setProperty('--ry', `${rotY}deg`);
+    }
+
+    function stopAutoSpin(syncUi = false) {
+      autoSpin = false;
+      if (spinRaf) {
+        cancelAnimationFrame(spinRaf);
+        spinRaf = null;
+      }
+      if (syncUi) {
+        const btn = root.querySelector('[data-cam="spin"]');
+        if (btn) btn.classList.remove('is-active');
+      }
+    }
+
+    function startAutoSpin() {
+      stopAutoSpin(false);
+      autoSpin = true;
+      spinLastTs = performance.now();
+      const tick = (now) => {
+        if (!autoSpin) return;
+        const dt = Math.min(0.05, (now - spinLastTs) / 1000);
+        spinLastTs = now;
+        rotY = (rotY + dt * 48) % 360;
+        applyRigTransform();
+        spinRaf = requestAnimationFrame(tick);
+      };
+      spinRaf = requestAnimationFrame(tick);
+    }
 
     function hasUnsavedChanges() {
       return JSON.stringify(draft) !== JSON.stringify(FC.character.getConfig());
@@ -291,9 +331,14 @@ window.FC = window.FC || {};
                 ${renderEquipSlot('boots')}
               </div>
 
-              <!-- Khung nền đen hiển thị nhân vật (cũng là vùng Drop tự động!) -->
-              <div class="mc-inv-viewport" id="mc-drop-character" data-drop-auto="1" title="Kéo thả bất kỳ trang bị nào vào nhân vật để mặc ngay">
-                ${FC.character.renderFullBody(draft)}
+              <!-- Khung nền đen hiển thị nhân vật 3D xoay 360° (cũng là vùng Drop tự động!) -->
+              <div class="mc-inv-viewport" id="mc-drop-character" data-drop-auto="1" title="Kéo nhân vật để xoay 360° hoặc kéo thả trang bị vào để mặc">
+                ${FC.character.renderFullBody3D(draft, { rotX, rotY })}
+                <div class="mc3d-controls" aria-label="Điều khiển góc nhìn 3D">
+                  <button type="button" class="mc3d-btn" data-cam="front" title="Góc mặt trước">Trước</button>
+                  <button type="button" class="mc3d-btn" data-cam="back" title="Xem mặt sau &amp; Áo choàng">Sau</button>
+                  <button type="button" class="mc3d-btn ${autoSpin ? 'is-active' : ''}" data-cam="spin" title="Bật/tắt tự xoay 360°">Xoay 360°</button>
+                </div>
               </div>
 
               <!-- 2 ô tay trái (Khiên Banner) & tay phải (Vũ khí) -->
@@ -510,6 +555,41 @@ window.FC = window.FC || {};
       }
     });
 
+    /* ---------------- Xoay 3D bằng chuột / chạm tay ---------------- */
+
+    root.addEventListener('pointerdown', (e) => {
+      if (dragInfo) return;
+      const vp = e.target.closest('#mc-drop-character');
+      if (!vp || e.target.closest('.mc3d-controls')) return;
+      stopAutoSpin(true);
+      rotateDrag = {
+        startX: e.clientX,
+        startY: e.clientY,
+        baseX: rotX,
+        baseY: rotY,
+      };
+      vp.classList.add('is-rotating');
+    });
+
+    function onWindowPointerMove(e) {
+      if (!rotateDrag) return;
+      const dx = e.clientX - rotateDrag.startX;
+      const dy = e.clientY - rotateDrag.startY;
+      rotY = rotateDrag.baseY + dx * 0.75;
+      rotX = Math.max(-35, Math.min(25, rotateDrag.baseX - dy * 0.45));
+      applyRigTransform();
+    }
+
+    function onWindowPointerUp() {
+      if (!rotateDrag) return;
+      rotateDrag = null;
+      root.querySelector('#mc-drop-character')?.classList.remove('is-rotating');
+    }
+
+    window.addEventListener('pointermove', onWindowPointerMove);
+    window.addEventListener('pointerup', onWindowPointerUp);
+    window.addEventListener('pointercancel', onWindowPointerUp);
+
     /* ---------------- Tooltip & Click ---------------- */
 
     root.addEventListener('mousemove', (e) => {
@@ -535,6 +615,29 @@ window.FC = window.FC || {};
     });
 
     root.addEventListener('click', (e) => {
+      const camBtn = e.target.closest('[data-cam]');
+      if (camBtn) {
+        const mode = camBtn.dataset.cam;
+        if (mode === 'front') {
+          stopAutoSpin(true);
+          rotX = -8;
+          rotY = -24;
+          applyRigTransform();
+        } else if (mode === 'back') {
+          stopAutoSpin(true);
+          rotX = -8;
+          rotY = 156;
+          applyRigTransform();
+        } else if (mode === 'spin') {
+          if (autoSpin) stopAutoSpin(true);
+          else {
+            startAutoSpin();
+            camBtn.classList.add('is-active');
+          }
+        }
+        return;
+      }
+
       if (e.target.closest('#mc-view-rates')) {
         FC.rewards?.openRatesModal?.();
         return;
@@ -670,6 +773,10 @@ window.FC = window.FC || {};
 
     return {
       destroy() {
+        stopAutoSpin(false);
+        window.removeEventListener('pointermove', onWindowPointerMove);
+        window.removeEventListener('pointerup', onWindowPointerUp);
+        window.removeEventListener('pointercancel', onWindowPointerUp);
         unsubStore();
         document.title = 'ThreeStick Education — Học từ vựng tiếng Anh phong cách Minecraft';
       },

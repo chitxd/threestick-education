@@ -745,80 +745,28 @@ window.FC = window.FC || {};
       </svg>`;
   }
 
-  function renderCape(capeId) {
-    if (capeId === 'none') return '';
-    const map = {
-      creeper: { bg: '#3E8E2E', mark: '#110C0A' },
-      migrator: { bg: '#B82525', mark: '#E6C15A' },
-      end: { bg: '#2B1840', mark: '#C084FC' },
-      cherry: { bg: '#DB7093', mark: '#FFE4EE' },
-    };
-    const cp = map[capeId] || map.creeper;
+  /* ---------------- SVG 3D Góc 3/4 & Mô hình Voxel 3D Xoay 360° ---------------- */
+
+  function box3dIso(x, y, w, h, dx, dy, frontCol, sideCol, topCol) {
+    const x2 = x + w;
+    const y2 = y + h;
     return `
-      <rect x="7" y="16" width="16" height="17" fill="#110C0A"/>
-      <rect x="8" y="17" width="14" height="15" fill="${cp.bg}"/>
-      <rect x="12" y="20" width="2" height="2" fill="${cp.mark}"/>
-      <rect x="16" y="20" width="2" height="2" fill="${cp.mark}"/>
-      <rect x="14" y="22" width="2" height="3" fill="${cp.mark}"/>
-      <rect x="12" y="24" width="6" height="2" fill="${cp.mark}"/>`;
+      <polygon points="${x2},${y} ${x2 + dx},${y - dy} ${x2 + dx},${y2 - dy} ${x2},${y2}" fill="${sideCol}" stroke="#110C0A" stroke-width="0.65" stroke-linejoin="round"/>
+      <polygon points="${x},${y} ${x + dx},${y - dy} ${x2 + dx},${y - dy} ${x2},${y}" fill="${topCol}" stroke="#110C0A" stroke-width="0.65" stroke-linejoin="round"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${frontCol}" stroke="#110C0A" stroke-width="0.7"/>`;
   }
 
-  function renderHeldWeapon(weaponId) {
+  function renderHeldWeapon3d(weaponId, x, y) {
     if (!weaponId || weaponId === 'none') return '';
-    if (weaponId === 'stick3') {
-      return `
-        <rect x="24" y="22" width="2" height="2" fill="#3B2418"/>
-        <rect x="25" y="20" width="2" height="2" fill="#C99C58"/>
-        <rect x="26" y="18" width="2" height="2" fill="#996B2F"/>
-        <rect x="27" y="16" width="2" height="2" fill="#C99C58"/>
-        <rect x="23" y="20" width="2" height="2" fill="#996B2F"/>
-        <rect x="24" y="18" width="2" height="2" fill="#C99C58"/>
-        <rect x="26" y="23" width="2" height="2" fill="#C99C58"/>
-        <rect x="27" y="21" width="2" height="2" fill="#996B2F"/>`;
-    }
-    if (weaponId === 'book') {
-      return `
-        <rect x="22" y="19" width="7" height="8" fill="#110C0A"/>
-        <rect x="23" y="20" width="5" height="6" fill="#55A630"/>
-        <rect x="24" y="21" width="3" height="4" fill="#F2E6C9"/>
-        <rect x="25" y="22" width="1" height="2" fill="#8055D9"/>`;
-    }
-    if (weaponId === 'torch') {
-      return `
-        <rect x="24" y="19" width="2" height="7" fill="#76502E"/>
-        <rect x="23" y="15" width="4" height="4" fill="#F97316"/>
-        <rect x="24" y="16" width="2" height="2" fill="#FEF08A"/>`;
-    }
-    if (weaponId.startsWith('pickaxe_')) {
-      const p = armorMaterialFromId(weaponId) || MATERIAL_PALETTES.iron;
-      return `
-        <rect x="24" y="19" width="2" height="8" fill="#76502E"/>
-        <rect x="21" y="16" width="8" height="2" fill="#110C0A"/>
-        <rect x="22" y="16" width="6" height="2" fill="${p.main}"/>
-        <rect x="21" y="18" width="2" height="2" fill="${p.dark}"/>
-        <rect x="27" y="18" width="2" height="2" fill="${p.dark}"/>`;
-    }
-    if (weaponId === 'axe_netherite') {
-      const p = MATERIAL_PALETTES.netherite;
-      return `
-        <rect x="24" y="17" width="2" height="9" fill="#76502E"/>
-        <rect x="24" y="14" width="6" height="5" fill="#110C0A"/>
-        <rect x="25" y="15" width="4" height="3" fill="${p.main}"/>
-        <rect x="28" y="15" width="1" height="3" fill="${p.trim}"/>`;
-    }
-    const p = armorMaterialFromId(weaponId) || MATERIAL_PALETTES.iron;
-    return `
-      <rect x="24" y="24" width="2" height="3" fill="#76502E"/>
-      <rect x="22" y="22" width="6" height="2" fill="${p.dark}"/>
-      <rect x="24" y="12" width="2" height="10" fill="#110C0A"/>
-      <rect x="24" y="13" width="2" height="9" fill="${p.main}"/>
-      <rect x="24" y="13" width="1" height="7" fill="${p.hi}"/>`;
+    return `<g transform="translate(${x},${y}) scale(1.22) rotate(-14 8 8)">${renderItemIcon(weaponId, 16)}</g>`;
   }
 
-  function renderEquippedShield(shieldId) {
+  function renderEquippedShield3d(shieldId, x, y) {
     const bp = BANNER_SHIELD_PALETTES[shieldId];
     if (!bp) return '';
-    return renderBannerPattern(bp, 2, 18, 7, 11);
+    return `
+      <polygon points="${x - 2},${y + 1} ${x},${y} ${x},${y + 12} ${x - 2},${y + 11}" fill="#5C3D21" stroke="#110C0A" stroke-width="0.6"/>
+      ${renderBannerPattern(bp, x, y, 7, 12)}`;
   }
 
   function renderFullBody(rawCfg) {
@@ -827,64 +775,317 @@ window.FC = window.FC || {};
     const chestPal = armorMaterialFromId(c.chestplate);
     const legsPal = armorMaterialFromId(c.leggings);
     const bootsPal = armorMaterialFromId(c.boots);
+    const helmetPal = armorMaterialFromId(c.helmet);
+
     const sp = chestPal
       ? { main: chestPal.main, trim: chestPal.dark, sleeve: chestPal.dark, hi: chestPal.hi }
       : baseShirt;
-    const legsColor = legsPal ? legsPal.main : c.pants;
+    const legsMain = legsPal ? legsPal.main : c.pants;
     const legsDark = legsPal ? legsPal.dark : shadeHex(c.pants, -22);
-    const bootLeft = bootsPal ? bootsPal.main : '#2A2624';
-    const bootRight = bootsPal ? bootsPal.dark : '#1A1716';
-    const skinDark = shadeHex(c.skin, -18);
+    const legsTop = legsPal ? legsPal.hi : shadeHex(c.pants, 14);
+    const bootMain = bootsPal ? bootsPal.main : '#2E2926';
+    const bootDark = bootsPal ? bootsPal.dark : '#1A1715';
+    const bootTop = bootsPal ? bootsPal.hi : '#443E3A';
+    const skinDark = shadeHex(c.skin, -20);
+    const skinTop = shadeHex(c.skin, 12);
 
-    const pedestalTop = c.bg === 'nether' ? '#9B2D2D' : c.bg === 'end' ? '#DED8A2' : c.bg === 'cherry' ? '#EC8DB0' : '#55A630';
-    const pedestalBot = c.bg === 'nether' ? '#5C1B1B' : c.bg === 'end' ? '#999265' : '#76502E';
+    const pedTop = c.bg === 'nether' ? '#B93838' : c.bg === 'end' ? '#EBE4B0' : c.bg === 'cherry' ? '#F49EC0' : '#65C43A';
+    const pedFront = c.bg === 'nether' ? '#702020' : c.bg === 'end' ? '#B8B07B' : '#76502E';
+    const pedSide = shadeHex(pedFront, -22);
+
+    const capeMap = {
+      creeper: { bg: '#3E8E2E', side: '#265B1C', mark: '#110C0A' },
+      migrator: { bg: '#B82525', side: '#7A1616', mark: '#E6C15A' },
+      end: { bg: '#2B1840', side: '#190C29', mark: '#C084FC' },
+      cherry: { bg: '#DB7093', side: '#9E4665', mark: '#FFE4EE' },
+    };
+    const cp = c.cape !== 'none' ? (capeMap[c.cape] || capeMap.creeper) : null;
+    const headTopCol = c.helmet === 'creeper_hood'
+      ? '#4FA834'
+      : helmetPal
+        ? helmetPal.hi
+        : c.hairStyle !== 'bald'
+          ? c.hairColor
+          : skinTop;
+    const headSideCol = c.helmet === 'creeper_hood'
+      ? '#327520'
+      : helmetPal
+        ? helmetPal.dark
+        : c.hairStyle !== 'bald'
+          ? shadeHex(c.hairColor, -22)
+          : skinDark;
 
     return `
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 46" shape-rendering="crispEdges" aria-hidden="true">
-        <!-- Bệ đứng Minecraft -->
-        <rect x="4" y="38" width="22" height="7" fill="#110C0A"/>
-        <rect x="5" y="39" width="20" height="2" fill="${pedestalTop}"/>
-        <rect x="5" y="41" width="20" height="3" fill="${pedestalBot}"/>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 54" shape-rendering="crispEdges" aria-hidden="true">
+        <!-- Bệ đứng 3D -->
+        ${box3dIso(6, 44, 24, 5, 5, 3, pedFront, pedSide, pedTop)}
+        <rect x="6.4" y="44.2" width="23.2" height="1.5" fill="${pedTop}"/>
 
-        <!-- Áo choàng phía sau -->
-        ${renderCape(c.cape)}
+        <!-- Áo choàng 3D phía sau -->
+        ${cp ? `
+          <polygon points="10,18 14,16 14,35 9,37" fill="${cp.side}" stroke="#110C0A" stroke-width="0.65"/>
+          <rect x="14" y="18" width="9" height="17" fill="${cp.bg}" stroke="#110C0A" stroke-width="0.65"/>
+        ` : ''}
 
-        <!-- Chân & Quần giáp & Giày -->
-        <rect x="10" y="27" width="10" height="12" fill="#110C0A"/>
-        <rect x="11" y="28" width="4" height="8" fill="${legsColor}"/>
-        <rect x="15" y="28" width="4" height="8" fill="${legsDark}"/>
-        ${legsPal ? `<rect x="11" y="28" width="8" height="2" fill="${legsPal.trim}"/>` : ''}
-        <rect x="14" y="29" width="1" height="9" fill="#110C0A" opacity="0.45"/>
-        <rect x="11" y="35" width="4" height="3" fill="${bootLeft}"/>
-        <rect x="15" y="35" width="4" height="3" fill="${bootRight}"/>
-        ${bootsPal ? `<rect x="11" y="35" width="8" height="1" fill="${bootsPal.hi}"/>` : ''}
+        <!-- Tay phải phía sau & Vũ khí -->
+        ${box3dIso(24, 18, 4.5, 11.5, 2.5, 1.5, sp.sleeve, shadeHex(sp.sleeve, -24), sp.hi)}
+        <rect x="24.2" y="24.5" width="4.1" height="4.8" fill="${skinDark}"/>
+        ${renderHeldWeapon3d(c.weapon, 21.5, 12.5)}
 
-        <!-- Tay trái -->
-        <rect x="6" y="16" width="5" height="12" fill="#110C0A"/>
-        <rect x="7" y="17" width="3" height="6" fill="${sp.sleeve}"/>
-        <rect x="7" y="23" width="3" height="4" fill="${c.skin}"/>
+        <!-- Chân phải & Chân trái 3D (Quần giáp + Giày tách lớp) -->
+        ${box3dIso(19.5, 30, 5, 10, 2.6, 1.6, legsDark, shadeHex(legsDark, -20), legsTop)}
+        ${box3dIso(13.5, 30, 5.2, 10, 2.6, 1.6, legsMain, legsDark, legsTop)}
+        ${legsPal ? `
+          <rect x="13.8" y="30.2" width="11" height="2" fill="${legsPal.trim}"/>
+          <rect x="14.5" y="33.5" width="3.2" height="2.2" fill="${legsPal.hi}"/>
+          <rect x="20.4" y="33.5" width="3.2" height="2.2" fill="${legsPal.main}"/>
+        ` : ''}
+        <!-- Giày (nổi nhẹ ra ngoài ở mắt cá) -->
+        ${box3dIso(19.2, 39.2, 5.4, 4.8, 2.8, 1.5, bootDark, shadeHex(bootDark, -18), bootTop)}
+        ${box3dIso(13.2, 39.2, 5.6, 4.8, 2.8, 1.5, bootMain, bootDark, bootTop)}
+        ${bootsPal ? `<rect x="13.5" y="39.4" width="5" height="1" fill="${bootsPal.hi}"/><rect x="19.5" y="39.4" width="4.8" height="1" fill="${bootsPal.main}"/>` : ''}
 
-        <!-- Thân áo / Áo giáp -->
-        <rect x="10" y="16" width="10" height="12" fill="#110C0A"/>
-        <rect x="11" y="17" width="8" height="10" fill="${sp.main}"/>
-        <rect x="13" y="17" width="4" height="6" fill="${sp.trim}"/>
-        <rect x="11" y="25" width="8" height="2" fill="${sp.trim}"/>
-        <rect x="14" y="25" width="2" height="2" fill="#E6C15A"/>
-        <rect x="12" y="18" width="1" height="2" fill="${sp.hi}"/>
-        <rect x="17" y="18" width="1" height="2" fill="${sp.hi}"/>
+        <!-- Thân 3D (Áo hoặc Giáp ngực nổi) -->
+        ${box3dIso(chestPal ? 12.5 : 13, 18, chestPal ? 12 : 11, 12.5, 3.2, 2, sp.main, shadeHex(sp.main, -24), sp.hi)}
+        <rect x="15.5" y="18.3" width="5.5" height="6.5" fill="${sp.trim}"/>
+        <rect x="13.2" y="28.2" width="10.6" height="2" fill="${sp.trim}"/>
+        <rect x="17.3" y="28.2" width="2.4" height="2" fill="#E6C15A"/>
+        <rect x="14" y="19.2" width="1.2" height="2.5" fill="${sp.hi}"/>
+        <rect x="21.5" y="19.2" width="1.2" height="2.5" fill="${sp.hi}"/>
 
-        <!-- Tay phải -->
-        <rect x="19" y="16" width="5" height="12" fill="#110C0A"/>
-        <rect x="20" y="17" width="3" height="6" fill="${sp.sleeve}"/>
-        <rect x="20" y="23" width="3" height="4" fill="${skinDark}"/>
+        <!-- Đầu 3D + Tóc + Mũ -->
+        ${box3dIso(13.5, 7.5, 10, 10, 3.2, 2.2, c.skin, headSideCol, headTopCol)}
+        <g transform="translate(13.5,7.5) scale(1.25)">
+          ${renderHeadParts(c, 0, 0).replace(/<rect x="-1" y="-1" width="10" height="10" fill="#110C0A"\/>/, '')}
+        </g>
 
-        <!-- Vũ khí tay phải & Khiên Banner tay trái -->
-        ${renderHeldWeapon(c.weapon)}
-        ${renderEquippedShield(c.shield)}
-
-        <!-- Đầu -->
-        ${renderHeadParts(c, 11, 7)}
+        <!-- Tay trái phía trước + Giáp vai + Khiên Banner 3D -->
+        ${box3dIso(7.5, 18.5, 5, 11.5, 2.5, 1.5, sp.sleeve, shadeHex(sp.sleeve, -22), sp.hi)}
+        <rect x="7.8" y="24.5" width="4.4" height="5.2" fill="${c.skin}"/>
+        ${chestPal ? `<rect x="7.5" y="18.5" width="5" height="3.2" fill="${chestPal.hi}" stroke="#110C0A" stroke-width="0.65"/>` : ''}
+        ${renderEquippedShield3d(c.shield, 3.5, 20)}
       </svg>`;
+  }
+
+  /* ---------------- Mô hình 3D CSS Voxel Xoay 360° (Inventory) ---------------- */
+
+  function faceDiv(cls, val) {
+    if (val && typeof val === 'object') {
+      return `<div class="mc3d-face mc3d-face--${cls}" style="background:${val.bg || 'transparent'}">${val.html || ''}</div>`;
+    }
+    return `<div class="mc3d-face mc3d-face--${cls}" style="background:${val || '#222'}"></div>`;
+  }
+
+  function box3dHtml(cls, w, h, d, faces) {
+    return `
+      <div class="mc3d-box ${cls}" style="--w:${w}px;--h:${h}px;--d:${d}px">
+        ${faceDiv('front', faces.front)}
+        ${faceDiv('back', faces.back)}
+        ${faceDiv('right', faces.right)}
+        ${faceDiv('left', faces.left)}
+        ${faceDiv('top', faces.top)}
+        ${faceDiv('bottom', faces.bottom)}
+      </div>`;
+  }
+
+  function torsoFaceSvg(sp, isChestArmor, isBack) {
+    if (isBack) {
+      return `<svg viewBox="0 0 8 12" shape-rendering="crispEdges">
+        <rect width="8" height="12" fill="${sp.main}"/>
+        <rect x="1" y="1" width="6" height="4" fill="${sp.trim}" opacity="0.65"/>
+        <rect x="0" y="9" width="8" height="2" fill="${sp.trim}"/>
+        ${isChestArmor ? `<rect x="2" y="2" width="4" height="2" fill="${sp.hi}" opacity="0.7"/>` : ''}
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 8 12" shape-rendering="crispEdges">
+      <rect width="8" height="12" fill="${sp.main}"/>
+      <rect x="2" y="0" width="4" height="6" fill="${sp.trim}"/>
+      <rect x="1" y="2" width="1" height="3" fill="${sp.hi}"/>
+      <rect x="6" y="2" width="1" height="3" fill="${sp.hi}"/>
+      <rect x="0" y="9" width="8" height="2" fill="${sp.trim}"/>
+      <rect x="3" y="9" width="2" height="2" fill="#E6C15A"/>
+    </svg>`;
+  }
+
+  function legFaceSvg(legsMain, legsTrim, bootMain, bootHi, hasLegArmor, hasBootArmor) {
+    return `<svg viewBox="0 0 4 12" shape-rendering="crispEdges">
+      <rect width="4" height="9" fill="${legsMain}"/>
+      ${hasLegArmor ? `<rect width="4" height="2" fill="${legsTrim}"/><rect x="1" y="4" width="2" height="2" fill="${legsTrim}"/>` : ''}
+      <rect y="8" width="4" height="4" fill="${bootMain}"/>
+      ${hasBootArmor ? `<rect y="8" width="4" height="1" fill="${bootHi}"/>` : ''}
+    </svg>`;
+  }
+
+  function armFaceSvg(sleeve, skin, hi, hasArmor) {
+    return `<svg viewBox="0 0 4 12" shape-rendering="crispEdges">
+      <rect width="4" height="7" fill="${sleeve}"/>
+      ${hasArmor ? `<rect width="4" height="3" fill="${hi}"/><rect x="0" y="5" width="4" height="1" fill="${hi}"/>` : ''}
+      <rect y="7" width="4" height="5" fill="${skin}"/>
+    </svg>`;
+  }
+
+  function headFront3dSvg(c) {
+    const inner = renderHeadParts(c, 0, 0)
+      .replace(/<rect x="-1" y="-1" width="10" height="10" fill="#110C0A"\/>/, '');
+    return `<svg viewBox="0 0 8 8" shape-rendering="crispEdges">${inner}</svg>`;
+  }
+
+  function capeBackSvg(capeId) {
+    const map = {
+      creeper: { bg: '#3E8E2E', mark: '#110C0A' },
+      migrator: { bg: '#B82525', mark: '#E6C15A' },
+      end: { bg: '#2B1840', mark: '#C084FC' },
+      cherry: { bg: '#DB7093', mark: '#FFE4EE' },
+    };
+    const cp = map[capeId] || map.creeper;
+    return `<svg viewBox="0 0 10 15" shape-rendering="crispEdges">
+      <rect width="10" height="15" fill="${cp.bg}"/>
+      <rect x="2" y="3" width="2" height="2" fill="${cp.mark}"/>
+      <rect x="6" y="3" width="2" height="2" fill="${cp.mark}"/>
+      <rect x="4" y="5" width="2" height="3" fill="${cp.mark}"/>
+      <rect x="2" y="8" width="6" height="2" fill="${cp.mark}"/>
+    </svg>`;
+  }
+
+  function renderFullBody3D(rawCfg, opts = {}) {
+    const c = normalizeConfig(rawCfg);
+    const rotX = Number.isFinite(Number(opts.rotX)) ? Number(opts.rotX) : -8;
+    const rotY = Number.isFinite(Number(opts.rotY)) ? Number(opts.rotY) : -24;
+
+    const baseShirt = getShirtPalette(c.shirt);
+    const chestPal = armorMaterialFromId(c.chestplate);
+    const legsPal = armorMaterialFromId(c.leggings);
+    const bootsPal = armorMaterialFromId(c.boots);
+    const helmetPal = armorMaterialFromId(c.helmet);
+
+    const sp = chestPal
+      ? { main: chestPal.main, trim: chestPal.dark, sleeve: chestPal.dark, hi: chestPal.hi }
+      : baseShirt;
+    const legsMain = legsPal ? legsPal.main : c.pants;
+    const legsDark = legsPal ? legsPal.dark : shadeHex(c.pants, -20);
+    const legsTrim = legsPal ? legsPal.hi : shadeHex(c.pants, 14);
+    const bootMain = bootsPal ? bootsPal.main : '#2E2926';
+    const bootDark = bootsPal ? bootsPal.dark : '#1A1715';
+    const bootHi = bootsPal ? bootsPal.hi : '#4A4440';
+    const skinDark = shadeHex(c.skin, -16);
+
+    const headMainCol = c.helmet === 'creeper_hood'
+      ? '#4FA834'
+      : helmetPal
+        ? helmetPal.main
+        : c.hairStyle !== 'bald'
+          ? c.hairColor
+          : c.skin;
+    const headSideCol = c.helmet === 'creeper_hood'
+      ? '#327520'
+      : helmetPal
+        ? helmetPal.dark
+        : c.hairStyle !== 'bald'
+          ? shadeHex(c.hairColor, -18)
+          : skinDark;
+    const headTopCol = c.helmet === 'crown'
+      ? '#E6C15A'
+      : helmetPal
+        ? helmetPal.hi
+        : headMainCol;
+
+    const pedTop = c.bg === 'nether' ? '#9B2D2D' : c.bg === 'end' ? '#DED8A2' : c.bg === 'cherry' ? '#EC8DB0' : '#55A630';
+    const pedSide = c.bg === 'nether' ? '#5C1B1B' : c.bg === 'end' ? '#999265' : '#76502E';
+
+    const torsoW = chestPal ? 48 : 44;
+    const torsoH = chestPal ? 62 : 60;
+    const torsoD = chestPal ? 26 : 22;
+
+    const headBox = box3dHtml('mc3d-part mc3d-head', 44, 44, 44, {
+      front: { bg: c.skin, html: headFront3dSvg(c) },
+      back: headMainCol,
+      left: { bg: c.skin, html: `<svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect width="8" height="8" fill="${c.skin}"/><rect width="8" height="${helmetPal ? 3 : 2}" fill="${headSideCol}"/>${c.hairStyle === 'long' && !helmetPal ? `<rect width="2" height="8" fill="${headSideCol}"/>` : ''}</svg>` },
+      right: { bg: c.skin, html: `<svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect width="8" height="8" fill="${c.skin}"/><rect width="8" height="${helmetPal ? 3 : 2}" fill="${headSideCol}"/>${c.hairStyle === 'long' && !helmetPal ? `<rect x="6" width="2" height="8" fill="${headSideCol}"/>` : ''}</svg>` },
+      top: headTopCol,
+      bottom: skinDark,
+    });
+
+    const torsoBox = box3dHtml('mc3d-part mc3d-torso', torsoW, torsoH, torsoD, {
+      front: { bg: sp.main, html: torsoFaceSvg(sp, Boolean(chestPal), false) },
+      back: { bg: sp.main, html: torsoFaceSvg(sp, Boolean(chestPal), true) },
+      left: shadeHex(sp.main, -18),
+      right: shadeHex(sp.main, -18),
+      top: sp.hi,
+      bottom: sp.trim,
+    });
+
+    const armHtml = armFaceSvg(sp.sleeve, c.skin, sp.hi, Boolean(chestPal));
+    const armSideHtml = armFaceSvg(shadeHex(sp.sleeve, -16), skinDark, sp.main, Boolean(chestPal));
+    const armRBox = box3dHtml('mc3d-part mc3d-arm-r', 20, 58, 20, {
+      front: { bg: sp.sleeve, html: armHtml },
+      back: { bg: sp.sleeve, html: armHtml },
+      left: { bg: sp.sleeve, html: armSideHtml },
+      right: { bg: sp.sleeve, html: armSideHtml },
+      top: sp.hi,
+      bottom: skinDark,
+    });
+    const armLBox = box3dHtml('mc3d-part mc3d-arm-l', 20, 58, 20, {
+      front: { bg: sp.sleeve, html: armHtml },
+      back: { bg: sp.sleeve, html: armHtml },
+      left: { bg: sp.sleeve, html: armSideHtml },
+      right: { bg: sp.sleeve, html: armSideHtml },
+      top: sp.hi,
+      bottom: skinDark,
+    });
+
+    const legFront = legFaceSvg(legsMain, legsTrim, bootMain, bootHi, Boolean(legsPal), Boolean(bootsPal));
+    const legSide = legFaceSvg(legsDark, legsMain, bootDark, bootMain, Boolean(legsPal), Boolean(bootsPal));
+    const legRBox = box3dHtml('mc3d-part mc3d-leg-r', 21, 58, 21, {
+      front: { bg: legsMain, html: legFront },
+      back: { bg: legsDark, html: legSide },
+      left: { bg: legsDark, html: legSide },
+      right: { bg: legsDark, html: legSide },
+      top: legsTrim,
+      bottom: bootDark,
+    });
+    const legLBox = box3dHtml('mc3d-part mc3d-leg-l', 21, 58, 21, {
+      front: { bg: legsMain, html: legFront },
+      back: { bg: legsDark, html: legSide },
+      left: { bg: legsDark, html: legSide },
+      right: { bg: legsDark, html: legSide },
+      top: legsTrim,
+      bottom: bootDark,
+    });
+
+    const pedBox = box3dHtml('mc3d-part mc3d-pedestal', 86, 12, 54, {
+      front: pedSide,
+      back: shadeHex(pedSide, -16),
+      left: shadeHex(pedSide, -12),
+      right: shadeHex(pedSide, -12),
+      top: pedTop,
+      bottom: '#1A120D',
+    });
+
+    const weaponHtml = c.weapon && c.weapon !== 'none'
+      ? `<div class="mc3d-attach mc3d-weapon">${renderItemIcon(c.weapon, 40)}</div>`
+      : '';
+    const shieldHtml = c.shield && c.shield !== 'none'
+      ? `<div class="mc3d-attach mc3d-shield">${renderItemIcon(c.shield, 46)}</div>`
+      : '';
+    const capeHtml = c.cape && c.cape !== 'none'
+      ? `<div class="mc3d-attach mc3d-cape">${capeBackSvg(c.cape)}</div>`
+      : '';
+
+    return `
+      <div class="mc3d-scene">
+        <div class="mc3d-rig" style="--rx:${rotX}deg;--ry:${rotY}deg">
+          ${pedBox}
+          ${legRBox}
+          ${legLBox}
+          ${torsoBox}
+          ${capeHtml}
+          ${armRBox}
+          ${armLBox}
+          ${weaponHtml}
+          ${shieldHtml}
+          ${headBox}
+        </div>
+      </div>`;
   }
 
   FC.character = {
@@ -904,5 +1105,6 @@ window.FC = window.FC || {};
     renderItemIcon,
     renderAvatar,
     renderFullBody,
+    renderFullBody3D,
   };
 })(window.FC);
