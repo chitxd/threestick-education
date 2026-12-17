@@ -218,6 +218,7 @@ window.FC = window.FC || {};
                   <span class="xp-pill"><i data-lucide="sparkles"></i>Level ${xp.level} · ${(rankInfo ? rankInfo.xp : xp.xp).toLocaleString('vi-VN')} XP</span>
                   <span class="badge badge--success"><i data-lucide="check-circle-2"></i>${g.mastered} từ đã thuộc</span>
                   <a href="#/achievements" class="badge badge--purple"><i data-lucide="trophy"></i>${unlockedCount}/${achievements.length} thành tựu</a>
+                  <a href="#/leaderboard" class="badge badge--blue"><i data-lucide="crown"></i>Bảng Rank</a>
                   <a href="#/character" class="badge badge--blue"><i data-lucide="shirt"></i>Custom Nhân vật</a>
                   ${cloud.admin ? '<a href="#/admin" class="badge badge--blue"><i data-lucide="shield"></i>Trang quản trị</a>' : ''}
                 </div>

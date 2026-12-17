@@ -553,6 +553,24 @@ window.FC = window.FC || {};
     return true;
   }
 
+  async function fetchLeaderboard(sortBy = 'xp', limit = 50) {
+    const sb = initClient();
+    if (!sb) return { rows: [], error: 'Chưa kết nối được máy chủ Supabase.' };
+    const allowed = ['xp', 'streak', 'mastered_count', 'adventure_stars'];
+    const col = allowed.includes(sortBy) ? sortBy : 'xp';
+    const safeLimit = Math.min(100, Math.max(1, Number(limit) || 50));
+
+    const { data, error } = await sb
+      .from('leaderboard')
+      .select('user_id, display_name, username, avatar_url, character_config, xp, streak, mastered_count, adventure_stars, updated_at')
+      .order(col, { ascending: false })
+      .order('updated_at', { ascending: false })
+      .limit(safeLimit);
+
+    if (error) return { rows: [], error: error.message || 'Không tải được bảng rank.' };
+    return { rows: Array.isArray(data) ? data : [], error: null };
+  }
+
   /* ---------------- Auth & Claim Modals ---------------- */
 
   function googleSvg() {
@@ -806,6 +824,7 @@ window.FC = window.FC || {};
     listMembers,
     setMemberRole,
     setMemberBanned,
+    fetchLeaderboard,
     openAuthModal,
     openClaimAdminModal,
   };

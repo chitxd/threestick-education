@@ -145,6 +145,7 @@ window.FC = window.FC || {};
           <p class="account-modal__sync">${esc(syncText)}</p>
           <div class="account-modal__actions">
             ${cloud.admin ? '<a href="#/admin" class="btn btn--primary btn--block" data-modal-close><i data-lucide="shield"></i>Mở Bảng điều khiển Admin</a>' : '<button type="button" class="btn btn--secondary btn--block" id="acc-claim-admin"><i data-lucide="key-round"></i>Kích hoạt quyền Admin</button>'}
+            <a href="#/leaderboard" class="btn btn--secondary btn--block" data-modal-close><i data-lucide="crown"></i>Xem Bảng Rank</a>
             <a href="#/character" class="btn btn--secondary btn--block" data-modal-close><i data-lucide="user-round-cog"></i>Nhân vật & Rank Quặng</a>
             <button type="button" class="btn btn--secondary btn--block" id="acc-sync-now"><i data-lucide="cloud-upload"></i>Đồng bộ tiến độ ngay</button>
             <a href="#/settings" class="btn btn--ghost btn--block" data-modal-close><i data-lucide="settings"></i>Cài đặt hồ sơ</a>
@@ -342,6 +343,9 @@ window.FC = window.FC || {};
     } else if (route === 'character' || route === 'rank') {
       setActiveNav('character');
       currentView = FC.views.character.mount(viewEl);
+    } else if (route === 'leaderboard' || route === 'ranks') {
+      setActiveNav('leaderboard');
+      currentView = FC.views.leaderboard.mount(viewEl);
     } else if (route === 'admin') {
       setActiveNav('admin');
       currentView = FC.views.admin.mount(viewEl);

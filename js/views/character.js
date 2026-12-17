@@ -146,7 +146,10 @@ window.FC = window.FC || {};
               <h2 class="card__title">Hệ thống ${tiers.length} Bậc Rank Minecraft</h2>
               <p class="card__sub">Tích luỹ XP từ Flashcard, Ôn tập SRS và 66 Biomes Phiêu lưu để thăng hạng từ Đất, Gỗ, Đá đến Kim Cương & Netherite</p>
             </div>
-            <span class="badge badge--blue">${rankInfo.xp.toLocaleString('vi-VN')} XP</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="badge badge--blue">${rankInfo.xp.toLocaleString('vi-VN')} XP</span>
+              <a href="#/leaderboard" class="btn btn--secondary btn--sm"><i data-lucide="crown"></i>Bảng Rank</a>
+            </div>
           </div>
 
           <div class="ore-ladder">
