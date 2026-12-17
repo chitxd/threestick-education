@@ -379,6 +379,10 @@ window.FC = window.FC || {};
           xpEarned,
         });
         outcomeInfo.stars = stars;
+        FC.quests?.track?.('stage', 1, { persist: false });
+        if (stars >= 3) FC.quests?.track?.('threeStar', 1, { persist: false });
+        if (stageIndex === 5) FC.quests?.track?.('bossWin', 1, { persist: false });
+        FC.quests?.persist?.();
         if (FC.rewards?.awardForAdventure) {
           outcomeInfo.chestReward = FC.rewards.awardForAdventure(biome, stageIndex, stars);
         }

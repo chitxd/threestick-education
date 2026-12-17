@@ -62,6 +62,7 @@ window.FC = window.FC || {};
     utter.onend = clearActive;
     utter.onerror = clearActive;
     synth.speak(utter);
+    FC.quests?.track?.('speak', 1);
   }
 
   function stop() {

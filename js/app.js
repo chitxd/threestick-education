@@ -43,8 +43,10 @@ window.FC = window.FC || {};
     const goal = Math.max(1, Number(FC.store.getSettings().dailyGoal) || 20);
     const reviewNeed = g.due + g.learning;
     const remaining = Math.max(0, goal - today);
+    const readyQuests = FC.quests?.readyCount?.() || 0;
+    const claimableAch = FC.achievements?.claimableCount?.() || 0;
 
-    notifDot.hidden = reviewNeed === 0 && remaining === 0;
+    notifDot.hidden = reviewNeed === 0 && remaining === 0 && readyQuests === 0 && claimableAch === 0;
 
     notifDropdown.innerHTML = `
       <div class="dropdown-panel__head">
@@ -52,6 +54,22 @@ window.FC = window.FC || {};
         <span class="badge badge--blue">${reviewNeed} cần ôn</span>
       </div>
       <div class="notif-list">
+        ${readyQuests > 0 ? `
+          <a href="#/quests" class="notif-item notif-item--link" data-close-notif>
+            <span class="notif-item__icon notif-item__icon--yellow"><i data-lucide="scroll"></i></span>
+            <div>
+              <strong>Có ${readyQuests} nhiệm vụ NPC chờ trả thưởng!</strong>
+              <p>Vào Làng Nhiệm Vụ để nhận XP, Mảnh Quặng &amp; Rương báu</p>
+            </div>
+          </a>` : ''}
+        ${claimableAch > 0 ? `
+          <a href="#/achievements" class="notif-item notif-item--link" data-close-notif>
+            <span class="notif-item__icon notif-item__icon--yellow"><i data-lucide="trophy"></i></span>
+            <div>
+              <strong>Có ${claimableAch} thành tựu chờ nhận thưởng!</strong>
+              <p>Mở Kho 100 Thành tựu để lĩnh XP và Rương ngay</p>
+            </div>
+          </a>` : ''}
         <div class="notif-item">
           <span class="notif-item__icon notif-item__icon--orange"><i data-lucide="clock-3"></i></span>
           <div>
@@ -337,6 +355,9 @@ window.FC = window.FC || {};
     } else if (route === 'achievements') {
       setActiveNav('achievements');
       currentView = FC.views.achievements.mount(viewEl);
+    } else if (route === 'quests' || route === 'npc') {
+      setActiveNav('quests');
+      currentView = FC.views.quests.mount(viewEl, param);
     } else if (route === 'settings') {
       setActiveNav('settings');
       currentView = FC.views.settings.mount(viewEl);

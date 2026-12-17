@@ -184,6 +184,15 @@ window.FC = window.FC || {};
     return { chestId: ch.id, chest: ch, count: n, reason };
   }
 
+  function grantShards(amount) {
+    const n = Math.max(0, Math.floor(Number(amount) || 0));
+    if (!n) return 0;
+    const inv = getInventory();
+    inv.shards += n;
+    saveInventory(inv);
+    return n;
+  }
+
   function grantAllTestChests() {
     if (!FC.cloud?.isAdmin?.()) return false;
     const inv = getInventory();
@@ -203,6 +212,7 @@ window.FC = window.FC || {};
     }
     inv.shards -= ch.shardCost;
     inv.chests[ch.id] = (inv.chests[ch.id] || 0) + 1;
+    FC.quests?.track?.('chestCrafted', 1, { persist: false });
     saveInventory(inv);
     return { ok: true, chest: ch };
   }
@@ -253,6 +263,7 @@ window.FC = window.FC || {};
     const shardsEarned = isDuplicate ? rarityMeta.shardValue : 0;
     inv.shards += shardsEarned;
 
+    FC.quests?.track?.('chestOpened', 1, { persist: false });
     saveInventory(inv);
     return {
       ok: true,
@@ -504,6 +515,7 @@ window.FC = window.FC || {};
     getTotalChests,
     getChest,
     grantChest,
+    grantShards,
     grantAllTestChests,
     craftChestWithShards,
     openChest,

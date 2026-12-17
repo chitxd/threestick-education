@@ -94,6 +94,9 @@ window.FC = window.FC || {};
       FC.speech.stop();
       if (index + 1 >= questions.length) {
         finished = true;
+        FC.quests?.track?.('quizCorrect', score, { persist: false });
+        if (questions.length > 0 && score === questions.length) FC.quests?.track?.('perfectQuiz', 1, { persist: false });
+        FC.quests?.track?.('quiz', 1);
         if (!quizChestReward && FC.rewards?.awardForQuiz) {
           quizChestReward = FC.rewards.awardForQuiz(score, questions.length);
         }

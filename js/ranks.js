@@ -270,7 +270,8 @@ window.FC = window.FC || {};
   function getTotalXp() {
     const vocabXp = FC.store?.getXpStats?.()?.xp || 0;
     const advXp = FC.adventureProgress?.getLevelStats?.()?.xp || 0;
-    return Math.max(0, Math.round(vocabXp + advXp));
+    const questXp = FC.quests?.getBonusXp?.() || 0;
+    return Math.max(0, Math.round(vocabXp + advXp + questXp));
   }
 
   function getRankForXp(rawXp) {

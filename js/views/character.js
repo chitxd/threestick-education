@@ -648,6 +648,7 @@ window.FC = window.FC || {};
       }
 
       if (e.target.closest('#char-save')) {
+        FC.quests?.track?.('characterSaved', 1, { persist: false });
         FC.store.updateSettings({ character: draft });
         toast('Đã lưu nhân vật & trang bị Minecraft!', 'success');
         render();

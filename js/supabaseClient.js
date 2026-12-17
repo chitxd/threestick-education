@@ -260,7 +260,7 @@ window.FC = window.FC || {};
         .update({
           display_name: String(settings.userName || currentProfile?.display_name || 'Vocabulary Explorer').slice(0, 40),
           username: String(settings.username || currentProfile?.username || 'threestick_edu').slice(0, 30),
-          xp: (Number(xpStats.xp) || 0) + (Number(advXp) || 0),
+          xp: (Number(xpStats.xp) || 0) + (Number(advXp) || 0) + (Number(FC.quests?.getBonusXp?.()) || 0),
           streak: Number(g.streak) || 0,
           mastered_count: Number(g.mastered) || 0,
           adventure_stars: Number(advTotal.totalStars) || 0,

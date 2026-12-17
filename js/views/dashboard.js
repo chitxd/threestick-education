@@ -198,6 +198,9 @@ window.FC = window.FC || {};
       const chestBadgeHtml = totalChests > 0
         ? `<a href="#/character" class="badge badge--warning"><i data-lucide="package"></i>${totalChests} Rương chưa mở</a>`
         : '';
+      const readyQuests = FC.quests?.readyCount?.() || 0;
+      const claimableAch = FC.achievements?.claimableCount?.() || 0;
+      const questBadgeHtml = `<a href="#/quests" class="badge ${readyQuests > 0 ? 'badge--warning' : 'badge--blue'}"><i data-lucide="scroll"></i>${readyQuests > 0 ? `${readyQuests} Nhiệm vụ chờ nhận` : 'Nhiệm vụ NPC'}</a>`;
 
       document.title = 'ThreeStick Education — Bảng điều khiển học từ vựng';
 
@@ -222,7 +225,8 @@ window.FC = window.FC || {};
                   ${chestBadgeHtml}
                   <span class="xp-pill"><i data-lucide="sparkles"></i>Level ${xp.level} · ${(rankInfo ? rankInfo.xp : xp.xp).toLocaleString('vi-VN')} XP</span>
                   <span class="badge badge--success"><i data-lucide="check-circle-2"></i>${g.mastered} từ đã thuộc</span>
-                  <a href="#/achievements" class="badge badge--purple"><i data-lucide="trophy"></i>${unlockedCount}/${achievements.length} thành tựu</a>
+                  ${questBadgeHtml}
+                  <a href="#/achievements" class="badge badge--purple"><i data-lucide="trophy"></i>${unlockedCount}/${achievements.length} thành tựu${claimableAch > 0 ? ` (+${claimableAch} quà)` : ''}</a>
                   <a href="#/leaderboard" class="badge badge--blue"><i data-lucide="crown"></i>Bảng Rank</a>
                   <a href="#/character" class="badge badge--blue"><i data-lucide="shirt"></i>Custom Nhân vật</a>
                   ${cloud.admin ? '<a href="#/admin" class="badge badge--blue"><i data-lucide="shield"></i>Trang quản trị</a>' : ''}
@@ -308,14 +312,20 @@ window.FC = window.FC || {};
                 <a href="#/adventure" class="quick-btn quick-btn--orange">
                   <i data-lucide="compass"></i><span>Phiêu lưu (330 màn)</span>
                 </a>
+                <a href="#/quests" class="quick-btn quick-btn--yellow">
+                  <i data-lucide="scroll"></i><span>Nhiệm vụ NPC${readyQuests > 0 ? ` (${readyQuests})` : ''}</span>
+                </a>
                 <a href="#/studio" class="quick-btn quick-btn--blue">
-                  <i data-lucide="plus-square"></i><span>Kho 25 chủ đề & Thêm từ</span>
+                  <i data-lucide="plus-square"></i><span>Kho 25 chủ đề &amp; Thêm từ</span>
+                </a>
+                <a href="#/achievements" class="quick-btn quick-btn--purple">
+                  <i data-lucide="trophy"></i><span>100 Thành tựu (${unlockedCount}/${achievements.length})</span>
                 </a>
                 <button type="button" class="quick-btn quick-btn--green" data-quick="new-card">
                   <i data-lucide="plus-circle"></i><span>Thêm thẻ mới</span>
                 </button>
                 <a href="#/character" class="quick-btn quick-btn--purple">
-                  <i data-lucide="user-round-cog"></i><span>Nhân vật & Rank Quặng</span>
+                  <i data-lucide="user-round-cog"></i><span>Nhân vật &amp; Rank Quặng</span>
                 </a>
               </div>
             </div>

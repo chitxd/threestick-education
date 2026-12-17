@@ -20,6 +20,7 @@ window.FC = window.FC || {};
     let requeueCounts = {};
     let sessionStats = { 1: 0, 2: 0, 3: 0 };
     let sessionChestReward = null;
+    let sessionTracked = false;
     let swipeStart = null;
 
     const getDeck = () => FC.store.getDeck(deckId);
@@ -54,6 +55,7 @@ window.FC = window.FC || {};
       requeueCounts = {};
       sessionStats = { 1: 0, 2: 0, 3: 0 };
       sessionChestReward = null;
+      sessionTracked = false;
     }
 
     function currentCard() {
@@ -127,6 +129,10 @@ window.FC = window.FC || {};
         if (index >= queue.length) {
           finished = true;
           enterDir = '';
+          if (!sessionTracked) {
+            sessionTracked = true;
+            FC.quests?.track?.('studySession', 1);
+          }
           if (!sessionChestReward && FC.rewards?.awardForStudy) {
             const totalReviewed = sessionStats[1] + sessionStats[2] + sessionStats[3];
             sessionChestReward = FC.rewards.awardForStudy(totalReviewed);

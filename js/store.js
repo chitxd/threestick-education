@@ -219,6 +219,7 @@ window.FC = window.FC || {};
     dailyGoal: 20,
     character: null,
     inventory: null,
+    quests: null,
     uiVersion: 3,
     catalogVersion: 0,
   });
@@ -439,6 +440,7 @@ window.FC = window.FC || {};
   function createDeck(data) {
     const deck = createDeckObject(data);
     state.decks.push(deck);
+    FC.quests?.track?.('deckCreated', 1, { persist: false });
     save();
     return deck;
   }
@@ -481,6 +483,7 @@ window.FC = window.FC || {};
     if (!deck) return null;
     const card = createCard(data);
     deck.cards.push(card);
+    FC.quests?.track?.('cardCreated', 1, { persist: false });
     save();
     return card;
   }
@@ -489,6 +492,7 @@ window.FC = window.FC || {};
     const deck = getDeck(deckId);
     if (!deck) return 0;
     list.forEach((data) => deck.cards.push(createCard(data)));
+    FC.quests?.track?.('cardCreated', list.length, { persist: false });
     save();
     return list.length;
   }
@@ -524,6 +528,8 @@ window.FC = window.FC || {};
       added += 1;
     });
 
+    if (created) FC.quests?.track?.('deckCreated', 1, { persist: false });
+    if (added > 0) FC.quests?.track?.('cardCreated', added, { persist: false });
     if (persist && (created || added > 0)) save();
     return { deck, created, added, skipped };
   }
@@ -597,7 +603,9 @@ window.FC = window.FC || {};
       const today = dateKey();
       state.stats.masteredHistory = state.stats.masteredHistory || {};
       state.stats.masteredHistory[today] = (state.stats.masteredHistory[today] || 0) + 1;
+      FC.quests?.track?.('master', 1, { persist: false });
     }
+    FC.quests?.track?.('review', 1, { persist: false });
     recordStudy(false);
     save();
     return card;
@@ -703,6 +711,10 @@ window.FC = window.FC || {};
   }
 
   function getAchievements() {
+    if (FC.achievements && FC.quests) {
+      const list = FC.achievements.getAll();
+      if (list.length) return list;
+    }
     const g = globalStats();
     const xp = getXpStats();
     const decks = getDecks();
