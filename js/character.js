@@ -1,5 +1,5 @@
 /* ==========================================================================
-   character.js — Hệ thống Custom Nhân Vật Pixel Art Phong Cách Minecraft
+   character.js — Hệ thống Custom Nhân Vật & Trang Bị Minecraft (Áo giáp, Vũ khí, Khiên Banner)
    ========================================================================== */
 window.FC = window.FC || {};
 
@@ -11,12 +11,16 @@ window.FC = window.FC || {};
     hairStyle: 'classic',
     hairColor: '#4A2E1B',
     eyes: 'blue',
-    hat: 'headband',
     shirt: 'steve',
     pants: '#2B3A67',
     cape: 'none',
-    item: 'stick3',
     bg: 'forest',
+    helmet: 'headband',
+    chestplate: 'none',
+    leggings: 'none',
+    boots: 'none',
+    weapon: 'stick3',
+    shield: 'shield_wood',
     useCustomAvatar: true,
   };
 
@@ -58,32 +62,17 @@ window.FC = window.FC || {};
       { id: 'gold', name: 'Vàng Gold', color: '#E6C15A' },
       { id: 'glasses', name: 'Kính học giả', color: '#38BDF8' },
     ],
-    hats: [
-      { id: 'none', name: 'Không mũ' },
-      { id: 'headband', name: 'Băng đô Ngọc' },
-      { id: 'crown', name: 'Vương miện Vàng' },
-      { id: 'helmet_iron', name: 'Mũ Sắt' },
-      { id: 'helmet_diamond', name: 'Mũ Kim Cương' },
-      { id: 'helmet_netherite', name: 'Mũ Netherite' },
-      { id: 'creeper_hood', name: 'Mũ Creeper' },
-    ],
     shirts: [
       { id: 'steve', name: 'Áo Steve Xanh' },
       { id: 'alex', name: 'Áo Alex Rêu' },
-      { id: 'hoodie_red', name: 'Áo Redstone' },
+      { id: 'hoodie_red', name: 'Áo Đỏ Redstone' },
       { id: 'hoodie_purple', name: 'Áo Phù Thủy' },
-      { id: 'tunic_gold', name: 'Áo Choàng Vàng' },
-      { id: 'armor_iron', name: 'Giáp Sắt' },
-      { id: 'armor_gold', name: 'Giáp Vàng' },
-      { id: 'armor_diamond', name: 'Giáp Kim Cương' },
-      { id: 'armor_netherite', name: 'Giáp Netherite' },
+      { id: 'tunic_gold', name: 'Áo Vàng Hoàng Kim' },
     ],
     pants: [
       { id: '#2B3A67', name: 'Quần bò Steve' },
       { id: '#5C4028', name: 'Nâu thám hiểm' },
-      { id: '#1F1D24', name: 'Đen Netherite' },
-      { id: '#7A7F87', name: 'Xám Giáp Sắt' },
-      { id: '#1E7E9C', name: 'Xanh Kim Cương' },
+      { id: '#1F1D24', name: 'Đen than' },
       { id: '#443440', name: 'Tím Obsidian' },
     ],
     capes: [
@@ -92,15 +81,6 @@ window.FC = window.FC || {};
       { id: 'migrator', name: 'Áo choàng Đỏ Vàng' },
       { id: 'end', name: 'Áo choàng Ender' },
       { id: 'cherry', name: 'Áo choàng Anh Đào' },
-    ],
-    items: [
-      { id: 'none', name: 'Tay không' },
-      { id: 'stick3', name: '3 Gậy ThreeStick' },
-      { id: 'book', name: 'Sách Phù Phép' },
-      { id: 'pickaxe_iron', name: 'Cuốc Sắt' },
-      { id: 'sword_diamond', name: 'Kiếm Kim Cương' },
-      { id: 'sword_netherite', name: 'Kiếm Netherite' },
-      { id: 'torch', name: 'Đuốc Sáng' },
     ],
     bgs: [
       { id: 'forest', name: 'Rừng Sồi', fill: '#2B3A24', top: '#436932' },
@@ -112,6 +92,102 @@ window.FC = window.FC || {};
     ],
   };
 
+  const MATERIAL_PALETTES = {
+    leather: { main: '#965A38', hi: '#B9784E', dark: '#5E341D', trim: '#3B2012' },
+    iron: { main: '#C4C8CE', hi: '#F3F4F6', dark: '#7A7F87', trim: '#4B5563' },
+    gold: { main: '#E8BC38', hi: '#FEF08A', dark: '#9A6E11', trim: '#713F12' },
+    diamond: { main: '#38C8DE', hi: '#A5F3FC', dark: '#167E94', trim: '#0E4F5E' },
+    netherite: { main: '#42393F', hi: '#C084FC', dark: '#231D21', trim: '#E6C15A' },
+  };
+
+  const BANNER_SHIELD_PALETTES = {
+    shield_wood: { border: '#7A7F87', bg: '#8B5A2B', bg2: '#6B421D', mark: '#A87946', pattern: 'wood' },
+    shield_vn: { border: '#E6C15A', bg: '#C62828', bg2: '#991B1B', mark: '#FDE047', pattern: 'star' },
+    shield_creeper: { border: '#388E3C', bg: '#55A630', bg2: '#3D7A22', mark: '#110C0A', pattern: 'creeper' },
+    shield_diamond: { border: '#A5F3FC', bg: '#0E7490', bg2: '#155E75', mark: '#38BDF8', pattern: 'diamond' },
+    shield_ender: { border: '#C084FC', bg: '#2B1840', bg2: '#1B0D2B', mark: '#E879F9', pattern: 'eye' },
+    shield_nether: { border: '#E6C15A', bg: '#7F1D1D', bg2: '#450A0A', mark: '#F97316', pattern: 'flame' },
+    shield_cherry: { border: '#FBCFE8', bg: '#9D174D', bg2: '#831843', mark: '#F9A8D4', pattern: 'flower' },
+    shield_gold: { border: '#FDE047', bg: '#1E3A8A', bg2: '#172554', mark: '#F5C518', pattern: 'crown' },
+  };
+
+  const ITEMS = [
+    // Mũ (Helmets)
+    { id: 'headband', slot: 'helmet', category: 'armor', name: 'Băng Đô Ngọc', material: 'emerald', armor: 1, damage: 0, desc: 'Băng đô xanh gắn ngọc vàng ThreeStick.' },
+    { id: 'helmet_leather', slot: 'helmet', category: 'armor', name: 'Mũ Da Thuộc', material: 'leather', armor: 1, damage: 0, desc: 'Nhẹ nhàng, thích hợp cho tân thủ.' },
+    { id: 'helmet_iron', slot: 'helmet', category: 'armor', name: 'Mũ Sắt', material: 'iron', armor: 2, damage: 0, desc: 'Mũ giáp rèn từ quặng Sắt bền bỉ.' },
+    { id: 'helmet_gold', slot: 'helmet', category: 'armor', name: 'Mũ Vàng', material: 'gold', armor: 2, damage: 0, desc: 'Mũ giáp Vàng óng ánh chống Piglin.' },
+    { id: 'helmet_diamond', slot: 'helmet', category: 'armor', name: 'Mũ Kim Cương', material: 'diamond', armor: 3, damage: 0, desc: 'Trang bị tinh anh từ quặng Kim Cương.' },
+    { id: 'helmet_netherite', slot: 'helmet', category: 'armor', name: 'Mũ Netherite', material: 'netherite', armor: 3, damage: 0, desc: 'Giáp đầu tối thượng chống lửa Nether.' },
+    { id: 'crown', slot: 'helmet', category: 'armor', name: 'Vương Miện Vàng', material: 'gold', armor: 2, damage: 0, desc: 'Biểu tượng vinh quang của học viên chăm chỉ.' },
+    { id: 'creeper_hood', slot: 'helmet', category: 'armor', name: 'Đầu Creeper', material: 'creeper', armor: 1, damage: 0, desc: 'Mặt nạ Creeper xanh nổi bật.' },
+
+    // Áo Giáp (Chestplates)
+    { id: 'armor_leather', slot: 'chestplate', category: 'armor', name: 'Áo Giáp Da', material: 'leather', armor: 3, damage: 0, desc: 'Áo giáp da mộc mạc dễ di chuyển.' },
+    { id: 'armor_iron', slot: 'chestplate', category: 'armor', name: 'Áo Giáp Sắt', material: 'iron', armor: 6, damage: 0, desc: 'Giáp ngực Sắt bảo vệ vững chắc.' },
+    { id: 'armor_gold', slot: 'chestplate', category: 'armor', name: 'Áo Giáp Vàng', material: 'gold', armor: 5, damage: 0, desc: 'Giáp Vàng hoàng gia rực rỡ.' },
+    { id: 'armor_diamond', slot: 'chestplate', category: 'armor', name: 'Áo Giáp Kim Cương', material: 'diamond', armor: 8, damage: 0, desc: 'Áo giáp Kim Cương xanh ngọc cực hiếm.' },
+    { id: 'armor_netherite', slot: 'chestplate', category: 'armor', name: 'Áo Giáp Netherite', material: 'netherite', armor: 8, damage: 0, desc: 'Giáp Netherite viền vàng bất khả xâm phạm.' },
+
+    // Quần Giáp (Leggings)
+    { id: 'legs_leather', slot: 'leggings', category: 'armor', name: 'Quần Giáp Da', material: 'leather', armor: 2, damage: 0, desc: 'Quần da bền chắc cho thám hiểm.' },
+    { id: 'legs_iron', slot: 'leggings', category: 'armor', name: 'Quần Giáp Sắt', material: 'iron', armor: 5, damage: 0, desc: 'Quần giáp Sắt chống đòn mạnh.' },
+    { id: 'legs_gold', slot: 'leggings', category: 'armor', name: 'Quần Giáp Vàng', material: 'gold', armor: 3, damage: 0, desc: 'Quần giáp Vàng lấp lánh.' },
+    { id: 'legs_diamond', slot: 'leggings', category: 'armor', name: 'Quần Giáp Kim Cương', material: 'diamond', armor: 6, damage: 0, desc: 'Quần giáp Kim Cương siêu cứng.' },
+    { id: 'legs_netherite', slot: 'leggings', category: 'armor', name: 'Quần Giáp Netherite', material: 'netherite', armor: 6, damage: 0, desc: 'Quần giáp Netherite đẳng cấp huyền thoại.' },
+
+    // Giày (Boots)
+    { id: 'boots_leather', slot: 'boots', category: 'armor', name: 'Giày Da', material: 'leather', armor: 1, damage: 0, desc: 'Giày da nhẹ giúp băng rừng êm ái.' },
+    { id: 'boots_iron', slot: 'boots', category: 'armor', name: 'Giày Sắt', material: 'iron', armor: 2, damage: 0, desc: 'Giày Sắt bảo vệ đôi chân.' },
+    { id: 'boots_gold', slot: 'boots', category: 'armor', name: 'Giày Vàng', material: 'gold', armor: 1, damage: 0, desc: 'Giày Vàng quý tộc.' },
+    { id: 'boots_diamond', slot: 'boots', category: 'armor', name: 'Giày Kim Cương', material: 'diamond', armor: 3, damage: 0, desc: 'Giày Kim Cương lấp lánh dưới chân.' },
+    { id: 'boots_netherite', slot: 'boots', category: 'armor', name: 'Giày Netherite', material: 'netherite', armor: 3, damage: 0, desc: 'Giày Netherite bước qua dung nham.' },
+
+    // Vũ khí & Công cụ (Weapons)
+    { id: 'stick3', slot: 'weapon', category: 'weapon', name: '3 Gậy ThreeStick', material: 'wood', armor: 0, damage: 4, desc: 'Vũ khí biểu tượng độc quyền của ThreeStick.' },
+    { id: 'sword_iron', slot: 'weapon', category: 'weapon', name: 'Kiếm Sắt', material: 'iron', armor: 0, damage: 6, desc: 'Thanh kiếm Sắt tin cậy trong mọi trận chiến.' },
+    { id: 'sword_gold', slot: 'weapon', category: 'weapon', name: 'Kiếm Vàng', material: 'gold', armor: 0, damage: 5, desc: 'Thanh kiếm Vàng tỏa sáng.' },
+    { id: 'sword_diamond', slot: 'weapon', category: 'weapon', name: 'Kiếm Kim Cương', material: 'diamond', armor: 0, damage: 7, desc: 'Thanh kiếm Kim Cương sắc bén.' },
+    { id: 'sword_netherite', slot: 'weapon', category: 'weapon', name: 'Kiếm Netherite', material: 'netherite', armor: 0, damage: 8, desc: 'Kiếm Netherite mạnh nhất Minecraft.' },
+    { id: 'pickaxe_iron', slot: 'weapon', category: 'weapon', name: 'Cuốc Sắt', material: 'iron', armor: 0, damage: 4, desc: 'Cuốc đào quặng Kim Cương & Redstone.' },
+    { id: 'pickaxe_diamond', slot: 'weapon', category: 'weapon', name: 'Cuốc Kim Cương', material: 'diamond', armor: 0, damage: 5, desc: 'Cuốc đào Hắc Diện Thạch cực nhanh.' },
+    { id: 'axe_netherite', slot: 'weapon', category: 'weapon', name: 'Rìu Netherite', material: 'netherite', armor: 0, damage: 10, desc: 'Rìu chiến Netherite uy lực tối đa.' },
+    { id: 'book', slot: 'weapon', category: 'weapon', name: 'Sách Phù Phép', material: 'magic', armor: 0, damage: 5, desc: 'Cuốn sách tri thức ẩn chứa 5.000 từ vựng.' },
+    { id: 'torch', slot: 'weapon', category: 'weapon', name: 'Đuốc Sáng', material: 'wood', armor: 0, damage: 2, desc: 'Thắp sáng hang động Deep Dark.' },
+
+    // Khiên & Khiên Banner (Banner Shields)
+    { id: 'shield_wood', slot: 'shield', category: 'shield', name: 'Khiên Gỗ Cổ Điển', material: 'wood', armor: 2, damage: 0, desc: 'Khiên gỗ viền sắt cơ bản chống đòn.' },
+    { id: 'shield_vn', slot: 'shield', category: 'shield', name: 'Khiên Banner Sao Vàng', material: 'gold', armor: 3, damage: 0, desc: 'Khiên gắn cờ đỏ sao vàng năm cánh rực rỡ.' },
+    { id: 'shield_creeper', slot: 'shield', category: 'shield', name: 'Khiên Banner Creeper', material: 'emerald', armor: 3, damage: 0, desc: 'Khiên gắn biểu tượng Creeper xanh lá.' },
+    { id: 'shield_diamond', slot: 'shield', category: 'shield', name: 'Khiên Banner Kim Cương', material: 'diamond', armor: 4, damage: 0, desc: 'Khiên gắn huy hiệu Kim Cương phát sáng.' },
+    { id: 'shield_ender', slot: 'shield', category: 'shield', name: 'Khiên Banner Ender', material: 'netherite', armor: 4, damage: 0, desc: 'Khiên gắn con mắt Ender tím huyền bí.' },
+    { id: 'shield_nether', slot: 'shield', category: 'shield', name: 'Khiên Banner Nether', material: 'netherite', armor: 4, damage: 0, desc: 'Khiên lửa đỏ thẫm khắc viền vàng cổ đại.' },
+    { id: 'shield_cherry', slot: 'shield', category: 'shield', name: 'Khiên Banner Anh Đào', material: 'cherry', armor: 3, damage: 0, desc: 'Khiên hoa anh đào Cherry Grove dịu mắt.' },
+    { id: 'shield_gold', slot: 'shield', category: 'shield', name: 'Khiên Banner Hoàng Gia', material: 'gold', armor: 4, damage: 0, desc: 'Khiên xanh hoàng gia đội vương miện vàng.' },
+  ];
+
+  const ITEM_MAP = new Map(ITEMS.map((it) => [it.id, it]));
+  const SLOT_LABELS = {
+    helmet: 'Mũ / Giáp đầu',
+    chestplate: 'Áo giáp',
+    leggings: 'Quần giáp',
+    boots: 'Giày',
+    weapon: 'Vũ khí (Tay chính)',
+    shield: 'Khiên Banner (Tay phụ)',
+  };
+
+  const HOTBAR_IDS = [
+    'stick3',
+    'sword_diamond',
+    'sword_netherite',
+    'pickaxe_diamond',
+    'axe_netherite',
+    'shield_vn',
+    'shield_creeper',
+    'shield_diamond',
+    'shield_ender',
+  ];
+
   const PRESETS = [
     {
       id: 'steve',
@@ -122,85 +198,71 @@ window.FC = window.FC || {};
       id: 'alex',
       name: 'Alex Ranger',
       config: {
+        ...DEFAULT_CONFIG,
         skin: '#F7D5BA',
         hairStyle: 'side',
         hairColor: '#C86D2D',
         eyes: 'green',
-        hat: 'none',
         shirt: 'alex',
         pants: '#5C4028',
         cape: 'cherry',
-        item: 'book',
-        bg: 'forest',
-        useCustomAvatar: true,
+        helmet: 'none',
+        chestplate: 'armor_leather',
+        leggings: 'legs_leather',
+        boots: 'boots_leather',
+        weapon: 'book',
+        shield: 'shield_cherry',
       },
     },
     {
       id: 'diamond_knight',
       name: 'Hiệp Sĩ Kim Cương',
       config: {
-        skin: '#E6B89C',
+        ...DEFAULT_CONFIG,
         hairStyle: 'hood',
         hairColor: '#1D1B1A',
-        eyes: 'blue',
-        hat: 'helmet_diamond',
-        shirt: 'armor_diamond',
-        pants: '#1E7E9C',
+        helmet: 'helmet_diamond',
+        chestplate: 'armor_diamond',
+        leggings: 'legs_diamond',
+        boots: 'boots_diamond',
         cape: 'creeper',
-        item: 'sword_diamond',
+        weapon: 'sword_diamond',
+        shield: 'shield_diamond',
         bg: 'diamond',
-        useCustomAvatar: true,
       },
     },
     {
       id: 'netherite_lord',
       name: 'Chiến Binh Netherite',
       config: {
+        ...DEFAULT_CONFIG,
         skin: '#D69E76',
         hairStyle: 'spiky',
         hairColor: '#C93838',
         eyes: 'gold',
-        hat: 'helmet_netherite',
-        shirt: 'armor_netherite',
-        pants: '#1F1D24',
+        helmet: 'helmet_netherite',
+        chestplate: 'armor_netherite',
+        leggings: 'legs_netherite',
+        boots: 'boots_netherite',
         cape: 'migrator',
-        item: 'sword_netherite',
+        weapon: 'sword_netherite',
+        shield: 'shield_nether',
         bg: 'nether',
-        useCustomAvatar: true,
       },
     },
     {
-      id: 'ender_mage',
-      name: 'Phù Thủy End',
+      id: 'vn_champion',
+      name: 'Chiến Binh Sao Vàng',
       config: {
-        skin: '#251E30',
-        hairStyle: 'long',
-        hairColor: '#7C4DFF',
-        eyes: 'purple',
-        hat: 'crown',
-        shirt: 'hoodie_purple',
-        pants: '#443440',
-        cape: 'end',
-        item: 'book',
-        bg: 'end',
-        useCustomAvatar: true,
-      },
-    },
-    {
-      id: 'redstone_miner',
-      name: 'Thợ Mỏ Đá Đỏ',
-      config: {
-        skin: '#B67B52',
-        hairStyle: 'classic',
-        hairColor: '#1D1B1A',
-        eyes: 'glasses',
-        hat: 'helmet_iron',
-        shirt: 'hoodie_red',
-        pants: '#7A7F87',
-        cape: 'none',
-        item: 'pickaxe_iron',
-        bg: 'cave',
-        useCustomAvatar: true,
+        ...DEFAULT_CONFIG,
+        helmet: 'crown',
+        chestplate: 'armor_gold',
+        leggings: 'legs_gold',
+        boots: 'boots_gold',
+        cape: 'migrator',
+        weapon: 'stick3',
+        shield: 'shield_vn',
+        bg: 'forest',
       },
     },
   ];
@@ -209,19 +271,37 @@ window.FC = window.FC || {};
     return list.some((x) => x.id === val) ? val : fallback;
   }
 
+  function pickItemForSlot(slot, val, fallback) {
+    if (val === 'none') return 'none';
+    const it = ITEM_MAP.get(val);
+    return it && it.slot === slot ? it.id : fallback;
+  }
+
   function normalizeConfig(raw) {
     const src = raw && typeof raw === 'object' ? raw : {};
+    // Tương thích ngược với cấu hình hat/item cũ
+    const rawHelmet = src.helmet !== undefined ? src.helmet : src.hat;
+    const rawWeapon = src.weapon !== undefined ? src.weapon : src.item;
+    let mappedChest = src.chestplate;
+    if (mappedChest === undefined && src.shirt && ITEM_MAP.get(src.shirt)?.slot === 'chestplate') {
+      mappedChest = src.shirt;
+    }
+
     return {
       skin: pickValid(OPTIONS.skins, src.skin, DEFAULT_CONFIG.skin),
       hairStyle: pickValid(OPTIONS.hairStyles, src.hairStyle, DEFAULT_CONFIG.hairStyle),
       hairColor: pickValid(OPTIONS.hairColors, src.hairColor, DEFAULT_CONFIG.hairColor),
       eyes: pickValid(OPTIONS.eyes, src.eyes, DEFAULT_CONFIG.eyes),
-      hat: pickValid(OPTIONS.hats, src.hat, DEFAULT_CONFIG.hat),
       shirt: pickValid(OPTIONS.shirts, src.shirt, DEFAULT_CONFIG.shirt),
       pants: pickValid(OPTIONS.pants, src.pants, DEFAULT_CONFIG.pants),
       cape: pickValid(OPTIONS.capes, src.cape, DEFAULT_CONFIG.cape),
-      item: pickValid(OPTIONS.items, src.item, DEFAULT_CONFIG.item),
       bg: pickValid(OPTIONS.bgs, src.bg, DEFAULT_CONFIG.bg),
+      helmet: pickItemForSlot('helmet', rawHelmet, DEFAULT_CONFIG.helmet),
+      chestplate: pickItemForSlot('chestplate', mappedChest, DEFAULT_CONFIG.chestplate),
+      leggings: pickItemForSlot('leggings', src.leggings, DEFAULT_CONFIG.leggings),
+      boots: pickItemForSlot('boots', src.boots, DEFAULT_CONFIG.boots),
+      weapon: pickItemForSlot('weapon', rawWeapon, DEFAULT_CONFIG.weapon),
+      shield: pickItemForSlot('shield', src.shield, DEFAULT_CONFIG.shield),
       useCustomAvatar: src.useCustomAvatar !== false,
     };
   }
@@ -237,19 +317,48 @@ window.FC = window.FC || {};
 
   function randomConfig() {
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)].id;
+    const pickSlot = (slot) => {
+      const pool = ITEMS.filter((i) => i.slot === slot);
+      return pool[Math.floor(Math.random() * pool.length)].id;
+    };
     return normalizeConfig({
       skin: pick(OPTIONS.skins),
       hairStyle: pick(OPTIONS.hairStyles),
       hairColor: pick(OPTIONS.hairColors),
       eyes: pick(OPTIONS.eyes),
-      hat: pick(OPTIONS.hats),
       shirt: pick(OPTIONS.shirts),
       pants: pick(OPTIONS.pants),
       cape: pick(OPTIONS.capes),
-      item: pick(OPTIONS.items),
       bg: pick(OPTIONS.bgs),
+      helmet: pickSlot('helmet'),
+      chestplate: pickSlot('chestplate'),
+      leggings: pickSlot('leggings'),
+      boots: pickSlot('boots'),
+      weapon: pickSlot('weapon'),
+      shield: pickSlot('shield'),
       useCustomAvatar: true,
     });
+  }
+
+  function getItem(id) {
+    return ITEM_MAP.get(id) || null;
+  }
+
+  function getGearStats(rawCfg) {
+    const c = normalizeConfig(rawCfg);
+    const slotKeys = ['helmet', 'chestplate', 'leggings', 'boots', 'shield', 'weapon'];
+    let armorPoints = 0;
+    let attackDamage = 1;
+    let equippedCount = 0;
+    slotKeys.forEach((k) => {
+      const it = ITEM_MAP.get(c[k]);
+      if (it) {
+        equippedCount += 1;
+        armorPoints += Number(it.armor) || 0;
+        if (k === 'weapon') attackDamage = Math.max(1, Number(it.damage) || 1);
+      }
+    });
+    return { armorPoints, attackDamage, equippedCount };
   }
 
   function shadeHex(hex, delta) {
@@ -269,13 +378,246 @@ window.FC = window.FC || {};
       hoodie_red: { main: '#B83232', trim: '#7D1E1E', sleeve: '#9E2828', hi: '#E04F4F' },
       hoodie_purple: { main: '#6039A8', trim: '#3D2273', sleeve: '#522E94', hi: '#9D7BFF' },
       tunic_gold: { main: '#D4A12A', trim: '#8F6412', sleeve: '#B8871B', hi: '#F5D56B' },
-      armor_iron: { main: '#C4C8CE', trim: '#7A7F87', sleeve: '#A9AEB5', hi: '#F3F4F6' },
-      armor_gold: { main: '#E8BC38', trim: '#9A6E11', sleeve: '#CFA223', hi: '#FEF08A' },
-      armor_diamond: { main: '#38C8DE', trim: '#167E94', sleeve: '#29A8BF', hi: '#A5F3FC' },
-      armor_netherite: { main: '#42393F', trim: '#E6C15A', sleeve: '#312A2F', hi: '#9D7BFF' },
     };
     return map[shirtId] || map.steve;
   }
+
+  function armorMaterialFromId(id) {
+    if (!id || id === 'none') return null;
+    if (id.includes('leather')) return MATERIAL_PALETTES.leather;
+    if (id.includes('iron')) return MATERIAL_PALETTES.iron;
+    if (id.includes('gold')) return MATERIAL_PALETTES.gold;
+    if (id.includes('diamond')) return MATERIAL_PALETTES.diamond;
+    if (id.includes('netherite')) return MATERIAL_PALETTES.netherite;
+    return null;
+  }
+
+  /* ---------------- Placeholder ô trống chuẩn Minecraft ---------------- */
+
+  function renderSlotPlaceholder(slot, size = 24) {
+    const s = Number(size) || 24;
+    const c = '#6A6A6A';
+    const d = '#585858';
+    const shapes = {
+      helmet: `
+        <rect x="4" y="4" width="8" height="2" fill="${c}"/>
+        <rect x="3" y="5" width="10" height="5" fill="${c}"/>
+        <rect x="5" y="7" width="6" height="4" fill="${d}"/>
+        <rect x="6" y="11" width="4" height="1" fill="${c}"/>`,
+      chestplate: `
+        <rect x="2" y="4" width="4" height="4" fill="${c}"/>
+        <rect x="10" y="4" width="4" height="4" fill="${c}"/>
+        <rect x="4" y="4" width="8" height="8" fill="${c}"/>
+        <rect x="6" y="4" width="4" height="2" fill="${d}"/>`,
+      leggings: `
+        <rect x="4" y="3" width="8" height="3" fill="${c}"/>
+        <rect x="4" y="6" width="3" height="7" fill="${c}"/>
+        <rect x="9" y="6" width="3" height="7" fill="${c}"/>`,
+      boots: `
+        <rect x="3" y="6" width="3" height="4" fill="${c}"/>
+        <rect x="2" y="10" width="5" height="2" fill="${c}"/>
+        <rect x="10" y="6" width="3" height="4" fill="${c}"/>
+        <rect x="9" y="10" width="5" height="2" fill="${c}"/>`,
+      shield: `
+        <rect x="4" y="3" width="8" height="7" fill="${c}"/>
+        <rect x="5" y="10" width="6" height="2" fill="${c}"/>
+        <rect x="6" y="12" width="4" height="1" fill="${c}"/>
+        <rect x="6" y="5" width="4" height="5" fill="${d}"/>`,
+      weapon: `
+        <rect x="11" y="3" width="2" height="2" fill="${c}"/>
+        <rect x="9" y="5" width="2" height="2" fill="${c}"/>
+        <rect x="7" y="7" width="2" height="2" fill="${c}"/>
+        <rect x="4" y="7" width="2" height="2" fill="${c}"/>
+        <rect x="6" y="9" width="2" height="2" fill="${c}"/>
+        <rect x="7" y="11" width="2" height="2" fill="${c}"/>
+        <rect x="3" y="11" width="2" height="2" fill="${c}"/>`,
+    };
+    return `<svg width="${s}" height="${s}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${shapes[slot] || ''}</svg>`;
+  }
+
+  /* ---------------- Icon Vật Phẩm 16×16 chuẩn Minecraft ---------------- */
+
+  function renderBannerPattern(bp, x, y, w, h) {
+    let svg = `
+      <rect x="${x - 1}" y="${y - 1}" width="${w + 2}" height="${h + 2}" fill="#110C0A"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${bp.border}"/>
+      <rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" fill="${bp.bg}"/>
+      <rect x="${x + 1}" y="${y + h - 3}" width="${w - 2}" height="2" fill="${bp.bg2}"/>
+    `;
+    const cx = x + Math.floor(w / 2);
+    const cy = y + Math.floor(h / 2);
+    if (bp.pattern === 'star') {
+      svg += `
+        <rect x="${cx - 1}" y="${cy - 2}" width="2" height="5" fill="${bp.mark}"/>
+        <rect x="${cx - 2}" y="${cy - 1}" width="4" height="2" fill="${bp.mark}"/>
+        <rect x="${cx - 2}" y="${cy + 2}" width="1" height="1" fill="${bp.mark}"/>
+        <rect x="${cx + 1}" y="${cy + 2}" width="1" height="1" fill="${bp.mark}"/>`;
+    } else if (bp.pattern === 'creeper') {
+      svg += `
+        <rect x="${cx - 2}" y="${cy - 2}" width="1" height="1" fill="${bp.mark}"/>
+        <rect x="${cx + 1}" y="${cy - 2}" width="1" height="1" fill="${bp.mark}"/>
+        <rect x="${cx - 1}" y="${cy - 1}" width="2" height="2" fill="${bp.mark}"/>
+        <rect x="${cx - 2}" y="${cy}" width="1" height="2" fill="${bp.mark}"/>
+        <rect x="${cx + 1}" y="${cy}" width="1" height="2" fill="${bp.mark}"/>`;
+    } else if (bp.pattern === 'diamond') {
+      svg += `
+        <rect x="${cx - 1}" y="${cy - 2}" width="2" height="4" fill="${bp.mark}"/>
+        <rect x="${cx - 2}" y="${cy - 1}" width="4" height="2" fill="${bp.mark}"/>
+        <rect x="${cx - 1}" y="${cy - 1}" width="1" height="1" fill="#FFFFFF"/>`;
+    } else if (bp.pattern === 'eye') {
+      svg += `
+        <rect x="${cx - 2}" y="${cy - 1}" width="4" height="2" fill="#FFFFFF"/>
+        <rect x="${cx - 1}" y="${cy - 1}" width="2" height="2" fill="${bp.mark}"/>`;
+    } else if (bp.pattern === 'flame') {
+      svg += `
+        <rect x="${cx - 1}" y="${cy - 2}" width="2" height="4" fill="${bp.mark}"/>
+        <rect x="${cx - 2}" y="${cy}" width="4" height="2" fill="${bp.mark}"/>
+        <rect x="${cx - 1}" y="${cy}" width="2" height="1" fill="#FDE047"/>`;
+    } else if (bp.pattern === 'flower') {
+      svg += `
+        <rect x="${cx - 2}" y="${cy - 2}" width="4" height="4" fill="${bp.mark}"/>
+        <rect x="${cx - 1}" y="${cy - 1}" width="2" height="2" fill="#FDE047"/>`;
+    } else if (bp.pattern === 'crown') {
+      svg += `
+        <rect x="${cx - 2}" y="${cy - 2}" width="1" height="2" fill="${bp.mark}"/>
+        <rect x="${cx + 1}" y="${cy - 2}" width="1" height="2" fill="${bp.mark}"/>
+        <rect x="${cx - 2}" y="${cy}" width="4" height="2" fill="${bp.mark}"/>
+        <rect x="${cx - 1}" y="${cy - 1}" width="2" height="1" fill="${bp.mark}"/>`;
+    } else {
+      svg += `<rect x="${cx - 1}" y="${cy - 2}" width="2" height="5" fill="${bp.mark}"/>`;
+    }
+    return svg;
+  }
+
+  function renderItemIcon(itemId, size = 34) {
+    const it = ITEM_MAP.get(itemId);
+    if (!it) return '';
+    const s = Number(size) || 34;
+    let body = '';
+
+    // Mũ
+    if (it.slot === 'helmet') {
+      if (it.id === 'headband') {
+        body = `
+          <rect x="2" y="6" width="12" height="4" fill="#110C0A"/>
+          <rect x="3" y="7" width="10" height="2" fill="#55A630"/>
+          <rect x="6" y="7" width="4" height="2" fill="#E6C15A"/>`;
+      } else if (it.id === 'crown') {
+        body = `
+          <rect x="2" y="5" width="12" height="7" fill="#110C0A"/>
+          <rect x="3" y="5" width="2" height="4" fill="#E6C15A"/>
+          <rect x="7" y="4" width="2" height="5" fill="#FDE047"/>
+          <rect x="11" y="5" width="2" height="4" fill="#E6C15A"/>
+          <rect x="3" y="8" width="10" height="3" fill="#E6C15A"/>
+          <rect x="7" y="9" width="2" height="1" fill="#EF4444"/>`;
+      } else if (it.id === 'creeper_hood') {
+        body = `
+          <rect x="3" y="3" width="10" height="10" fill="#110C0A"/>
+          <rect x="4" y="4" width="8" height="8" fill="#4FA834"/>
+          <rect x="5" y="6" width="2" height="2" fill="#110C0A"/>
+          <rect x="9" y="6" width="2" height="2" fill="#110C0A"/>
+          <rect x="7" y="8" width="2" height="2" fill="#110C0A"/>
+          <rect x="6" y="9" width="1" height="2" fill="#110C0A"/>
+          <rect x="9" y="9" width="1" height="2" fill="#110C0A"/>`;
+      } else {
+        const p = armorMaterialFromId(it.id) || MATERIAL_PALETTES.iron;
+        body = `
+          <rect x="3" y="4" width="10" height="8" fill="#110C0A"/>
+          <rect x="4" y="5" width="8" height="5" fill="${p.main}"/>
+          <rect x="5" y="5" width="6" height="2" fill="${p.hi}"/>
+          <rect x="4" y="9" width="2" height="3" fill="${p.dark}"/>
+          <rect x="10" y="9" width="2" height="3" fill="${p.dark}"/>
+          <rect x="7" y="7" width="2" height="2" fill="${p.trim}"/>`;
+      }
+    } else if (it.slot === 'chestplate') {
+      const p = armorMaterialFromId(it.id) || MATERIAL_PALETTES.iron;
+      body = `
+        <rect x="1" y="3" width="14" height="10" fill="#110C0A"/>
+        <rect x="2" y="4" width="3" height="4" fill="${p.dark}"/>
+        <rect x="11" y="4" width="3" height="4" fill="${p.dark}"/>
+        <rect x="4" y="4" width="8" height="8" fill="${p.main}"/>
+        <rect x="6" y="4" width="4" height="2" fill="#110C0A"/>
+        <rect x="5" y="6" width="2" height="2" fill="${p.hi}"/>
+        <rect x="9" y="6" width="2" height="2" fill="${p.hi}"/>
+        <rect x="5" y="10" width="6" height="2" fill="${p.trim}"/>`;
+    } else if (it.slot === 'leggings') {
+      const p = armorMaterialFromId(it.id) || MATERIAL_PALETTES.iron;
+      body = `
+        <rect x="3" y="2" width="10" height="12" fill="#110C0A"/>
+        <rect x="4" y="3" width="8" height="3" fill="${p.main}"/>
+        <rect x="5" y="3" width="6" height="1" fill="${p.hi}"/>
+        <rect x="4" y="6" width="3" height="7" fill="${p.main}"/>
+        <rect x="9" y="6" width="3" height="7" fill="${p.dark}"/>
+        <rect x="7" y="6" width="2" height="7" fill="#110C0A"/>`;
+    } else if (it.slot === 'boots') {
+      const p = armorMaterialFromId(it.id) || MATERIAL_PALETTES.iron;
+      body = `
+        <rect x="2" y="5" width="5" height="7" fill="#110C0A"/>
+        <rect x="9" y="5" width="5" height="7" fill="#110C0A"/>
+        <rect x="3" y="6" width="3" height="3" fill="${p.main}"/>
+        <rect x="2" y="9" width="4" height="2" fill="${p.hi}"/>
+        <rect x="10" y="6" width="3" height="3" fill="${p.dark}"/>
+        <rect x="10" y="9" width="4" height="2" fill="${p.main}"/>`;
+    } else if (it.slot === 'shield') {
+      const bp = BANNER_SHIELD_PALETTES[it.id] || BANNER_SHIELD_PALETTES.shield_wood;
+      body = renderBannerPattern(bp, 4, 2, 8, 12);
+    } else if (it.slot === 'weapon') {
+      if (it.id === 'stick3') {
+        body = `
+          <path fill="#3B220A" d="M2 11h2v2H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h2v2h-2z"/>
+          <path fill="#C99C58" d="M3 10h2v2H3zm2-2h2v2H5zm2-2h2v2H7zm2-2h2v2H9zm2-2h2v2h-2z"/>
+          <path fill="#996B2F" d="M6 12h2v2H6zm2-2h2v2H8zm2-2h2v2h-2zm2-2h2v2h-2z"/>
+          <path fill="#C99C58" d="M7 11h2v2H7zm2-2h2v2H9zm2-2h2v2h-2zm2-2h2v2h-2z"/>`;
+      } else if (it.id === 'book') {
+        body = `
+          <rect x="3" y="2" width="10" height="12" fill="#110C0A"/>
+          <rect x="4" y="3" width="8" height="10" fill="#55A630"/>
+          <rect x="5" y="4" width="6" height="8" fill="#80C342"/>
+          <rect x="4" y="3" width="2" height="10" fill="#3B2418"/>
+          <rect x="7" y="6" width="3" height="3" fill="#E6C15A"/>`;
+      } else if (it.id === 'torch') {
+        body = `
+          <rect x="6" y="7" width="4" height="7" fill="#110C0A"/>
+          <rect x="7" y="7" width="2" height="6" fill="#76502E"/>
+          <rect x="5" y="2" width="6" height="5" fill="#F97316"/>
+          <rect x="6" y="3" width="4" height="3" fill="#FDE047"/>`;
+      } else if (it.id.startsWith('pickaxe_')) {
+        const p = armorMaterialFromId(it.id) || MATERIAL_PALETTES.iron;
+        body = `
+          <rect x="7" y="10" width="2" height="3" fill="#76502E"/>
+          <rect x="5" y="8" width="2" height="2" fill="#76502E"/>
+          <rect x="3" y="12" width="2" height="2" fill="#5C3D21"/>
+          <rect x="4" y="3" width="8" height="2" fill="#110C0A"/>
+          <rect x="5" y="3" width="6" height="2" fill="${p.main}"/>
+          <rect x="10" y="5" width="3" height="5" fill="${p.dark}"/>
+          <rect x="3" y="5" width="2" height="2" fill="${p.hi}"/>`;
+      } else if (it.id === 'axe_netherite') {
+        const p = MATERIAL_PALETTES.netherite;
+        body = `
+          <rect x="3" y="11" width="2" height="2" fill="#5C3D21"/>
+          <rect x="5" y="9" width="2" height="2" fill="#76502E"/>
+          <rect x="7" y="7" width="2" height="2" fill="#76502E"/>
+          <rect x="8" y="3" width="5" height="6" fill="#110C0A"/>
+          <rect x="9" y="4" width="3" height="4" fill="${p.main}"/>
+          <rect x="11" y="4" width="1" height="4" fill="${p.trim}"/>`;
+      } else {
+        const p = armorMaterialFromId(it.id) || MATERIAL_PALETTES.iron;
+        body = `
+          <rect x="2" y="11" width="3" height="3" fill="#76502E"/>
+          <rect x="4" y="9" width="3" height="3" fill="${p.dark}"/>
+          <rect x="3" y="7" width="2" height="2" fill="${p.trim}"/>
+          <rect x="7" y="11" width="2" height="2" fill="${p.trim}"/>
+          <rect x="6" y="7" width="3" height="3" fill="${p.main}"/>
+          <rect x="8" y="5" width="3" height="3" fill="${p.main}"/>
+          <rect x="10" y="3" width="3" height="3" fill="${p.hi}"/>
+          <rect x="12" y="2" width="2" height="2" fill="${p.hi}"/>`;
+      }
+    }
+
+    return `<svg width="${s}" height="${s}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${body}</svg>`;
+  }
+
+  /* ---------------- Render Nhân vật (Avatar 16x16 & Full Body 32x46) ---------------- */
 
   function renderHeadParts(c, ox, oy) {
     const skinShadow = shadeHex(c.skin, -22);
@@ -284,7 +626,6 @@ window.FC = window.FC || {};
     const isDarkSkin = c.skin === '#251E30';
     const mouthColor = isDarkSkin ? '#7C3AED' : shadeHex(c.skin, -68);
 
-    // Mặt cơ bản 8x8 tại (ox, oy)
     let svg = `
       <rect x="${ox - 1}" y="${oy - 1}" width="10" height="10" fill="#110C0A"/>
       <rect x="${ox}" y="${oy}" width="8" height="8" fill="${c.skin}"/>
@@ -292,105 +633,85 @@ window.FC = window.FC || {};
       <rect x="${ox + 7}" y="${oy + 2}" width="1" height="5" fill="${skinShadow}"/>
     `;
 
-    // Tóc
     if (c.hairStyle === 'classic') {
       svg += `
         <rect x="${ox}" y="${oy}" width="8" height="2" fill="${c.hairColor}"/>
         <rect x="${ox}" y="${oy + 2}" width="1" height="2" fill="${c.hairColor}"/>
-        <rect x="${ox + 7}" y="${oy + 2}" width="1" height="2" fill="${c.hairColor}"/>
-      `;
+        <rect x="${ox + 7}" y="${oy + 2}" width="1" height="2" fill="${c.hairColor}"/>`;
     } else if (c.hairStyle === 'side') {
       svg += `
         <rect x="${ox}" y="${oy}" width="8" height="2" fill="${c.hairColor}"/>
         <rect x="${ox}" y="${oy + 2}" width="2" height="2" fill="${c.hairColor}"/>
         <rect x="${ox + 6}" y="${oy + 2}" width="2" height="1" fill="${c.hairColor}"/>
-        <rect x="${ox}" y="${oy + 4}" width="1" height="3" fill="${hairDark}"/>
-      `;
+        <rect x="${ox}" y="${oy + 4}" width="1" height="3" fill="${hairDark}"/>`;
     } else if (c.hairStyle === 'spiky') {
       svg += `
         <rect x="${ox}" y="${oy - 1}" width="2" height="1" fill="${c.hairColor}"/>
         <rect x="${ox + 3}" y="${oy - 1}" width="2" height="1" fill="${c.hairColor}"/>
         <rect x="${ox + 6}" y="${oy - 1}" width="2" height="1" fill="${c.hairColor}"/>
-        <rect x="${ox}" y="${oy}" width="8" height="2" fill="${c.hairColor}"/>
-        <rect x="${ox}" y="${oy + 2}" width="1" height="1" fill="${hairDark}"/>
-        <rect x="${ox + 7}" y="${oy + 2}" width="1" height="1" fill="${hairDark}"/>
-      `;
+        <rect x="${ox}" y="${oy}" width="8" height="2" fill="${c.hairColor}"/>`;
     } else if (c.hairStyle === 'long') {
       svg += `
         <rect x="${ox}" y="${oy}" width="8" height="2" fill="${c.hairColor}"/>
         <rect x="${ox - 1}" y="${oy + 1}" width="1" height="7" fill="#110C0A"/>
         <rect x="${ox + 8}" y="${oy + 1}" width="1" height="7" fill="#110C0A"/>
         <rect x="${ox}" y="${oy + 2}" width="1" height="6" fill="${hairDark}"/>
-        <rect x="${ox + 7}" y="${oy + 2}" width="1" height="6" fill="${hairDark}"/>
-      `;
+        <rect x="${ox + 7}" y="${oy + 2}" width="1" height="6" fill="${hairDark}"/>`;
     } else if (c.hairStyle === 'hood') {
       svg += `
         <rect x="${ox}" y="${oy}" width="8" height="1" fill="${c.hairColor}"/>
-        <rect x="${ox + 1}" y="${oy + 1}" width="6" height="1" fill="${hairDark}"/>
-      `;
+        <rect x="${ox + 1}" y="${oy + 1}" width="6" height="1" fill="${hairDark}"/>`;
     }
 
-    // Mắt
     if (c.eyes === 'glasses') {
       svg += `
         <rect x="${ox + 1}" y="${oy + 3}" width="6" height="2" fill="#110C0A"/>
         <rect x="${ox + 1}" y="${oy + 3}" width="2" height="1" fill="#38BDF8"/>
         <rect x="${ox + 5}" y="${oy + 3}" width="2" height="1" fill="#38BDF8"/>
-        <rect x="${ox + 3}" y="${oy + 3}" width="2" height="1" fill="#E6C15A"/>
-      `;
+        <rect x="${ox + 3}" y="${oy + 3}" width="2" height="1" fill="#E6C15A"/>`;
     } else {
       svg += `
         <rect x="${ox + 1}" y="${oy + 3}" width="2" height="1" fill="#FFFFFF"/>
         <rect x="${ox + 2}" y="${oy + 3}" width="1" height="1" fill="${eyeMeta.color}"/>
         <rect x="${ox + 5}" y="${oy + 3}" width="2" height="1" fill="#FFFFFF"/>
-        <rect x="${ox + 5}" y="${oy + 3}" width="1" height="1" fill="${eyeMeta.color}"/>
-      `;
+        <rect x="${ox + 5}" y="${oy + 3}" width="1" height="1" fill="${eyeMeta.color}"/>`;
     }
 
-    // Mũi & miệng
     svg += `
       <rect x="${ox + 3}" y="${oy + 4}" width="2" height="1" fill="${skinShadow}"/>
-      <rect x="${ox + 2}" y="${oy + 6}" width="4" height="1" fill="${mouthColor}"/>
-    `;
+      <rect x="${ox + 2}" y="${oy + 6}" width="4" height="1" fill="${mouthColor}"/>`;
 
-    // Mũ / Giáp đầu
-    if (c.hat === 'headband') {
+    // Mũ / Giáp đầu đang trang bị
+    if (c.helmet === 'headband') {
       svg += `
         <rect x="${ox}" y="${oy + 1}" width="8" height="1" fill="#55A630"/>
-        <rect x="${ox + 3}" y="${oy + 1}" width="2" height="1" fill="#E6C15A"/>
-      `;
-    } else if (c.hat === 'crown') {
+        <rect x="${ox + 3}" y="${oy + 1}" width="2" height="1" fill="#E6C15A"/>`;
+    } else if (c.helmet === 'crown') {
       svg += `
         <rect x="${ox}" y="${oy - 2}" width="8" height="2" fill="#110C0A"/>
         <rect x="${ox}" y="${oy - 2}" width="1" height="2" fill="#E6C15A"/>
         <rect x="${ox + 3}" y="${oy - 2}" width="2" height="2" fill="#FDE047"/>
         <rect x="${ox + 7}" y="${oy - 2}" width="1" height="2" fill="#E6C15A"/>
         <rect x="${ox}" y="${oy - 1}" width="8" height="2" fill="#E6C15A"/>
-        <rect x="${ox + 3}" y="${oy}" width="2" height="1" fill="#EF4444"/>
-      `;
-    } else if (c.hat === 'helmet_iron' || c.hat === 'helmet_diamond' || c.hat === 'helmet_netherite') {
-      const pal =
-        c.hat === 'helmet_iron'
-          ? { main: '#C4C8CE', hi: '#F3F4F6', dark: '#6B7280' }
-          : c.hat === 'helmet_diamond'
-            ? { main: '#38C8DE', hi: '#A5F3FC', dark: '#157A8C' }
-            : { main: '#42393F', hi: '#E6C15A', dark: '#231D21' };
-      svg += `
-        <rect x="${ox - 1}" y="${oy - 1}" width="10" height="3" fill="#110C0A"/>
-        <rect x="${ox}" y="${oy - 1}" width="8" height="3" fill="${pal.main}"/>
-        <rect x="${ox + 1}" y="${oy - 1}" width="6" height="1" fill="${pal.hi}"/>
-        <rect x="${ox}" y="${oy + 2}" width="1" height="2" fill="${pal.dark}"/>
-        <rect x="${ox + 7}" y="${oy + 2}" width="1" height="2" fill="${pal.dark}"/>
-        <rect x="${ox + 3}" y="${oy + 1}" width="2" height="2" fill="${pal.dark}"/>
-      `;
-    } else if (c.hat === 'creeper_hood') {
+        <rect x="${ox + 3}" y="${oy}" width="2" height="1" fill="#EF4444"/>`;
+    } else if (c.helmet === 'creeper_hood') {
       svg += `
         <rect x="${ox - 1}" y="${oy - 2}" width="10" height="4" fill="#110C0A"/>
         <rect x="${ox}" y="${oy - 1}" width="8" height="2" fill="#4FA834"/>
         <rect x="${ox + 1}" y="${oy - 1}" width="2" height="1" fill="#110C0A"/>
         <rect x="${ox + 5}" y="${oy - 1}" width="2" height="1" fill="#110C0A"/>
-        <rect x="${ox + 3}" y="${oy}" width="2" height="1" fill="#110C0A"/>
-      `;
+        <rect x="${ox + 3}" y="${oy}" width="2" height="1" fill="#110C0A"/>`;
+    } else {
+      const pal = armorMaterialFromId(c.helmet);
+      if (pal) {
+        svg += `
+          <rect x="${ox - 1}" y="${oy - 1}" width="10" height="3" fill="#110C0A"/>
+          <rect x="${ox}" y="${oy - 1}" width="8" height="3" fill="${pal.main}"/>
+          <rect x="${ox + 1}" y="${oy - 1}" width="6" height="1" fill="${pal.hi}"/>
+          <rect x="${ox}" y="${oy + 2}" width="1" height="2" fill="${pal.dark}"/>
+          <rect x="${ox + 7}" y="${oy + 2}" width="1" height="2" fill="${pal.dark}"/>
+          <rect x="${ox + 3}" y="${oy + 1}" width="2" height="2" fill="${pal.dark}"/>`;
+      }
     }
 
     return svg;
@@ -399,7 +720,10 @@ window.FC = window.FC || {};
   function renderAvatar(rawCfg) {
     const c = normalizeConfig(rawCfg);
     const bgObj = OPTIONS.bgs.find((b) => b.id === c.bg) || OPTIONS.bgs[0];
-    const sp = getShirtPalette(c.shirt);
+    const armorPal = armorMaterialFromId(c.chestplate);
+    const sp = armorPal
+      ? { main: armorPal.main, trim: armorPal.dark, hi: armorPal.hi }
+      : getShirtPalette(c.shirt);
 
     return `
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
@@ -429,15 +753,13 @@ window.FC = window.FC || {};
       <rect x="12" y="20" width="2" height="2" fill="${cp.mark}"/>
       <rect x="16" y="20" width="2" height="2" fill="${cp.mark}"/>
       <rect x="14" y="22" width="2" height="3" fill="${cp.mark}"/>
-      <rect x="12" y="24" width="6" height="2" fill="${cp.mark}"/>
-    `;
+      <rect x="12" y="24" width="6" height="2" fill="${cp.mark}"/>`;
   }
 
-  function renderHeldItem(itemId) {
-    if (itemId === 'none') return '';
-    if (itemId === 'stick3') {
+  function renderHeldWeapon(weaponId) {
+    if (!weaponId || weaponId === 'none') return '';
+    if (weaponId === 'stick3') {
       return `
-        <rect x="23" y="14" width="7" height="12" fill="none"/>
         <rect x="24" y="22" width="2" height="2" fill="#3B2418"/>
         <rect x="25" y="20" width="2" height="2" fill="#C99C58"/>
         <rect x="26" y="18" width="2" height="2" fill="#996B2F"/>
@@ -445,54 +767,68 @@ window.FC = window.FC || {};
         <rect x="23" y="20" width="2" height="2" fill="#996B2F"/>
         <rect x="24" y="18" width="2" height="2" fill="#C99C58"/>
         <rect x="26" y="23" width="2" height="2" fill="#C99C58"/>
-        <rect x="27" y="21" width="2" height="2" fill="#996B2F"/>
-      `;
+        <rect x="27" y="21" width="2" height="2" fill="#996B2F"/>`;
     }
-    if (itemId === 'book') {
+    if (weaponId === 'book') {
       return `
         <rect x="22" y="19" width="7" height="8" fill="#110C0A"/>
-        <rect x="23" y="20" width="5" height="6" fill="#7D2935"/>
+        <rect x="23" y="20" width="5" height="6" fill="#55A630"/>
         <rect x="24" y="21" width="3" height="4" fill="#F2E6C9"/>
-        <rect x="25" y="22" width="1" height="2" fill="#8055D9"/>
-        <rect x="22" y="20" width="1" height="6" fill="#E6C15A"/>
-      `;
+        <rect x="25" y="22" width="1" height="2" fill="#8055D9"/>`;
     }
-    if (itemId === 'pickaxe_iron') {
-      return `
-        <rect x="24" y="19" width="2" height="8" fill="#76502E"/>
-        <rect x="21" y="16" width="8" height="2" fill="#110C0A"/>
-        <rect x="22" y="16" width="6" height="2" fill="#D1D5DB"/>
-        <rect x="21" y="18" width="2" height="2" fill="#9CA3AF"/>
-        <rect x="27" y="18" width="2" height="2" fill="#9CA3AF"/>
-      `;
-    }
-    if (itemId === 'sword_diamond' || itemId === 'sword_netherite') {
-      const blade = itemId === 'sword_diamond' ? '#38BDF8' : '#4B3E44';
-      const shine = itemId === 'sword_diamond' ? '#BAE6FD' : '#C084FC';
-      const guard = itemId === 'sword_diamond' ? '#0E7490' : '#E6C15A';
-      return `
-        <rect x="24" y="24" width="2" height="3" fill="#76502E"/>
-        <rect x="22" y="22" width="6" height="2" fill="${guard}"/>
-        <rect x="24" y="12" width="2" height="10" fill="#110C0A"/>
-        <rect x="24" y="13" width="2" height="9" fill="${blade}"/>
-        <rect x="24" y="13" width="1" height="7" fill="${shine}"/>
-      `;
-    }
-    if (itemId === 'torch') {
+    if (weaponId === 'torch') {
       return `
         <rect x="24" y="19" width="2" height="7" fill="#76502E"/>
         <rect x="23" y="15" width="4" height="4" fill="#F97316"/>
-        <rect x="24" y="16" width="2" height="2" fill="#FEF08A"/>
-      `;
+        <rect x="24" y="16" width="2" height="2" fill="#FEF08A"/>`;
     }
-    return '';
+    if (weaponId.startsWith('pickaxe_')) {
+      const p = armorMaterialFromId(weaponId) || MATERIAL_PALETTES.iron;
+      return `
+        <rect x="24" y="19" width="2" height="8" fill="#76502E"/>
+        <rect x="21" y="16" width="8" height="2" fill="#110C0A"/>
+        <rect x="22" y="16" width="6" height="2" fill="${p.main}"/>
+        <rect x="21" y="18" width="2" height="2" fill="${p.dark}"/>
+        <rect x="27" y="18" width="2" height="2" fill="${p.dark}"/>`;
+    }
+    if (weaponId === 'axe_netherite') {
+      const p = MATERIAL_PALETTES.netherite;
+      return `
+        <rect x="24" y="17" width="2" height="9" fill="#76502E"/>
+        <rect x="24" y="14" width="6" height="5" fill="#110C0A"/>
+        <rect x="25" y="15" width="4" height="3" fill="${p.main}"/>
+        <rect x="28" y="15" width="1" height="3" fill="${p.trim}"/>`;
+    }
+    const p = armorMaterialFromId(weaponId) || MATERIAL_PALETTES.iron;
+    return `
+      <rect x="24" y="24" width="2" height="3" fill="#76502E"/>
+      <rect x="22" y="22" width="6" height="2" fill="${p.dark}"/>
+      <rect x="24" y="12" width="2" height="10" fill="#110C0A"/>
+      <rect x="24" y="13" width="2" height="9" fill="${p.main}"/>
+      <rect x="24" y="13" width="1" height="7" fill="${p.hi}"/>`;
+  }
+
+  function renderEquippedShield(shieldId) {
+    const bp = BANNER_SHIELD_PALETTES[shieldId];
+    if (!bp) return '';
+    return renderBannerPattern(bp, 2, 18, 7, 11);
   }
 
   function renderFullBody(rawCfg) {
     const c = normalizeConfig(rawCfg);
-    const sp = getShirtPalette(c.shirt);
-    const pantsDark = shadeHex(c.pants, -22);
+    const baseShirt = getShirtPalette(c.shirt);
+    const chestPal = armorMaterialFromId(c.chestplate);
+    const legsPal = armorMaterialFromId(c.leggings);
+    const bootsPal = armorMaterialFromId(c.boots);
+    const sp = chestPal
+      ? { main: chestPal.main, trim: chestPal.dark, sleeve: chestPal.dark, hi: chestPal.hi }
+      : baseShirt;
+    const legsColor = legsPal ? legsPal.main : c.pants;
+    const legsDark = legsPal ? legsPal.dark : shadeHex(c.pants, -22);
+    const bootLeft = bootsPal ? bootsPal.main : '#2A2624';
+    const bootRight = bootsPal ? bootsPal.dark : '#1A1716';
     const skinDark = shadeHex(c.skin, -18);
+
     const pedestalTop = c.bg === 'nether' ? '#9B2D2D' : c.bg === 'end' ? '#DED8A2' : c.bg === 'cherry' ? '#EC8DB0' : '#55A630';
     const pedestalBot = c.bg === 'nether' ? '#5C1B1B' : c.bg === 'end' ? '#999265' : '#76502E';
 
@@ -502,26 +838,26 @@ window.FC = window.FC || {};
         <rect x="4" y="38" width="22" height="7" fill="#110C0A"/>
         <rect x="5" y="39" width="20" height="2" fill="${pedestalTop}"/>
         <rect x="5" y="41" width="20" height="3" fill="${pedestalBot}"/>
-        <rect x="8" y="42" width="3" height="1" fill="#110C0A" opacity="0.25"/>
-        <rect x="17" y="41" width="4" height="2" fill="#110C0A" opacity="0.2"/>
 
         <!-- Áo choàng phía sau -->
         ${renderCape(c.cape)}
 
-        <!-- Chân & Giày -->
+        <!-- Chân & Quần giáp & Giày -->
         <rect x="10" y="27" width="10" height="12" fill="#110C0A"/>
-        <rect x="11" y="28" width="4" height="8" fill="${c.pants}"/>
-        <rect x="15" y="28" width="4" height="8" fill="${pantsDark}"/>
+        <rect x="11" y="28" width="4" height="8" fill="${legsColor}"/>
+        <rect x="15" y="28" width="4" height="8" fill="${legsDark}"/>
+        ${legsPal ? `<rect x="11" y="28" width="8" height="2" fill="${legsPal.trim}"/>` : ''}
         <rect x="14" y="29" width="1" height="9" fill="#110C0A" opacity="0.45"/>
-        <rect x="11" y="36" width="4" height="2" fill="#2A2624"/>
-        <rect x="15" y="36" width="4" height="2" fill="#1A1716"/>
+        <rect x="11" y="35" width="4" height="3" fill="${bootLeft}"/>
+        <rect x="15" y="35" width="4" height="3" fill="${bootRight}"/>
+        ${bootsPal ? `<rect x="11" y="35" width="8" height="1" fill="${bootsPal.hi}"/>` : ''}
 
         <!-- Tay trái -->
         <rect x="6" y="16" width="5" height="12" fill="#110C0A"/>
         <rect x="7" y="17" width="3" height="6" fill="${sp.sleeve}"/>
         <rect x="7" y="23" width="3" height="4" fill="${c.skin}"/>
 
-        <!-- Thân áo / Giáp -->
+        <!-- Thân áo / Áo giáp -->
         <rect x="10" y="16" width="10" height="12" fill="#110C0A"/>
         <rect x="11" y="17" width="8" height="10" fill="${sp.main}"/>
         <rect x="13" y="17" width="4" height="6" fill="${sp.trim}"/>
@@ -535,8 +871,9 @@ window.FC = window.FC || {};
         <rect x="20" y="17" width="3" height="6" fill="${sp.sleeve}"/>
         <rect x="20" y="23" width="3" height="4" fill="${skinDark}"/>
 
-        <!-- Vật phẩm cầm tay -->
-        ${renderHeldItem(c.item)}
+        <!-- Vũ khí tay phải & Khiên Banner tay trái -->
+        ${renderHeldWeapon(c.weapon)}
+        ${renderEquippedShield(c.shield)}
 
         <!-- Đầu -->
         ${renderHeadParts(c, 11, 7)}
@@ -546,10 +883,17 @@ window.FC = window.FC || {};
   FC.character = {
     DEFAULT_CONFIG,
     OPTIONS,
+    ITEMS,
+    HOTBAR_IDS,
+    SLOT_LABELS,
     PRESETS,
     normalizeConfig,
     getConfig,
     randomConfig,
+    getItem,
+    getGearStats,
+    renderSlotPlaceholder,
+    renderItemIcon,
     renderAvatar,
     renderFullBody,
   };

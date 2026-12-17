@@ -1952,3 +1952,313 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
   .ore-ladder { grid-template-columns: 1fr; }
   .char-stage__actions { flex-direction: column; }
 }
+
+
+/* ---------- Minecraft Survival Inventory (Drag & Drop Equipment) ---------- */
+.mc-inv-window {
+  background: #C6C6C6;
+  color: #212121;
+  padding: 16px;
+  border: 3px solid #110C0A;
+  box-shadow: inset 3px 3px 0 #FFFFFF, inset -3px -3px 0 #555555, var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mc-inv-top {
+  display: grid;
+  grid-template-columns: auto auto auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.mc-inv-armor {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mc-inv-viewport {
+  width: 174px;
+  height: 224px;
+  background: #000000;
+  border: 3px solid #373737;
+  box-shadow: inset 2px 2px 0 #0A0A0A, inset -2px -2px 0 #555555;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  transition: box-shadow 0.15s;
+}
+.mc-inv-viewport svg {
+  width: 146px;
+  height: 204px;
+  display: block;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.mc-inv-viewport.is-valid-drop {
+  box-shadow: inset 0 0 0 3px #55A630, 0 0 0 2px #80C342;
+}
+.mc-inv-viewport.is-drag-over {
+  box-shadow: inset 0 0 0 4px #80C342, 0 0 12px rgba(128, 195, 66, 0.65);
+}
+
+.mc-inv-hands {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-self: stretch;
+  gap: 10px;
+}
+.mc-inv-hand-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.mc-slot-tag {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  color: #3F3F3F;
+  text-transform: uppercase;
+}
+
+.mc-inv-slot {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  background: #8B8B8B;
+  border: 2px solid #373737;
+  border-right-color: #FFFFFF;
+  border-bottom-color: #FFFFFF;
+  box-shadow: inset 2px 2px 0 #373737, inset -1px -1px 0 #DFDFDF;
+  display: grid;
+  place-items: center;
+  user-select: none;
+  cursor: pointer;
+  transition: background-color 0.1s, transform 0.08s;
+}
+.mc-inv-slot svg { pointer-events: none; image-rendering: pixelated; }
+.mc-inv-slot:hover { background: #A2A2A2; }
+.mc-inv-slot[draggable="true"] { cursor: grab; }
+.mc-inv-slot[draggable="true"]:active { cursor: grabbing; transform: scale(0.96); }
+.mc-inv-slot.is-equipped {
+  background: #7A9972;
+  box-shadow: inset 2px 2px 0 #2D5A20, inset -2px -2px 0 #B5E6A6;
+}
+.mc-inv-slot.is-valid-drop {
+  background: #70A85B;
+  outline: 2px dashed #FDE047;
+  outline-offset: -3px;
+}
+.mc-inv-slot.is-drag-over {
+  background: #80C342;
+  transform: scale(1.06);
+}
+.mc-slot-check {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  font-size: 10px;
+  font-weight: 900;
+  color: #E6FDE0;
+  text-shadow: 1px 1px 0 #110C0A;
+  pointer-events: none;
+}
+
+.mc-inv-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  background: #B4B4B4;
+  border: 2px solid #555555;
+  box-shadow: inset 2px 2px 0 #DFDFDF, inset -2px -2px 0 #7C7C7C;
+}
+.mc-inv-side__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mc-inv-player-name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: #1A1A1A;
+}
+.mc-inv-sub { font-size: 12px; color: #3F3F3F; }
+
+.mc-inv-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+.mc-stat-pill {
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #F2E6C9;
+  background: #2C2E33;
+  border: 2px solid #110C0A;
+}
+
+.mc-inv-rank-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  background: #2C2E33;
+  color: #F2E6C9;
+  border: 2px solid #110C0A;
+}
+.mc-inv-rank-bar__top { display: flex; justify-content: space-between; font-size: 12px; }
+
+.mc-inv-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.mc-inv-side .btn--ghost { color: #1E1712; background: #D4D4D4; border-color: #110C0A; }
+.mc-inv-side .btn--ghost:hover { background: #E5E5E5; }
+
+.mc-recipe-book-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  background: #D6D6D6;
+  color: #1E1712;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  border: 2px solid #110C0A;
+  box-shadow: inset 2px 2px 0 #FFFFFF, inset -2px -2px 0 #7C7C7C;
+}
+.mc-recipe-book-btn:hover,
+.mc-recipe-book-btn.is-active {
+  background: #55A630;
+  color: #F2E6C9;
+}
+
+.mc-avatar-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1A1A1A;
+  cursor: pointer;
+}
+.mc-guest-hint { font-size: 12px; color: #5C2B00; font-weight: 600; }
+
+.mc-skin-drawer {
+  background: var(--surface);
+  color: var(--text);
+  padding: 14px;
+  border: 3px solid #110C0A;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mc-skin-drawer__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.mc-skin-drawer__body { display: flex; flex-direction: column; gap: 14px; }
+
+.mc-inv-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 2px solid #8B8B8B;
+}
+.mc-inv-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.mc-cat-btn {
+  padding: 5px 12px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #212121;
+  background: #A8A8A8;
+  border: 2px solid #373737;
+  box-shadow: inset 2px 2px 0 #DFDFDF, inset -2px -2px 0 #666666;
+}
+.mc-cat-btn:hover { background: #BDBDBD; }
+.mc-cat-btn.is-active {
+  background: #55A630;
+  color: #F2E6C9;
+  border-color: #110C0A;
+  box-shadow: inset 2px 2px 0 #80C342, inset -2px -2px 0 #356B1C;
+}
+.mc-inv-drag-hint { font-size: 12.5px; font-weight: 600; color: #3F3F3F; }
+
+.mc-inv-storage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px;
+}
+.mc-inv-storage.is-valid-drop {
+  outline: 3px dashed #E04F4F;
+  background: rgba(224, 79, 79, 0.12);
+}
+.mc-inv-storage.is-drag-over {
+  background: rgba(224, 79, 79, 0.25);
+}
+
+.mc-inv-grid,
+.mc-inv-hotbar {
+  display: grid;
+  grid-template-columns: repeat(9, 52px);
+  gap: 4px;
+  justify-content: center;
+}
+.mc-inv-hotbar {
+  padding-top: 8px;
+  border-top: 3px solid #7C7C7C;
+}
+
+.mc-tooltip {
+  position: fixed;
+  z-index: 120;
+  max-width: 280px;
+  padding: 6px 10px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #FFFFFF;
+  background: rgba(16, 0, 16, 0.94);
+  border: 2px solid #5000FF;
+  box-shadow: 0 0 0 2px #100010;
+  pointer-events: none;
+}
+
+@media (max-width: 960px) {
+  .mc-inv-top {
+    grid-template-columns: auto auto auto;
+    justify-content: center;
+  }
+  .mc-inv-side { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .mc-inv-window { padding: 12px 10px; }
+  .mc-inv-top { gap: 8px; }
+  .mc-inv-viewport { width: 132px; height: 196px; }
+  .mc-inv-viewport svg { width: 112px; height: 164px; }
+  .mc-inv-slot { width: 46px; height: 46px; }
+  .mc-inv-grid,
+  .mc-inv-hotbar {
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    justify-content: stretch;
+  }
+  .mc-inv-grid .mc-inv-slot,
+  .mc-inv-hotbar .mc-inv-slot {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+}

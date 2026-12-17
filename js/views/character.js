@@ -1,5 +1,5 @@
 /* ==========================================================================
-   views/character.js — Xưởng Nhân Vật Minecraft & Lộ trình 9 Bậc Rank Quặng
+   views/character.js — Túi Đồ Trang Bị Kéo Thả Minecraft & Rank Quặng
    ========================================================================== */
 window.FC = window.FC || {};
 
@@ -10,14 +10,65 @@ window.FC = window.FC || {};
 
   function mount(root) {
     let draft = FC.character.getConfig();
-    let activeTab = 'appearance';
+    let activeCat = 'all';
+    let showSkinDrawer = false;
+    let skinTab = 'appearance';
+    let dragInfo = null; // { itemId, slot, source: 'inv' | 'equip' }
 
     function hasUnsavedChanges() {
-      const saved = FC.character.getConfig();
-      return JSON.stringify(draft) !== JSON.stringify(saved);
+      return JSON.stringify(draft) !== JSON.stringify(FC.character.getConfig());
     }
 
-    function renderOptionGroup(title, key, items, type = 'chip') {
+    function isEquipped(itemId) {
+      const it = FC.character.getItem(itemId);
+      return Boolean(it && draft[it.slot] === it.id);
+    }
+
+    function renderEquipSlot(slotKey) {
+      const itemId = draft[slotKey];
+      const item = itemId && itemId !== 'none' ? FC.character.getItem(itemId) : null;
+      const slotLabel = FC.character.SLOT_LABELS[slotKey] || slotKey;
+      const tipText = item
+        ? `${item.name} (${slotLabel}) — Bấm hoặc kéo ra để tháo`
+        : `Ô ${slotLabel} (Trống) — Kéo vật phẩm vào đây`;
+
+      return `
+        <div class="mc-inv-slot mc-inv-slot--equip ${item ? 'is-filled' : 'is-empty'}"
+             data-equip-slot="${slotKey}"
+             data-mc-tip="${esc(tipText)}"
+             ${item ? `draggable="true" data-drag-item="${esc(item.id)}" data-drag-slot="${slotKey}" data-drag-source="equip"` : ''}
+             role="button"
+             tabindex="0"
+             aria-label="${esc(tipText)}">
+          ${item ? FC.character.renderItemIcon(item.id, 34) : FC.character.renderSlotPlaceholder(slotKey, 26)}
+        </div>`;
+    }
+
+    function renderInvSlot(item) {
+      if (!item) {
+        return '<div class="mc-inv-slot is-empty" aria-hidden="true"></div>';
+      }
+      const equipped = isEquipped(item.id);
+      const statText = item.armor ? `+${item.armor} Giáp` : item.damage ? `+${item.damage} Công` : '';
+      const tipText = `${item.name}${statText ? ` (${statText})` : ''} — ${item.desc}`;
+
+      return `
+        <div class="mc-inv-slot ${equipped ? 'is-equipped' : ''}"
+             draggable="true"
+             data-inv-item="${esc(item.id)}"
+             data-drag-item="${esc(item.id)}"
+             data-drag-slot="${item.slot}"
+             data-drag-source="inv"
+             data-mc-tip="${esc(tipText)}"
+             role="button"
+             tabindex="0"
+             aria-label="${esc(item.name)}">
+          ${FC.character.renderItemIcon(item.id, 34)}
+          ${equipped ? '<span class="mc-slot-check" aria-hidden="true">✓</span>' : ''}
+        </div>`;
+    }
+
+    function renderSkinGroup(title, key, items, type = 'chip') {
       return `
         <div class="char-group">
           <span class="field__label">${esc(title)}</span>
@@ -49,28 +100,41 @@ window.FC = window.FC || {};
         </div>`;
     }
 
-    function renderControls() {
+    function renderSkinDrawer() {
+      if (!showSkinDrawer) return '';
       const opts = FC.character.OPTIONS;
-      if (activeTab === 'appearance') {
-        return `
-          ${renderOptionGroup('Màu da khối vuông', 'skin', opts.skins, 'swatch')}
-          ${renderOptionGroup('Kiểu tóc', 'hairStyle', opts.hairStyles, 'chip')}
-          ${renderOptionGroup('Màu tóc', 'hairColor', opts.hairColors, 'swatch')}
-          ${renderOptionGroup('Đôi mắt & Kính', 'eyes', opts.eyes, 'chip')}
-        `;
-      }
-      if (activeTab === 'outfit') {
-        return `
-          ${renderOptionGroup('Mũ & Giáp đầu', 'hat', opts.hats, 'chip')}
-          ${renderOptionGroup('Áo & Giáp thân', 'shirt', opts.shirts, 'chip')}
-          ${renderOptionGroup('Màu quần & Giáp chân', 'pants', opts.pants, 'swatch')}
-        `;
-      }
       return `
-        ${renderOptionGroup('Áo choàng (Cape)', 'cape', opts.capes, 'chip')}
-        ${renderOptionGroup('Trang bị cầm tay', 'item', opts.items, 'chip')}
-        ${renderOptionGroup('Khung nền Avatar', 'bg', opts.bgs, 'chip')}
-      `;
+        <div class="mc-skin-drawer">
+          <div class="mc-skin-drawer__head">
+            <div class="studio-tabs" role="tablist">
+              <button type="button" class="tab ${skinTab === 'appearance' ? 'is-active' : ''}" data-skin-tab="appearance">Ngoại hình & Tóc</button>
+              <button type="button" class="tab ${skinTab === 'base' ? 'is-active' : ''}" data-skin-tab="base">Áo cơ bản, Cape & Nền</button>
+              <button type="button" class="tab ${skinTab === 'presets' ? 'is-active' : ''}" data-skin-tab="presets">Bộ mẫu (Presets)</button>
+            </div>
+            <button type="button" class="icon-btn icon-btn--sm" id="mc-close-drawer" aria-label="Đóng bảng ngoại hình"><i data-lucide="x"></i></button>
+          </div>
+
+          <div class="mc-skin-drawer__body">
+            ${skinTab === 'appearance' ? `
+              ${renderSkinGroup('Màu da', 'skin', opts.skins, 'swatch')}
+              ${renderSkinGroup('Kiểu tóc', 'hairStyle', opts.hairStyles, 'chip')}
+              ${renderSkinGroup('Màu tóc', 'hairColor', opts.hairColors, 'swatch')}
+              ${renderSkinGroup('Đôi mắt & Kính', 'eyes', opts.eyes, 'chip')}
+            ` : skinTab === 'base' ? `
+              ${renderSkinGroup('Áo mặc trong (khi chưa mặc giáp)', 'shirt', opts.shirts, 'chip')}
+              ${renderSkinGroup('Quần cơ bản (khi chưa mặc giáp)', 'pants', opts.pants, 'swatch')}
+              ${renderSkinGroup('Áo choàng (Cape)', 'cape', opts.capes, 'chip')}
+              ${renderSkinGroup('Khung nền Avatar', 'bg', opts.bgs, 'chip')}
+            ` : `
+              <div class="char-presets">
+                <span class="field__label">Chọn nhanh một bộ trang bị hoàn chỉnh</span>
+                <div class="char-option-grid">
+                  ${FC.character.PRESETS.map((p) => `<button type="button" class="btn btn--secondary btn--sm" data-preset="${esc(p.id)}">${esc(p.name)}</button>`).join('')}
+                </div>
+              </div>
+            `}
+          </div>
+        </div>`;
     }
 
     function renderOreLadder(rankInfo) {
@@ -124,101 +188,144 @@ window.FC = window.FC || {};
       const settings = FC.store.getSettings();
       const cloud = FC.cloud?.getSnapshot?.() || { guest: true };
       const rankInfo = FC.ranks.getCurrentRank();
+      const stats = FC.character.getGearStats(draft);
       const dirty = hasUnsavedChanges();
-      const bgObj = FC.character.OPTIONS.bgs.find((b) => b.id === draft.bg) || FC.character.OPTIONS.bgs[0];
 
-      document.title = 'Nhân vật & Rank Quặng Minecraft — ThreeStick Education';
+      const hotbarSet = new Set(FC.character.HOTBAR_IDS);
+      const hotbarItems = FC.character.HOTBAR_IDS.map((id) => FC.character.getItem(id)).filter(Boolean);
+      const mainItems = activeCat === 'all'
+        ? FC.character.ITEMS.filter((it) => !hotbarSet.has(it.id))
+        : FC.character.ITEMS.filter((it) => it.category === activeCat);
+
+      const totalGridSlots = activeCat === 'all' ? 36 : Math.max(9, Math.ceil(mainItems.length / 9) * 9);
+      const paddedMain = [];
+      for (let i = 0; i < totalGridSlots; i++) {
+        paddedMain.push(mainItems[i] || null);
+      }
+
+      document.title = 'Túi Đồ Nhân Vật & Rank Quặng Minecraft — ThreeStick Education';
 
       root.innerHTML = `
         <section class="page">
           <header class="page-head">
             <div>
-              <span class="eyebrow">MINECRAFT CHARACTER & ORE RANKS</span>
-              <h1 class="page-title">Nhân vật & Hệ thống Rank Quặng</h1>
-              <p class="page-subtitle">Tùy chỉnh ngoại hình chiến binh ThreeStick của riêng bạn và leo 9 bậc Rank quặng Minecraft.</p>
+              <span class="eyebrow">MINECRAFT SURVIVAL INVENTORY</span>
+              <h1 class="page-title">Túi Đồ Nhân Vật & Rank Quặng</h1>
+              <p class="page-subtitle">Kéo thả vật phẩm từ kho bên dưới lên ô trang bị (hoặc chạm/click) để mặc Áo giáp, Vũ khí và Khiên Banner.</p>
             </div>
             <div class="page-head__actions">
               <a href="#/" class="btn btn--ghost"><i data-lucide="home"></i>Trang chủ</a>
             </div>
           </header>
 
-          <div class="char-studio">
-            <!-- Bảng xem trước nhân vật -->
-            <div class="card char-stage">
-              <div class="char-stage__head">
-                <div>
-                  <h2 class="card__title">${esc(settings.userName || 'Vocabulary Explorer')}</h2>
-                  <p class="card__sub">@${esc(settings.username || 'threestick_edu')}</p>
-                </div>
-                ${FC.ranks.renderBadge(rankInfo.xp)}
+          <!-- Cửa sổ Inventory Minecraft cổ điển -->
+          <div class="mc-inv-window">
+            <div class="mc-inv-top">
+              <!-- Cột 4 ô Giáp bên trái -->
+              <div class="mc-inv-armor" aria-label="Ô trang bị giáp">
+                ${renderEquipSlot('helmet')}
+                ${renderEquipSlot('chestplate')}
+                ${renderEquipSlot('leggings')}
+                ${renderEquipSlot('boots')}
               </div>
 
-              <div class="char-pedestal" style="--stage-bg:${esc(bgObj.fill)};--stage-top:${esc(bgObj.top)};--ore-color:${rankInfo.current.color}">
-                <div class="char-pedestal__avatar" title="Avatar 16×16 hiển thị trên Navbar">
-                  ${FC.character.renderAvatar(draft)}
-                </div>
-                <div class="char-pedestal__body">
-                  ${FC.character.renderFullBody(draft)}
-                </div>
+              <!-- Khung nền đen hiển thị nhân vật (cũng là vùng Drop tự động!) -->
+              <div class="mc-inv-viewport" id="mc-drop-character" data-drop-auto="1" title="Kéo thả bất kỳ trang bị nào vào nhân vật để mặc ngay">
+                ${FC.character.renderFullBody(draft)}
               </div>
 
-              <div class="ore-rank-strip">
-                <div class="ore-rank-strip__head">
-                  <span>${rankInfo.next ? `Hạng tiếp theo: <strong>${esc(rankInfo.next.name)}</strong>` : 'Đạt hạng tối đa: <strong>Netherite</strong>'}</span>
-                  <strong>${rankInfo.next ? `${rankInfo.xpIntoRank.toLocaleString('vi-VN')} / ${rankInfo.span.toLocaleString('vi-VN')} XP` : 'MAX'}</strong>
+              <!-- 2 ô tay trái (Khiên Banner) & tay phải (Vũ khí) -->
+              <div class="mc-inv-hands">
+                <div class="mc-inv-hand-col">
+                  <span class="mc-slot-tag">Khiên</span>
+                  ${renderEquipSlot('shield')}
                 </div>
-                <div class="progress progress--lg progress--success">
-                  <div class="progress__bar" style="width:${rankInfo.percent}%"></div>
-                </div>
-                <p class="ore-rank-strip__hint">
-                  ${rankInfo.next ? `Cần thêm <strong>${rankInfo.xpRemaining.toLocaleString('vi-VN')} XP</strong> để lên Rank ${esc(rankInfo.next.name)}` : 'Bạn đã chinh phục đỉnh cao Netherite!'}
-                </p>
-              </div>
-
-              <div class="char-presets">
-                <span class="field__label">Mẫu có sẵn (Presets)</span>
-                <div class="char-option-grid">
-                  ${FC.character.PRESETS.map((p) => `<button type="button" class="btn btn--ghost btn--sm" data-preset="${esc(p.id)}">${esc(p.name)}</button>`).join('')}
+                <div class="mc-inv-hand-col">
+                  <span class="mc-slot-tag">Vũ khí</span>
+                  ${renderEquipSlot('weapon')}
                 </div>
               </div>
 
-              ${cloud.hasSession && cloud.profile?.avatar_url ? `
-                <label class="toggle-chip">
-                  <input type="checkbox" id="char-use-avatar" ${draft.useCustomAvatar !== false ? 'checked' : ''} />
-                  <span>Dùng nhân vật Minecraft này làm Avatar</span>
-                </label>` : ''}
+              <!-- Khu vực chỉ số, Sách tùy chỉnh ngoại hình & nút lưu -->
+              <div class="mc-inv-side">
+                <div class="mc-inv-side__head">
+                  <div>
+                    <strong class="mc-inv-player-name">${esc(settings.userName || 'Vocabulary Explorer')}</strong>
+                    <span class="mc-inv-sub">@${esc(settings.username || 'threestick_edu')}</span>
+                  </div>
+                  ${FC.ranks.renderBadge(rankInfo.xp)}
+                </div>
 
-              ${cloud.guest ? '<p class="char-guest-note">Chế độ Khách: nhân vật chỉ hiển thị trong phiên hiện tại. Đăng nhập để lưu lâu dài!</p>' : ''}
+                <div class="mc-inv-stats">
+                  <span class="mc-stat-pill" title="Tổng điểm Giáp">🛡 Giáp: <strong>${stats.armorPoints}/20</strong></span>
+                  <span class="mc-stat-pill" title="Sát thương vũ khí">⚔ Công: <strong>${stats.attackDamage}</strong></span>
+                  <span class="mc-stat-pill" title="Số món đang mặc">🎒 Đang mặc: <strong>${stats.equippedCount}/6</strong></span>
+                </div>
 
-              <div class="char-stage__actions">
-                <button type="button" class="btn btn--secondary" id="char-random">
-                  <i data-lucide="dice-5"></i>Ngẫu nhiên
-                </button>
-                <button type="button" class="btn btn--primary" id="char-save">
-                  <i data-lucide="save"></i>${dirty ? 'Lưu nhân vật *' : 'Đã lưu nhân vật'}
-                </button>
+                <div class="mc-inv-rank-bar">
+                  <div class="mc-inv-rank-bar__top">
+                    <span>${rankInfo.next ? `Lên Rank ${esc(rankInfo.next.name)}` : 'Hạng tối đa: Netherite'}</span>
+                    <strong>${rankInfo.next ? `${rankInfo.xpIntoRank.toLocaleString('vi-VN')}/${rankInfo.span.toLocaleString('vi-VN')} XP` : 'MAX'}</strong>
+                  </div>
+                  <div class="progress progress--success"><div class="progress__bar" style="width:${rankInfo.percent}%"></div></div>
+                </div>
+
+                <div class="mc-inv-controls">
+                  <button type="button"
+                          class="mc-recipe-book-btn ${showSkinDrawer ? 'is-active' : ''}"
+                          id="mc-toggle-skin"
+                          title="Mở sách tùy chỉnh Da, Tóc, Mắt, Áo choàng & Mẫu nhân vật">
+                    ${FC.character.renderItemIcon('book', 24)}
+                    <span>Ngoại hình</span>
+                  </button>
+                  <button type="button" class="btn btn--secondary btn--sm" id="char-random" title="Ngẫu nhiên toàn bộ trang bị">
+                    <i data-lucide="dice-5"></i>Ngẫu nhiên
+                  </button>
+                  <button type="button" class="btn btn--ghost btn--sm" id="char-unequip-all" title="Tháo toàn bộ trang bị">
+                    <i data-lucide="eraser"></i>Tháo hết
+                  </button>
+                  <button type="button" class="btn btn--primary btn--sm" id="char-save">
+                    <i data-lucide="save"></i>${dirty ? 'Lưu *' : 'Đã lưu'}
+                  </button>
+                </div>
+
+                ${cloud.hasSession && cloud.profile?.avatar_url ? `
+                  <label class="mc-avatar-toggle">
+                    <input type="checkbox" id="char-use-avatar" ${draft.useCustomAvatar !== false ? 'checked' : ''} />
+                    <span>Dùng nhân vật làm Avatar</span>
+                  </label>` : ''}
+                ${cloud.guest ? '<p class="mc-guest-hint">Khách: trang bị chỉ hiển thị trong phiên này (đăng nhập để lưu lâu dài).</p>' : ''}
               </div>
             </div>
 
-            <!-- Bảng tùy chỉnh chi tiết -->
-            <div class="card char-customizer">
-              <div class="studio-tabs" role="tablist">
-                <button type="button" class="tab ${activeTab === 'appearance' ? 'is-active' : ''}" data-char-tab="appearance">
-                  <i data-lucide="smile"></i><span>Ngoại hình</span>
-                </button>
-                <button type="button" class="tab ${activeTab === 'outfit' ? 'is-active' : ''}" data-char-tab="outfit">
-                  <i data-lucide="shirt"></i><span>Trang phục</span>
-                </button>
-                <button type="button" class="tab ${activeTab === 'gear' ? 'is-active' : ''}" data-char-tab="gear">
-                  <i data-lucide="sword"></i><span>Trang bị & Nền</span>
-                </button>
+            ${renderSkinDrawer()}
+
+            <!-- Thanh lọc kho đồ -->
+            <div class="mc-inv-toolbar">
+              <div class="mc-inv-tabs" role="tablist">
+                <button type="button" class="mc-cat-btn ${activeCat === 'all' ? 'is-active' : ''}" data-cat="all">Tất cả</button>
+                <button type="button" class="mc-cat-btn ${activeCat === 'armor' ? 'is-active' : ''}" data-cat="armor">Áo giáp</button>
+                <button type="button" class="mc-cat-btn ${activeCat === 'weapon' ? 'is-active' : ''}" data-cat="weapon">Vũ khí</button>
+                <button type="button" class="mc-cat-btn ${activeCat === 'shield' ? 'is-active' : ''}" data-cat="shield">Khiên Banner</button>
+              </div>
+              <span class="mc-inv-drag-hint">Kéo thả lên nhân vật/ô giáp hoặc bấm để mặc</span>
+            </div>
+
+            <!-- Kho đồ 9 cột phía dưới (Drop vào đây để tháo trang bị đang mặc) -->
+            <div class="mc-inv-storage" id="mc-drop-unequip">
+              <div class="mc-inv-grid" aria-label="Kho trang bị">
+                ${paddedMain.map(renderInvSlot).join('')}
               </div>
 
-              <div class="char-controls">
-                ${renderControls()}
+              <!-- Thanh Hotbar 9 ô dưới cùng -->
+              <div class="mc-inv-hotbar" aria-label="Thanh trang bị nhanh Hotbar">
+                ${hotbarItems.map(renderInvSlot).join('')}
               </div>
             </div>
           </div>
+
+          <!-- Tooltip nổi kiểu Minecraft -->
+          <div class="mc-tooltip" id="mc-tooltip" hidden></div>
 
           ${renderOreLadder(rankInfo)}
         </section>`;
@@ -226,11 +333,166 @@ window.FC = window.FC || {};
       renderIcons();
     }
 
+    function clearDragHighlights() {
+      root.querySelectorAll('.is-valid-drop, .is-drag-over').forEach((el) => {
+        el.classList.remove('is-valid-drop', 'is-drag-over');
+      });
+    }
+
+    function equipItem(itemId) {
+      const it = FC.character.getItem(itemId);
+      if (!it) return;
+      draft = FC.character.normalizeConfig({ ...draft, [it.slot]: it.id });
+      render();
+    }
+
+    function unequipSlot(slotKey) {
+      if (!FC.character.SLOT_LABELS[slotKey]) return;
+      if (draft[slotKey] === 'none') return;
+      draft = FC.character.normalizeConfig({ ...draft, [slotKey]: 'none' });
+      render();
+    }
+
+    /* ---------------- Drag & Drop ---------------- */
+
+    root.addEventListener('dragstart', (e) => {
+      const el = e.target.closest('[data-drag-item]');
+      if (!el) return;
+      const itemId = el.dataset.dragItem;
+      const slot = el.dataset.dragSlot;
+      const source = el.dataset.dragSource || 'inv';
+      dragInfo = { itemId, slot, source };
+
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', itemId);
+      }
+
+      const tip = root.querySelector('#mc-tooltip');
+      if (tip) tip.hidden = true;
+
+      if (source === 'inv') {
+        root.querySelector(`[data-equip-slot="${slot}"]`)?.classList.add('is-valid-drop');
+        root.querySelector('#mc-drop-character')?.classList.add('is-valid-drop');
+      } else {
+        root.querySelector('#mc-drop-unequip')?.classList.add('is-valid-drop');
+      }
+    });
+
+    root.addEventListener('dragend', () => {
+      dragInfo = null;
+      clearDragHighlights();
+    });
+
+    root.addEventListener('dragover', (e) => {
+      if (!dragInfo) return;
+      const equipTarget = e.target.closest('[data-equip-slot]');
+      const charTarget = e.target.closest('#mc-drop-character');
+      const unequipTarget = e.target.closest('#mc-drop-unequip');
+
+      if (dragInfo.source === 'inv' && (equipTarget || charTarget)) {
+        e.preventDefault();
+        root.querySelectorAll('.is-drag-over').forEach((n) => n.classList.remove('is-drag-over'));
+        (equipTarget || charTarget).classList.add('is-drag-over');
+      } else if (dragInfo.source === 'equip' && unequipTarget) {
+        e.preventDefault();
+        unequipTarget.classList.add('is-drag-over');
+      }
+    });
+
+    root.addEventListener('dragleave', (e) => {
+      const box = e.target.closest('[data-equip-slot], #mc-drop-character, #mc-drop-unequip');
+      if (box) box.classList.remove('is-drag-over');
+    });
+
+    root.addEventListener('drop', (e) => {
+      const equipTarget = e.target.closest('[data-equip-slot]');
+      const charTarget = e.target.closest('#mc-drop-character');
+      const unequipTarget = e.target.closest('#mc-drop-unequip');
+      if (!dragInfo) return;
+
+      e.preventDefault();
+      const currentDrag = dragInfo;
+      dragInfo = null;
+      clearDragHighlights();
+
+      if (currentDrag.source === 'inv') {
+        const it = FC.character.getItem(currentDrag.itemId);
+        if (!it) return;
+        if (charTarget) {
+          equipItem(it.id);
+          return;
+        }
+        if (equipTarget) {
+          const targetSlot = equipTarget.dataset.equipSlot;
+          if (it.slot !== targetSlot) {
+            toast(`Vật phẩm "${it.name}" thuộc ô ${FC.character.SLOT_LABELS[it.slot]}`, 'error');
+            return;
+          }
+          equipItem(it.id);
+        }
+      } else if (currentDrag.source === 'equip' && unequipTarget) {
+        unequipSlot(currentDrag.slot);
+      }
+    });
+
+    /* ---------------- Tooltip & Click ---------------- */
+
+    root.addEventListener('mousemove', (e) => {
+      const target = e.target.closest('[data-mc-tip]');
+      const tip = root.querySelector('#mc-tooltip');
+      if (!tip) return;
+      if (!target || dragInfo) {
+        tip.hidden = true;
+        return;
+      }
+      tip.textContent = target.dataset.mcTip;
+      tip.hidden = false;
+      const offset = 14;
+      const x = Math.min(window.innerWidth - tip.offsetWidth - 12, e.clientX + offset);
+      const y = Math.max(8, e.clientY - tip.offsetHeight - 10);
+      tip.style.left = `${Math.max(8, x)}px`;
+      tip.style.top = `${y}px`;
+    });
+
+    root.addEventListener('mouseleave', () => {
+      const tip = root.querySelector('#mc-tooltip');
+      if (tip) tip.hidden = true;
+    });
+
     root.addEventListener('click', (e) => {
-      const tab = e.target.closest('[data-char-tab]');
-      if (tab) {
-        activeTab = tab.dataset.charTab;
+      const catBtn = e.target.closest('[data-cat]');
+      if (catBtn) {
+        activeCat = catBtn.dataset.cat;
         render();
+        return;
+      }
+
+      if (e.target.closest('#mc-toggle-skin') || e.target.closest('#mc-close-drawer')) {
+        showSkinDrawer = !showSkinDrawer;
+        render();
+        return;
+      }
+
+      const sTab = e.target.closest('[data-skin-tab]');
+      if (sTab) {
+        skinTab = sTab.dataset.skinTab;
+        render();
+        return;
+      }
+
+      const invEl = e.target.closest('[data-inv-item]');
+      if (invEl) {
+        const it = FC.character.getItem(invEl.dataset.invItem);
+        if (!it) return;
+        if (draft[it.slot] === it.id) unequipSlot(it.slot);
+        else equipItem(it.id);
+        return;
+      }
+
+      const eqEl = e.target.closest('[data-equip-slot]');
+      if (eqEl) {
+        unequipSlot(eqEl.dataset.equipSlot);
         return;
       }
 
@@ -249,7 +511,7 @@ window.FC = window.FC || {};
         const found = FC.character.PRESETS.find((p) => p.id === preset.dataset.preset);
         if (found) {
           draft = FC.character.normalizeConfig(found.config);
-          toast(`Đã áp dụng mẫu ${found.name} (bấm Lưu để ghi nhớ)`, 'default');
+          toast(`Đã mặc bộ "${found.name}" (bấm Lưu để ghi nhớ)`, 'default');
           render();
         }
         return;
@@ -261,9 +523,23 @@ window.FC = window.FC || {};
         return;
       }
 
+      if (e.target.closest('#char-unequip-all')) {
+        draft = FC.character.normalizeConfig({
+          ...draft,
+          helmet: 'none',
+          chestplate: 'none',
+          leggings: 'none',
+          boots: 'none',
+          weapon: 'none',
+          shield: 'none',
+        });
+        render();
+        return;
+      }
+
       if (e.target.closest('#char-save')) {
         FC.store.updateSettings({ character: draft });
-        toast('Đã lưu nhân vật Minecraft của bạn!', 'success');
+        toast('Đã lưu nhân vật & trang bị Minecraft!', 'success');
         render();
       }
     });
