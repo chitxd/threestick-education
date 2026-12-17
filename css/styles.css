@@ -2324,8 +2324,10 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
 .lb-podium-card.is-second { border-color: #D8CFC7; }
 .lb-podium-card.is-third { border-color: #E07B42; }
 .lb-podium-card__place {
-  font-family: var(--font-pixel);
-  font-size: 10px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   color: var(--mc-gold);
 }
 .lb-podium-card.is-second .lb-podium-card__place { color: #E2D6CB; }
@@ -2375,8 +2377,9 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
 tr.is-locked-row { opacity: 0.7; }
 
 .lb-rank-num {
-  font-family: var(--font-pixel);
-  font-size: 11px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
   white-space: nowrap;
 }
 .lb-player { display: flex; align-items: center; gap: 10px; min-width: 170px; }
@@ -3224,7 +3227,7 @@ tr.is-locked-row { opacity: 0.7; }
 }
 .arena-result.is-win { border-color: var(--mc-xp); }
 .arena-result.is-lose { border-color: var(--danger); }
-.arena-result__banner h1 { font-family: var(--font-pixel); font-size: 22px; margin: 8px 0; }
+.arena-result__banner h1 { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: 0.03em; margin: 8px 0; }
 .arena-result.is-win .arena-result__banner h1 { color: var(--mc-xp); }
 [data-theme="light"] .arena-result.is-win .arena-result__banner h1 { color: #2D7A17; }
 .arena-result.is-lose .arena-result__banner h1 { color: var(--danger); }
