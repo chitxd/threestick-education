@@ -9,24 +9,85 @@ window.FC = window.FC || {};
   const { escapeHtml: esc, renderIcons, toast } = FC.utils;
   const QUESTION_SEC = 12;
 
-  function renderHeartsBar(hp) {
-    const val = Math.max(0, Math.min(100, Number(hp) || 0));
-    const filledHearts = Math.ceil(val / 10);
-    let hearts = '';
-    for (let i = 0; i < 10; i++) {
-      const on = i < filledHearts;
-      hearts += `<svg class="arena-heart ${on ? 'is-on' : 'is-off'}" width="16" height="16" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
-        <path d="M1 1h2v1h1v1h1V2h1V1h2v3H7v2H6v1H5v1H4V7H3V6H2V4H1z" fill="#110C0A"/>
-        <path d="M2 2h1v1h1v1h1V3h1V2h1v2H6v2H5v1H4V6H3V4H2z" fill="${on ? '#EF233C' : '#3A3A3A'}"/>
-        ${on ? '<rect x="2" y="2" width="1" height="1" fill="#FF8FA3"/>' : ''}
+  function renderHardcoreHeart(state) {
+    const outline =
+      '<rect x="2" y="0" width="2" height="1"/><rect x="5" y="0" width="2" height="1"/>' +
+      '<rect x="1" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/>' +
+      '<rect x="0" y="2" width="1" height="3"/><rect x="8" y="2" width="1" height="3"/>' +
+      '<rect x="1" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/>' +
+      '<rect x="2" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/>' +
+      '<rect x="3" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/>' +
+      '<rect x="4" y="8" width="1" height="1"/>';
+
+    const emptyBase =
+      '<rect x="2" y="1" width="2" height="1"/><rect x="5" y="1" width="2" height="1"/>' +
+      '<rect x="1" y="2" width="7" height="3"/>' +
+      '<rect x="2" y="5" width="5" height="1"/>' +
+      '<rect x="3" y="6" width="3" height="1"/>' +
+      '<rect x="4" y="7" width="1" height="1"/>';
+
+    const eyesBoth =
+      '<rect x="2" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/>' +
+      '<rect x="2" y="3" width="2" height="1"/><rect x="5" y="3" width="2" height="1"/>' +
+      '<rect x="3" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/>';
+
+    if (state === 'empty') {
+      return `<svg class="arena-heart is-off" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
+        <g fill="#000000">${outline}</g>
+        <g fill="#2c2c32">${emptyBase}</g>
+        <g fill="#1a1a1f">${eyesBoth}</g>
       </svg>`;
     }
+
+    if (state === 'half') {
+      const leftFill =
+        '<rect x="2" y="1" width="2" height="1"/>' +
+        '<rect x="1" y="2" width="4" height="3"/>' +
+        '<rect x="2" y="5" width="3" height="1"/>' +
+        '<rect x="3" y="6" width="2" height="1"/>' +
+        '<rect x="4" y="7" width="1" height="1"/>';
+      const leftRim =
+        '<rect x="1" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/>' +
+        '<rect x="3" y="6" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/>';
+      const leftEye =
+        '<rect x="2" y="2" width="1" height="1"/><rect x="2" y="3" width="2" height="1"/><rect x="3" y="4" width="1" height="1"/>';
+      return `<svg class="arena-heart is-on is-half" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
+        <g fill="#000000">${outline}</g>
+        <g fill="#2c2c32">${emptyBase}</g>
+        <g fill="#1a1a1f">${eyesBoth}</g>
+        <g fill="#FF0000">${leftFill}</g>
+        <g fill="#B81212">${leftRim}</g>
+        <g fill="#6A0000">${leftEye}</g>
+      </svg>`;
+    }
+
+    const fullRim =
+      '<rect x="1" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/>' +
+      '<rect x="2" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/>' +
+      '<rect x="3" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/>' +
+      '<rect x="4" y="7" width="1" height="1"/>';
+
+    return `<svg class="arena-heart is-on" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
+      <g fill="#000000">${outline}</g>
+      <g fill="#FF0000">${emptyBase}</g>
+      <g fill="#B81212">${fullRim}</g>
+      <g fill="#6A0000">${eyesBoth}</g>
+    </svg>`;
+  }
+
+  function renderHeartsBar(hp) {
+    const val = Math.max(0, Math.min(100, Number(hp) || 0));
+    let hearts = '';
+    for (let i = 0; i < 10; i++) {
+      const state = val >= (i + 1) * 10 ? 'full' : val >= i * 10 + 5 ? 'half' : 'empty';
+      hearts += renderHardcoreHeart(state);
+    }
+    const isLow = val > 0 && val <= 30;
     return `
       <div class="arena-hp-wrap">
-        <div class="arena-hearts" aria-label="${val}/100 HP">${hearts}</div>
-        <div class="arena-hp-meta">
-          <div class="arena-hp-track"><div class="arena-hp-fill ${val <= 30 ? 'is-low' : ''}" style="width:${val}%"></div></div>
-          <strong>${val} HP</strong>
+        <div class="arena-hc-bar ${isLow ? 'is-low' : ''}">
+          <div class="arena-hearts" aria-label="${val}/100 HP (Hardcore)">${hearts}</div>
+          <strong class="arena-hc-num">${val}/100 HP</strong>
         </div>
       </div>`;
   }
