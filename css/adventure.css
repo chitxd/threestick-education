@@ -209,6 +209,26 @@
 
 /* ---- Dynamic Biome Atmosphere & Frame Styles ---- */
 .adv-stage-shell {
+  color-scheme: dark;
+  --surface: #232730;
+  --surface-2: #1A1D24;
+  --surface-3: #323744;
+  --text: #F2E6C9;
+  --text-2: #D8CCB0;
+  --muted: #A99F89;
+  --primary-dark: #80C342;
+  --primary-soft: rgba(85, 166, 48, 0.24);
+  --success-dark: #9EE85C;
+  --success-soft: rgba(128, 195, 66, 0.22);
+  --warning-dark: #FFF0B3;
+  --warning-soft: rgba(230, 193, 90, 0.2);
+  --purple: #C4B5FD;
+  --purple-soft: rgba(167, 139, 250, 0.22);
+  --danger: #FF7B7B;
+  --danger-soft: rgba(224, 79, 79, 0.24);
+  --bevel-light: rgba(255, 255, 255, 0.16);
+  --bevel-dark: rgba(0, 0, 0, 0.5);
+
   position: relative;
   overflow: hidden;
   padding: 20px;
@@ -222,6 +242,64 @@
   box-shadow: inset 3px 3px 0 var(--adv-border-light), inset -3px -3px 0 var(--adv-border-dark), var(--shadow-lg);
 }
 .adv-stage-shell > *:not(.adv-fx):not(.adv-decor-strip) { position: relative; z-index: 2; min-width: 0; }
+
+.adv-stage-shell .option {
+  color: #F2E6C9;
+  background: rgba(28, 32, 40, 0.92);
+  border-color: var(--adv-border-dark);
+}
+.adv-stage-shell .option:hover:not(:disabled) {
+  background: rgba(45, 52, 66, 0.96);
+  border-color: var(--mc-gold);
+}
+.adv-stage-shell .option__key {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: #1E1409;
+  background: var(--mc-gold);
+  border: 2px solid var(--mc-outline);
+}
+.adv-stage-shell .option.is-correct {
+  background: rgba(46, 125, 50, 0.35);
+  border-color: #80C342;
+  color: #D9FFAD;
+}
+.adv-stage-shell .input {
+  color: #F2E6C9;
+  background: rgba(18, 22, 28, 0.95);
+  border-color: var(--adv-border-dark);
+}
+.adv-stage-shell .btn--ghost {
+  color: #F2E6C9;
+  background: rgba(34, 38, 46, 0.85);
+}
+.adv-stage-shell .btn--ghost:hover {
+  background: rgba(52, 58, 70, 0.95);
+}
+.adv-stage-shell .quiz__feedback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border: 2px solid var(--mc-outline);
+  background: rgba(20, 24, 32, 0.92);
+  color: #F2E6C9;
+}
+.adv-stage-shell .quiz__feedback.is-ok {
+  border-color: #80C342;
+  background: rgba(35, 74, 24, 0.9);
+}
+.adv-stage-shell .quiz__feedback.is-bad {
+  border-color: #ef4444;
+  background: rgba(88, 22, 24, 0.9);
+}
+.adv-stage-shell .quiz__feedback p { font-size: 13.5px; color: #D8CCB0; margin-top: 2px; }
 
 /* Frame Material Accents */
 [data-frame="prismarine"] { border-color: #134e4a; }
