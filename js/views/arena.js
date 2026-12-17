@@ -109,6 +109,7 @@ window.FC = window.FC || {};
     let selTopic = 'mixed';
     let selCount = 10;
     let selPublic = true;
+    let botFilter = 'all';
     let openRooms = [];
     let loadingRooms = false;
     let busyMsg = '';
@@ -686,29 +687,48 @@ window.FC = window.FC || {};
           <div class="quest-section">
             <div class="section-head">
               <div>
-                <h2>Đấu với Bot AI (Luyện tập tức thì)</h2>
-                <p class="page-subtitle">Dùng chủ đề &amp; số câu đã chọn ở trên — không cần chờ đối thủ, hỗ trợ cả chế độ Khách</p>
+                <h2>Đấu với 12 Bot AI Minecraft (Luyện tập &amp; Săn Rương)</h2>
+                <p class="page-subtitle">Dùng chủ đề &amp; số câu đã chọn ở trên — thắng Bot sẽ có tỉ lệ rơi rương theo độ khó (hỗ trợ cả chế độ Khách)</p>
               </div>
             </div>
+            <div class="chips arena-bot-filters" role="tablist" aria-label="Lọc cấp độ Bot AI">
+              <button type="button" class="chip ${botFilter === 'all' ? 'is-active' : ''}" data-bot-filter="all">Tất cả (${A.BOTS.length})</button>
+              <button type="button" class="chip ${botFilter === 'easy' ? 'is-active' : ''}" data-bot-filter="easy">Dễ (${A.BOTS.filter((b) => b.tierKey === 'easy').length})</button>
+              <button type="button" class="chip ${botFilter === 'medium' ? 'is-active' : ''}" data-bot-filter="medium">Trung bình (${A.BOTS.filter((b) => b.tierKey === 'medium').length})</button>
+              <button type="button" class="chip ${botFilter === 'hard' ? 'is-active' : ''}" data-bot-filter="hard">Khó (${A.BOTS.filter((b) => b.tierKey === 'hard').length})</button>
+              <button type="button" class="chip ${botFilter === 'extreme' ? 'is-active' : ''}" data-bot-filter="extreme">Siêu khó (${A.BOTS.filter((b) => b.tierKey === 'extreme').length})</button>
+              <button type="button" class="chip ${botFilter === 'legend' ? 'is-active' : ''}" data-bot-filter="legend">Huyền thoại (${A.BOTS.filter((b) => b.tierKey === 'legend').length})</button>
+            </div>
             <div class="arena-bot-grid">
-              ${A.BOTS.map((bot) => `
+              ${A.BOTS.filter((b) => botFilter === 'all' || b.tierKey === botFilter).map((bot) => {
+                const badgeCls = bot.tone === 'green' ? 'badge--success'
+                  : bot.tone === 'purple' ? 'badge--purple'
+                  : bot.tone === 'danger' ? 'badge--danger'
+                  : bot.tone === 'warning' ? 'badge--warning'
+                  : 'badge--blue';
+                return `
                 <article class="card arena-bot-card">
                   <div class="arena-bot-card__top">
                     <div class="arena-bot-card__sprite">${renderFighterVisual(bot.character)}</div>
                     <div class="arena-bot-card__meta">
-                      <span class="badge badge--${bot.tone === 'green' ? 'success' : bot.tone === 'purple' ? 'purple' : 'blue'}">${esc(bot.difficulty)}</span>
+                      <span class="badge ${badgeCls}">${esc(bot.difficulty)}</span>
                       <h3>${esc(bot.name)}</h3>
                       ${FC.ranks ? FC.ranks.renderBadge(bot.xp, { compact: true }) : ''}
                     </div>
                   </div>
                   <p class="arena-bot-card__desc">${esc(bot.desc)}</p>
+                  <div class="arena-bot-card__stats">
+                    <span>Độ chuẩn ~${Math.round(bot.accuracy * 100)}%</span>
+                    <span>${(bot.minDelayMs / 1000).toFixed(1)}–${(bot.maxDelayMs / 1000).toFixed(1)}s/câu</span>
+                  </div>
                   <div class="arena-bot-card__foot">
                     <small>${esc(bot.rewardLabel)}</small>
                     <button type="button" class="btn btn--primary btn--sm" data-start-bot="${esc(bot.id)}">
-                      <i data-lucide="swords"></i>Thách đấu ngay
+                      <i data-lucide="swords"></i>Thách đấu
                     </button>
                   </div>
-                </article>`).join('')}
+                </article>`;
+              }).join('')}
             </div>
           </div>
         </section>`;
@@ -848,13 +868,19 @@ window.FC = window.FC || {};
       const res = outcome?.result || 'draw';
       const titleMap = { win: 'CHIẾN THẮNG! (VICTORY)', draw: 'HÒA NHAU! (DRAW)', lose: 'THẤT BẠI! (DEFEAT)' };
       const clsMap = { win: 'is-win', draw: 'is-draw', lose: 'is-lose' };
-      const dropHtml = outcome?.reward?.chest && FC.rewards?.renderDropBanner
+      const dropHtml = outcome?.reward?.dropped && outcome?.reward?.chest && FC.rewards?.renderDropBanner
         ? FC.rewards.renderDropBanner({
             chest: outcome.reward.chest,
             chestId: outcome.reward.chestId,
-            reason: isOnline ? 'Thắng Đấu Trường PvP Online' : 'Thắng Bot Đấu Trường',
+            reason: isOnline ? 'Rơi từ Đấu Trường PvP Online' : `Rơi khi hạ ${currentBot?.name || 'Bot'}`,
           })
-        : '';
+        : `
+          <div class="arena-no-drop">
+            <i data-lucide="package"></i>
+            <span>${outcome?.reward?.dropChancePct > 0
+              ? `Chưa rơi rương ở trận này (Tỉ lệ rơi: ${outcome.reward.dropChancePct}%) — Đấu thêm để săn rương!`
+              : 'Cần giành chiến thắng để có tỉ lệ rơi rương từ Bot!'}</span>
+          </div>`;
 
       return `
         <section class="page arena-page">
@@ -947,6 +973,9 @@ window.FC = window.FC || {};
 
       const joinRoomBtn = e.target.closest('[data-join-code]');
       if (joinRoomBtn) { doJoinRoom(joinRoomBtn.dataset.joinCode); return; }
+
+      const botFilterBtn = e.target.closest('[data-bot-filter]');
+      if (botFilterBtn) { botFilter = botFilterBtn.dataset.botFilter; render(); return; }
 
       const botBtn = e.target.closest('[data-start-bot]');
       if (botBtn) { startBotBattle(botBtn.dataset.startBot); return; }

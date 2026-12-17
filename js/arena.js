@@ -9,91 +9,271 @@ window.FC = window.FC || {};
   const TABLE = 'arena_matches';
   const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-  /* ---------------- 3 Bot AI Minecraft ---------------- */
+  /* ---------------- 12 Bot AI Minecraft (5 cấp độ) ---------------- */
 
   const BOTS = [
     {
       id: 'zombie',
       name: 'Zombie Tập Sự',
       difficulty: 'Dễ',
+      tierKey: 'easy',
       tone: 'green',
       xp: 500,
-      accuracy: 0.6,
-      minDelayMs: 4500,
-      maxDelayMs: 7500,
-      desc: 'Tốc độ vừa phải, phù hợp khởi động phản xạ từ vựng.',
-      rewardLabel: '+60 XP · Rương Đá (nếu thắng)',
+      accuracy: 0.55,
+      minDelayMs: 4800,
+      maxDelayMs: 7800,
+      winXp: 40,
+      dropChance: 0.30,
+      chestPool: [{ id: 'wood', weight: 75 }, { id: 'stone', weight: 25 }],
+      desc: 'Tốc độ chậm rãi, phù hợp khởi động phản xạ từ vựng.',
+      rewardLabel: '+40 XP · 30% rơi Rương Gỗ/Đá',
       character: {
-        skin: '#6AA84F',
-        hairStyle: 'bald',
-        hairColor: '#1D1B1A',
-        eyes: 'red',
-        shirt: 'steve',
-        pants: '#2B3A67',
-        cape: 'none',
-        bg: 'forest',
-        helmet: 'none',
-        chestplate: 'armor_leather',
-        leggings: 'legs_leather',
-        boots: 'boots_leather',
-        weapon: 'stick3',
-        shield: 'shield_creeper',
+        skin: '#6AA84F', hairStyle: 'bald', hairColor: '#1D1B1A', eyes: 'red',
+        shirt: 'steve', pants: '#2B3A67', cape: 'none', bg: 'forest',
+        helmet: 'none', chestplate: 'armor_leather', leggings: 'legs_leather',
+        boots: 'boots_leather', weapon: 'stick3', shield: 'shield_wood',
+      },
+    },
+    {
+      id: 'creeper',
+      name: 'Creeper Lén Lút',
+      difficulty: 'Dễ',
+      tierKey: 'easy',
+      tone: 'green',
+      xp: 1500,
+      accuracy: 0.62,
+      minDelayMs: 4400,
+      maxDelayMs: 7200,
+      winXp: 50,
+      dropChance: 0.35,
+      chestPool: [{ id: 'wood', weight: 60 }, { id: 'stone', weight: 40 }],
+      desc: 'Bất ngờ áp sát nếu bạn chần chừ quá lâu.',
+      rewardLabel: '+50 XP · 35% rơi Rương Gỗ/Đá',
+      character: {
+        skin: '#6AA84F', hairStyle: 'bald', hairColor: '#1D1B1A', eyes: 'green',
+        shirt: 'alex', pants: '#5C4028', cape: 'creeper', bg: 'forest',
+        helmet: 'creeper_hood', chestplate: 'armor_leather', leggings: 'legs_leather',
+        boots: 'boots_leather', weapon: 'torch', shield: 'shield_creeper',
+      },
+    },
+    {
+      id: 'cave_spider',
+      name: 'Nhện Hang Đá',
+      difficulty: 'Dễ',
+      tierKey: 'easy',
+      tone: 'green',
+      xp: 3500,
+      accuracy: 0.66,
+      minDelayMs: 3800,
+      maxDelayMs: 6400,
+      winXp: 55,
+      dropChance: 0.38,
+      chestPool: [{ id: 'stone', weight: 80 }, { id: 'iron', weight: 20 }],
+      desc: 'Nhanh nhẹn trong bóng tối hang sâu, phản xạ ổn định.',
+      rewardLabel: '+55 XP · 38% rơi Rương Đá/Sắt',
+      character: {
+        skin: '#4E3122', hairStyle: 'spiky', hairColor: '#1D1B1A', eyes: 'red',
+        shirt: 'hoodie_red', pants: '#1F1D24', cape: 'none', bg: 'cave',
+        helmet: 'headband', chestplate: 'armor_leather', leggings: 'legs_iron',
+        boots: 'boots_leather', weapon: 'pickaxe_iron', shield: 'shield_creeper',
       },
     },
     {
       id: 'skeleton',
       name: 'Skeleton Cung Thủ',
       difficulty: 'Trung bình',
+      tierKey: 'medium',
+      tone: 'blue',
+      xp: 8000,
+      accuracy: 0.72,
+      minDelayMs: 3400,
+      maxDelayMs: 5800,
+      winXp: 70,
+      dropChance: 0.42,
+      chestPool: [{ id: 'stone', weight: 65 }, { id: 'iron', weight: 35 }],
+      desc: 'Nhắm bắn chính xác cao, thử thách phản xạ nhanh.',
+      rewardLabel: '+70 XP · 42% rơi Rương Đá/Sắt',
+      character: {
+        skin: '#F7D5BA', hairStyle: 'bald', hairColor: '#E5E7EB', eyes: 'red',
+        shirt: 'alex', pants: '#1F1D24', cape: 'none', bg: 'cave',
+        helmet: 'helmet_iron', chestplate: 'armor_iron', leggings: 'legs_iron',
+        boots: 'boots_iron', weapon: 'sword_iron', shield: 'shield_wood',
+      },
+    },
+    {
+      id: 'drowned',
+      name: 'Drowned Đáy Biển',
+      difficulty: 'Trung bình',
+      tierKey: 'medium',
       tone: 'blue',
       xp: 18000,
-      accuracy: 0.78,
+      accuracy: 0.75,
       minDelayMs: 3200,
-      maxDelayMs: 5500,
-      desc: 'Nhắm bắn chính xác cao, thử thách phản xạ nhanh.',
-      rewardLabel: '+60 XP · Rương Đá (nếu thắng)',
+      maxDelayMs: 5400,
+      winXp: 80,
+      dropChance: 0.45,
+      chestPool: [{ id: 'iron', weight: 75 }, { id: 'gold', weight: 25 }],
+      desc: 'Chiến binh dưới đáy đại dương với đòn đánh đều đặn.',
+      rewardLabel: '+80 XP · 45% rơi Rương Sắt/Vàng',
       character: {
-        skin: '#F7D5BA',
-        hairStyle: 'bald',
-        hairColor: '#E5E7EB',
-        eyes: 'red',
-        shirt: 'alex',
-        pants: '#1F1D24',
-        cape: 'none',
-        bg: 'cave',
-        helmet: 'helmet_iron',
-        chestplate: 'armor_iron',
-        leggings: 'legs_iron',
-        boots: 'boots_iron',
-        weapon: 'sword_iron',
-        shield: 'shield_wood',
+        skin: '#6AA84F', hairStyle: 'long', hairColor: '#2EA8C8', eyes: 'blue',
+        shirt: 'steve', pants: '#2B3A67', cape: 'none', bg: 'diamond',
+        helmet: 'helmet_iron', chestplate: 'armor_iron', leggings: 'legs_iron',
+        boots: 'boots_iron', weapon: 'pickaxe_iron', shield: 'shield_diamond',
+      },
+    },
+    {
+      id: 'pillager',
+      name: 'Pillager Đột Kích',
+      difficulty: 'Trung bình',
+      tierKey: 'medium',
+      tone: 'blue',
+      xp: 35000,
+      accuracy: 0.79,
+      minDelayMs: 3000,
+      maxDelayMs: 5000,
+      winXp: 90,
+      dropChance: 0.48,
+      chestPool: [{ id: 'iron', weight: 60 }, { id: 'gold', weight: 40 }],
+      desc: 'Kẻ cướp tiền đồn với nhịp trả lời liên tục gây áp lực.',
+      rewardLabel: '+90 XP · 48% rơi Rương Sắt/Vàng',
+      character: {
+        skin: '#B67B52', hairStyle: 'classic', hairColor: '#4A2E1B', eyes: 'green',
+        shirt: 'hoodie_red', pants: '#5C4028', cape: 'migrator', bg: 'forest',
+        helmet: 'helmet_iron', chestplate: 'armor_iron', leggings: 'legs_gold',
+        boots: 'boots_iron', weapon: 'sword_iron', shield: 'shield_cherry',
+      },
+    },
+    {
+      id: 'witch',
+      name: 'Phù Thủy Đầm Lầy',
+      difficulty: 'Khó',
+      tierKey: 'hard',
+      tone: 'purple',
+      xp: 65000,
+      accuracy: 0.82,
+      minDelayMs: 2800,
+      maxDelayMs: 4600,
+      winXp: 110,
+      dropChance: 0.52,
+      chestPool: [{ id: 'gold', weight: 75 }, { id: 'emerald', weight: 25 }],
+      desc: 'Sử dụng phép thuật từ vựng, tỉ lệ sai sót rất thấp.',
+      rewardLabel: '+110 XP · 52% rơi Rương Vàng/Ngọc Lục Bảo',
+      character: {
+        skin: '#D69E76', hairStyle: 'long', hairColor: '#7C4DFF', eyes: 'purple',
+        shirt: 'hoodie_purple', pants: '#443440', cape: 'cherry', bg: 'cherry',
+        helmet: 'headband', chestplate: 'armor_gold', leggings: 'legs_gold',
+        boots: 'boots_gold', weapon: 'book', shield: 'shield_cherry',
+      },
+    },
+    {
+      id: 'piglin_brute',
+      name: 'Piglin Bạo Chúa',
+      difficulty: 'Khó',
+      tierKey: 'hard',
+      tone: 'purple',
+      xp: 120000,
+      accuracy: 0.85,
+      minDelayMs: 2500,
+      maxDelayMs: 4200,
+      winXp: 130,
+      dropChance: 0.55,
+      chestPool: [{ id: 'gold', weight: 55 }, { id: 'emerald', weight: 45 }],
+      desc: 'Thủ lĩnh Pháo đài Nether, cực mạnh với giáp vàng ròng.',
+      rewardLabel: '+130 XP · 55% rơi Rương Vàng/Ngọc Lục Bảo',
+      character: {
+        skin: '#E6B89C', hairStyle: 'spiky', hairColor: '#E6C15A', eyes: 'gold',
+        shirt: 'tunic_gold', pants: '#5C4028', cape: 'migrator', bg: 'nether',
+        helmet: 'crown', chestplate: 'armor_gold', leggings: 'legs_gold',
+        boots: 'boots_gold', weapon: 'sword_gold', shield: 'shield_gold',
+      },
+    },
+    {
+      id: 'enderman',
+      name: 'Enderman Hư Không',
+      difficulty: 'Khó',
+      tierKey: 'hard',
+      tone: 'purple',
+      xp: 220000,
+      accuracy: 0.88,
+      minDelayMs: 2300,
+      maxDelayMs: 3900,
+      winXp: 150,
+      dropChance: 0.60,
+      chestPool: [{ id: 'emerald', weight: 70 }, { id: 'diamond', weight: 30 }],
+      desc: 'Tốc độ chớp nhoáng từ The End, giữ chuỗi combo đáng gờm.',
+      rewardLabel: '+150 XP · 60% rơi Rương Lục Bảo/Kim Cương',
+      character: {
+        skin: '#251E30', hairStyle: 'bald', hairColor: '#7C4DFF', eyes: 'purple',
+        shirt: 'hoodie_purple', pants: '#1F1D24', cape: 'end', bg: 'end',
+        helmet: 'helmet_diamond', chestplate: 'armor_diamond', leggings: 'legs_diamond',
+        boots: 'boots_diamond', weapon: 'sword_diamond', shield: 'shield_ender',
+      },
+    },
+    {
+      id: 'wither_skeleton',
+      name: 'Wither Skeleton',
+      difficulty: 'Siêu khó',
+      tierKey: 'extreme',
+      tone: 'danger',
+      xp: 400000,
+      accuracy: 0.91,
+      minDelayMs: 2000,
+      maxDelayMs: 3500,
+      winXp: 180,
+      dropChance: 0.65,
+      chestPool: [{ id: 'emerald', weight: 45 }, { id: 'diamond', weight: 55 }],
+      desc: 'Vệ binh địa ngục Nether, combo liên hoàn gây sát thương lớn.',
+      rewardLabel: '+180 XP · 65% rơi Rương Lục Bảo/Kim Cương',
+      character: {
+        skin: '#4E3122', hairStyle: 'bald', hairColor: '#1D1B1A', eyes: 'red',
+        shirt: 'hoodie_red', pants: '#1F1D24', cape: 'migrator', bg: 'nether',
+        helmet: 'helmet_netherite', chestplate: 'armor_netherite', leggings: 'legs_netherite',
+        boots: 'boots_diamond', weapon: 'sword_netherite', shield: 'shield_nether',
       },
     },
     {
       id: 'warden',
       name: 'Warden Bóng Tối',
-      difficulty: 'Khó',
-      tone: 'purple',
-      xp: 220000,
-      accuracy: 0.92,
-      minDelayMs: 2000,
-      maxDelayMs: 4000,
-      desc: 'Trùm Deep Dark tốc độ cao, combo chí mạng cực nguy hiểm.',
-      rewardLabel: '+60 XP · Rương Sắt (nếu thắng)',
+      difficulty: 'Siêu khó',
+      tierKey: 'extreme',
+      tone: 'danger',
+      xp: 680000,
+      accuracy: 0.93,
+      minDelayMs: 1800,
+      maxDelayMs: 3200,
+      winXp: 220,
+      dropChance: 0.70,
+      chestPool: [{ id: 'diamond', weight: 75 }, { id: 'netherite', weight: 25 }],
+      desc: 'Trùm Deep Dark tốc độ cao, gần như không mắc sai lầm.',
+      rewardLabel: '+220 XP · 70% rơi Rương Kim Cương/Netherite',
       character: {
-        skin: '#251E30',
-        hairStyle: 'bald',
-        hairColor: '#1D1B1A',
-        eyes: 'purple',
-        shirt: 'hoodie_purple',
-        pants: '#443440',
-        cape: 'end',
-        bg: 'end',
-        helmet: 'helmet_netherite',
-        chestplate: 'armor_netherite',
-        leggings: 'legs_netherite',
-        boots: 'boots_netherite',
-        weapon: 'axe_netherite',
-        shield: 'shield_ender',
+        skin: '#251E30', hairStyle: 'bald', hairColor: '#2EA8C8', eyes: 'blue',
+        shirt: 'steve', pants: '#1F1D24', cape: 'end', bg: 'diamond',
+        helmet: 'helmet_netherite', chestplate: 'armor_netherite', leggings: 'legs_netherite',
+        boots: 'boots_netherite', weapon: 'pickaxe_diamond', shield: 'shield_diamond',
+      },
+    },
+    {
+      id: 'ender_dragon',
+      name: 'Ender Dragon Hóa Thân',
+      difficulty: 'Huyền thoại',
+      tierKey: 'legend',
+      tone: 'warning',
+      xp: 1000000,
+      accuracy: 0.96,
+      minDelayMs: 1600,
+      maxDelayMs: 2800,
+      winXp: 300,
+      dropChance: 0.75,
+      chestPool: [{ id: 'diamond', weight: 45 }, { id: 'netherite', weight: 55 }],
+      desc: 'Trùm cuối The End tối thượng — phản xạ siêu nhanh & độ chuẩn 96%.',
+      rewardLabel: '+300 XP · 75% rơi Rương Kim Cương/Netherite',
+      character: {
+        skin: '#251E30', hairStyle: 'spiky', hairColor: '#E6C15A', eyes: 'purple',
+        shirt: 'tunic_gold', pants: '#443440', cape: 'end', bg: 'end',
+        helmet: 'crown', chestplate: 'armor_netherite', leggings: 'legs_netherite',
+        boots: 'boots_netherite', weapon: 'axe_netherite', shield: 'shield_ender',
       },
     },
   ];
@@ -474,25 +654,46 @@ window.FC = window.FC || {};
     };
   }
 
-  /* ---------------- Phần thưởng sau trận ---------------- */
+  /* ---------------- Phần thưởng sau trận (Rơi rương theo tỉ lệ) ---------------- */
+
+  function pickWeightedChest(pool) {
+    if (!Array.isArray(pool) || !pool.length) return null;
+    const total = pool.reduce((sum, x) => sum + (Number(x.weight) || 0), 0);
+    if (total <= 0) return pool[0].id;
+    let roll = Math.random() * total;
+    for (let i = 0; i < pool.length; i++) {
+      roll -= Number(pool[i].weight) || 0;
+      if (roll <= 0) return pool[i].id;
+    }
+    return pool[pool.length - 1].id;
+  }
 
   function awardMatchOutcome({ isOnline, result, accuracy = 0, isKo = false, botId = null }) {
     let xp = 20;
-    let chest = null;
-    const reason = isOnline ? 'Thưởng Đấu Trường PvP Online' : 'Thưởng Luyện Tập Đấu Trường Bot';
+    let dropChance = 0;
+    let pool = [];
+    const reason = isOnline ? 'Rơi từ Đấu Trường PvP Online' : 'Rơi khi hạ Bot Đấu Trường';
 
     if (isOnline) {
       if (result === 'win') {
         xp = 150;
-        chest = (isKo || accuracy >= 90) ? 'emerald' : 'gold';
+        dropChance = (isKo || accuracy >= 90) ? 0.80 : 0.65;
+        pool = [{ id: 'gold', weight: 50 }, { id: 'emerald', weight: 35 }, { id: 'diamond', weight: 15 }];
       } else {
         xp = 50;
-        chest = 'wood';
+        dropChance = 0.25;
+        pool = [{ id: 'wood', weight: 70 }, { id: 'stone', weight: 30 }];
       }
     } else if (result === 'win') {
-      xp = 60;
-      chest = botId === 'warden' ? 'iron' : 'stone';
+      const bot = BOT_MAP.get(botId) || BOTS[0];
+      xp = bot.winXp || 60;
+      dropChance = Number(bot.dropChance) || 0.35;
+      pool = bot.chestPool || [{ id: 'stone', weight: 100 }];
     }
+
+    const chest = (dropChance > 0 && pool.length && Math.random() < dropChance)
+      ? pickWeightedChest(pool)
+      : null;
 
     FC.quests?.track?.('arenaMatch', 1, { persist: false });
     if (result === 'win') FC.quests?.track?.('arenaWin', 1, { persist: false });
@@ -505,6 +706,8 @@ window.FC = window.FC || {};
       xp,
       chestId: chest,
       chest: chest && FC.rewards ? FC.rewards.getChest(chest) : null,
+      dropped: Boolean(chest),
+      dropChancePct: Math.round(dropChance * 100),
       gained,
     };
   }

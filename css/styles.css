@@ -508,6 +508,8 @@ code {
 .badge--purple { background: var(--purple-soft); color: var(--purple); }
 .badge--warning { background: var(--warning-soft); color: var(--mc-gold); }
 [data-theme="light"] .badge--warning { color: #7C5200; }
+.badge--danger { background: rgba(220, 38, 38, 0.2); color: #F87171; }
+[data-theme="light"] .badge--danger { color: #B91C1C; }
 .badge--muted { background: var(--surface-2); color: var(--muted); }
 
 .xp-pill {
@@ -2993,6 +2995,30 @@ tr.is-locked-row { opacity: 0.7; }
 .arena-bot-card__sprite svg { width: 64px; height: auto; display: block; image-rendering: pixelated; }
 .arena-bot-card__meta h3 { font-family: var(--font-display); font-size: 17px; margin: 4px 0; }
 .arena-bot-card__desc { font-size: 13px; color: var(--text-2); margin: 0; flex: 1; }
+.arena-bot-card__stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 2px solid var(--mc-outline);
+}
+.arena-bot-filters { align-self: flex-start; }
+.arena-no-drop {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  border: 2px dashed var(--mc-outline);
+  font-size: 13px;
+  font-weight: 600;
+}
+.arena-no-drop svg { width: 18px; height: 18px; color: var(--muted); flex-shrink: 0; }
 .arena-bot-card__foot {
   display: flex;
   align-items: center;
