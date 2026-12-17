@@ -876,9 +876,10 @@ window.FC = window.FC || {};
     return `<div class="mc3d-face mc3d-face--${cls}" style="background:${val || '#222'}"></div>`;
   }
 
-  function box3dHtml(cls, w, h, d, faces) {
+  function box3dHtml(cls, w, h, d, faces, transformCss = '') {
+    const tr = transformCss ? `;transform:${transformCss}` : '';
     return `
-      <div class="mc3d-box ${cls}" style="--w:${w}px;--h:${h}px;--d:${d}px">
+      <div class="mc3d-box ${cls}" style="--w:${w}px;--h:${h}px;--d:${d}px${tr}">
         ${faceDiv('front', faces.front)}
         ${faceDiv('back', faces.back)}
         ${faceDiv('right', faces.right)}
@@ -886,6 +887,75 @@ window.FC = window.FC || {};
         ${faceDiv('top', faces.top)}
         ${faceDiv('bottom', faces.bottom)}
       </div>`;
+  }
+
+  function solidCube(w, h, d, tx, ty, tz, front, side, top, rot = '') {
+    const s = side || shadeHex(front, -22);
+    const t = top || shadeHex(front, 16);
+    const b = shadeHex(front, -34);
+    const tr = `translate3d(${tx}px, ${ty}px, ${tz}px)${rot ? ' ' + rot : ''}`;
+    return box3dHtml('mc3d-sub', w, h, d, { front, back: front, left: s, right: s, top: t, bottom: b }, tr);
+  }
+
+  function renderWeapon3D(weaponId) {
+    if (!weaponId || weaponId === 'none') return '';
+    if (weaponId === 'stick3') {
+      return [
+        solidCube(4, 28, 4, -5, -10, -1, '#C99C58', '#996B2F', '#E2B978', 'rotateZ(-18deg)'),
+        solidCube(4, 30, 4, 0, -12, 1, '#B8874D', '#76502E', '#D6A461', 'rotateZ(0deg)'),
+        solidCube(4, 28, 4, 5, -10, 3, '#C99C58', '#996B2F', '#E2B978', 'rotateZ(18deg)'),
+      ].join('');
+    }
+    if (weaponId === 'torch') {
+      return [
+        solidCube(5, 24, 5, 0, -6, 0, '#76502E', '#5C3D21', '#996B2F'),
+        solidCube(6, 6, 6, 0, -21, 0, '#F97316', '#EA580C', '#FEF08A'),
+      ].join('');
+    }
+    if (weaponId === 'book') {
+      return [
+        solidCube(14, 18, 6, 0, -5, 0, '#55A630', '#F2E6C9', '#F2E6C9'),
+        solidCube(4, 18, 7, -5, -5, 0, '#8055D9', '#5B3FA6', '#A78BFA'),
+      ].join('');
+    }
+    if (weaponId.startsWith('pickaxe_')) {
+      const p = armorMaterialFromId(weaponId) || MATERIAL_PALETTES.iron;
+      return [
+        solidCube(4, 32, 4, 0, -10, 0, '#76502E', '#5C3D21', '#996B2F'),
+        solidCube(26, 5, 5, 0, -24, 0, p.main, p.dark, p.hi),
+        solidCube(5, 7, 5, -11, -19, 0, p.dark, shadeHex(p.dark, -18), p.main),
+        solidCube(5, 7, 5, 11, -19, 0, p.dark, shadeHex(p.dark, -18), p.main),
+      ].join('');
+    }
+    if (weaponId === 'axe_netherite') {
+      const p = MATERIAL_PALETTES.netherite;
+      return [
+        solidCube(4, 32, 4, 0, -10, 0, '#76502E', '#5C3D21', '#996B2F'),
+        solidCube(12, 12, 5, 5, -21, 0, p.main, p.dark, p.hi),
+        solidCube(4, 10, 4, 11, -21, 0, p.hi, p.main, '#E6C15A'),
+      ].join('');
+    }
+    const p = armorMaterialFromId(weaponId) || MATERIAL_PALETTES.iron;
+    return [
+      solidCube(5, 12, 5, 0, 3, 0, '#76502E', '#5C3D21', '#996B2F'),
+      solidCube(16, 5, 6, 0, -5, 0, p.dark, shadeHex(p.dark, -20), p.main),
+      solidCube(6, 28, 4, 0, -21, 0, p.main, p.dark, p.hi),
+      solidCube(4, 5, 3, 0, -37, 0, p.hi, p.main, '#FFFFFF'),
+    ].join('');
+  }
+
+  function renderShield3D(shieldId) {
+    const bp = BANNER_SHIELD_PALETTES[shieldId];
+    if (!bp) return '';
+    const frontSvg = `<svg viewBox="0 0 10 15" shape-rendering="crispEdges">${renderBannerPattern(bp, 0, 0, 10, 15)}</svg>`;
+    return box3dHtml('mc3d-sub', 22, 38, 5, {
+      front: { bg: bp.bg, html: frontSvg },
+      back: '#5C3D21',
+      left: '#4A3018',
+      right: '#76502E',
+      top: '#8A6035',
+      bottom: '#3B2418',
+    });
   }
 
   function torsoFaceSvg(sp, isChestArmor, isBack) {
@@ -1062,10 +1132,10 @@ window.FC = window.FC || {};
     });
 
     const weaponHtml = c.weapon && c.weapon !== 'none'
-      ? `<div class="mc3d-attach mc3d-weapon">${renderItemIcon(c.weapon, 44)}</div>`
+      ? `<div class="mc3d-weapon-rig">${renderWeapon3D(c.weapon)}</div>`
       : '';
     const shieldHtml = c.shield && c.shield !== 'none'
-      ? `<div class="mc3d-attach mc3d-shield">${renderItemIcon(c.shield, 46)}</div>`
+      ? `<div class="mc3d-shield-rig">${renderShield3D(c.shield)}</div>`
       : '';
     const capeHtml = c.cape && c.cape !== 'none'
       ? `<div class="mc3d-attach mc3d-cape">${capeBackSvg(c.cape)}</div>`
