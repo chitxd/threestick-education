@@ -161,15 +161,14 @@
 }
 .adv-biome-card:not(.is-locked):hover { transform: translate(-2px, -2px); filter: brightness(1.06); }
 .adv-biome-card.is-locked { opacity: 0.72; filter: grayscale(0.55); }
-.adv-biome-card__head { display: flex; align-items: flex-start; gap: 10px; }
-.adv-biome-card__icon {
-  width: 44px;
-  height: 44px;
+.adv-biome-card__head { display: flex; align-items: center; gap: 12px; }
+.adv-biome-card__emblem {
+  width: 76px;
+  height: 76px;
   flex-shrink: 0;
-  border: 2px solid var(--adv-border-dark);
-  box-shadow: inset 1px 1px 0 var(--adv-border-light);
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
 }
-.adv-biome-card__icon svg { width: 100%; height: 100%; display: block; }
+.adv-biome-card__emblem svg { width: 100%; height: 100%; display: block; }
 .adv-biome-card__meta { flex: 1; min-width: 0; }
 .adv-biome-card__num {
   display: inline-block;
@@ -241,7 +240,26 @@
   border: 4px solid var(--adv-border-dark);
   box-shadow: inset 3px 3px 0 var(--adv-border-light), inset -3px -3px 0 var(--adv-border-dark), var(--shadow-lg);
 }
-.adv-stage-shell > *:not(.adv-fx):not(.adv-decor-strip) { position: relative; z-index: 2; min-width: 0; }
+.adv-stage-shell > *:not(.adv-fx):not(.adv-decor-strip):not(.adv-backdrop) { position: relative; z-index: 2; min-width: 0; }
+
+.adv-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.adv-backdrop__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.adv-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 12, 18, 0.14) 0%, rgba(8, 12, 18, 0.28) 55%, rgba(8, 12, 18, 0.42) 100%);
+}
 
 .adv-stage-shell .option {
   color: #F2E6C9;
@@ -512,14 +530,20 @@
 .adv-biome-banner {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   padding: 16px;
-  background: rgba(12, 16, 22, 0.78);
+  background: rgba(14, 18, 26, 0.78);
+  backdrop-filter: blur(2px);
   border: 3px solid var(--adv-border-dark);
   box-shadow: inset 2px 2px 0 var(--adv-border-light);
 }
-.adv-biome-banner__icon { width: 58px; height: 58px; flex-shrink: 0; border: 2px solid var(--adv-border-dark); }
-.adv-biome-banner__icon svg { width: 100%; height: 100%; display: block; }
+.adv-biome-banner__emblem {
+  width: 108px;
+  height: 108px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+}
+.adv-biome-banner__emblem svg { width: 100%; height: 100%; display: block; }
 .adv-biome-banner h1 { font-family: var(--font-display); font-size: clamp(20px, 3vw, 26px); color: var(--adv-text); }
 .adv-biome-banner p { font-size: 13px; color: var(--adv-text-muted); margin-top: 3px; }
 
@@ -530,7 +554,8 @@
   justify-content: space-between;
   gap: 10px;
   padding: 12px 14px;
-  background: rgba(12, 16, 22, 0.78);
+  background: rgba(14, 18, 26, 0.78);
+  backdrop-filter: blur(2px);
   border: 2px solid var(--adv-border-dark);
 }
 .adv-deck-picker__label { font-family: var(--font-display); font-size: 13.5px; font-weight: 700; color: var(--adv-accent); display: flex; align-items: center; gap: 6px; }
@@ -546,7 +571,8 @@
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
-  background: rgba(15, 20, 26, 0.88);
+  background: rgba(14, 18, 26, 0.8);
+  backdrop-filter: blur(2px);
   color: var(--adv-text);
   border: 3px solid var(--adv-border-dark);
   box-shadow: inset 2px 2px 0 var(--adv-border-light), var(--shadow-sm);
@@ -580,10 +606,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 12px 14px;
-  background: rgba(12, 15, 20, 0.88);
+  padding: 10px 14px;
+  background: rgba(14, 18, 26, 0.78);
+  backdrop-filter: blur(2px);
   border: 3px solid var(--adv-border-dark);
 }
+.adv-hud__title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.adv-hud__emblem { width: 42px; height: 42px; flex-shrink: 0; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+.adv-hud__emblem svg { width: 100%; height: 100%; display: block; }
 .adv-hearts { display: flex; align-items: center; gap: 5px; }
 .adv-heart { font-size: 18px; line-height: 1; filter: drop-shadow(0 1px 0 #000); }
 .adv-heart.is-empty { opacity: 0.25; filter: grayscale(1); }
@@ -621,7 +651,8 @@
 
 .adv-play-card {
   padding: 22px 18px;
-  background: rgba(14, 18, 24, 0.92);
+  background: rgba(14, 18, 26, 0.82);
+  backdrop-filter: blur(2px);
   border: 3px solid var(--adv-border-dark);
   box-shadow: inset 2px 2px 0 var(--adv-border-light), var(--shadow);
   display: flex;
@@ -707,6 +738,10 @@
   .adv-xp-strip { grid-template-columns: 1fr; gap: 8px; }
   .adv-stage-shell { padding: 14px; }
   .adv-biome-grid { grid-template-columns: 1fr; }
+  .adv-biome-card__emblem { width: 64px; height: 64px; }
+  .adv-biome-banner { flex-wrap: wrap; }
+  .adv-biome-banner__emblem { width: 82px; height: 82px; }
+  .adv-hud__emblem { width: 34px; height: 34px; }
   .adv-stage-node { flex-wrap: wrap; }
   .adv-stage-node__stars { margin-left: auto; }
   .adv-deck-picker select { max-width: none; width: 100%; }

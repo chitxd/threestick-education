@@ -48,6 +48,9 @@ window.FC = window.FC || {};
   }
 
   function renderBiomeIcon(biome) {
+    if (FC.biomeArt && typeof FC.biomeArt.renderBiomeEmblem === 'function') {
+      return FC.biomeArt.renderBiomeEmblem(biome);
+    }
     const t = biome?.iconType || biome?.region || 'ocean';
     const accent = biome?.palette?.accent || '#80C342';
     const sky = biome?.palette?.skyTop || '#2d4c3e';
@@ -94,6 +97,13 @@ window.FC = window.FC || {};
 
     const body = ICONS[t] || `<rect x="4" y="6" width="16" height="12" fill="${accent}"/>`;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect width="24" height="24" fill="${sky}"/>${body}</svg>`;
+  }
+
+  function renderBackdrop(biome) {
+    if (!FC.biomeArt || typeof FC.biomeArt.renderBiomeBackdrop !== 'function') {
+      return '';
+    }
+    return `<div class="adv-backdrop" aria-hidden="true">${FC.biomeArt.renderBiomeBackdrop(biome)}</div>`;
   }
 
   function renderDecorStrip(biome) {
@@ -194,6 +204,7 @@ window.FC = window.FC || {};
   FC.adventureAtmosphere = {
     themeVars,
     renderAmbient,
+    renderBackdrop,
     renderBiomeIcon,
     renderDecorStrip,
     renderBossSvg,

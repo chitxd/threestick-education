@@ -122,7 +122,7 @@ window.FC = window.FC || {};
                 <button type="button" class="adv-biome-card ${unlocked ? '' : 'is-locked'}"
                   style="${atm().themeVars(b)}" data-open-biome="${esc(b.id)}">
                   <div class="adv-biome-card__head">
-                    <div class="adv-biome-card__icon">${atm().renderBiomeIcon(b)}</div>
+                    <div class="adv-biome-card__emblem">${atm().renderBiomeIcon(b)}</div>
                     <div class="adv-biome-card__meta">
                       <span class="adv-biome-card__num">#${String(b.order).padStart(2, '0')} · ${esc(b.region.toUpperCase())}</span>
                       <h3 class="adv-biome-card__title">${esc(b.name)}</h3>
@@ -174,6 +174,7 @@ window.FC = window.FC || {};
       root.innerHTML = `
         <section class="adv-wrap">
           <div class="adv-stage-shell" style="${atm().themeVars(biome)}" data-frame="${esc(biome.frameStyle)}">
+            ${atm().renderBackdrop(biome)}
             ${atm().renderAmbient(biome.ambientEffect)}
 
             <div class="adv-path-top">
@@ -187,7 +188,7 @@ window.FC = window.FC || {};
             </div>
 
             <div class="adv-biome-banner">
-              <div class="adv-biome-banner__icon">${atm().renderBiomeIcon(biome)}</div>
+              <div class="adv-biome-banner__emblem">${atm().renderBiomeIcon(biome)}</div>
               <div style="flex:1;min-width:0">
                 <span class="adv-biome-card__num">#${String(biome.order).padStart(2, '0')} · ${esc(biome.dimension.toUpperCase())} / ${esc(biome.region.toUpperCase())} · TIER ${biome.tier}</span>
                 <h1>${esc(biome.name)} <span style="font-size:0.75em;opacity:0.8">(${esc(biome.nameVi)})</span></h1>
@@ -243,8 +244,6 @@ window.FC = window.FC || {};
                   </div>`;
               }).join('')}
             </div>
-
-            ${atm().renderDecorStrip(biome)}
           </div>
         </section>`;
 
@@ -707,11 +706,15 @@ window.FC = window.FC || {};
         root.innerHTML = `
           <section class="adv-wrap">
             <div class="adv-stage-shell ${shellExtraClass} ${activeFxClass}" style="${atm().themeVars(biome)}" data-frame="${esc(biome.frameStyle)}">
+              ${atm().renderBackdrop(biome)}
               ${atm().renderAmbient(biome.ambientEffect)}
 
               <div class="adv-hud">
                 <a href="#/adventure/${esc(biome.id)}" class="btn btn--ghost btn--sm"><i data-lucide="arrow-left"></i>Thoát</a>
-                <strong style="font-family:var(--font-display)">${esc(biome.name)} · Màn ${stageIndex}: ${esc(meta.title)}</strong>
+                <div class="adv-hud__title">
+                  <span class="adv-hud__emblem">${atm().renderBiomeIcon(biome)}</span>
+                  <strong style="font-family:var(--font-display)">${esc(biome.name)} · Màn ${stageIndex}: ${esc(meta.title)}</strong>
+                </div>
                 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
                   ${combo >= 2 ? `<span class="badge badge--warning">🔥 Combo x${combo}${meta.isBoss && combo >= 3 ? ' (CRIT!)' : ''}</span>` : ''}
                   ${renderHeartsRow()}
@@ -721,7 +724,6 @@ window.FC = window.FC || {};
               ${!meta.isBoss && phase === 'playing' ? `<div class="progress"><div class="progress__bar" style="width:${pct}%"></div></div>` : ''}
 
               ${bodyHtml}
-              ${atm().renderDecorStrip(biome)}
             </div>
           </section>`;
 
