@@ -100,17 +100,17 @@ window.FC = window.FC || {};
     ['legend-1', 'loot', 'legendaryItems', 1, 'Huyền thoại trong tay', 'Sở hữu 1 trang bị bậc Huyền thoại.', 'gem', 'yellow', 400],
 
     // ---- Rank Quặng (12)
-    ['rank-wood', 'rank', 'rankIndex', 1, 'Rank Gỗ', 'Đạt Rank Gỗ (100 XP).', 'medal', 'orange', 20, null, 0, { ore: 'wood' }],
-    ['rank-stone', 'rank', 'rankIndex', 2, 'Rank Đá', 'Đạt Rank Đá (250 XP).', 'medal', 'blue', 30, null, 0, { ore: 'stone' }],
-    ['rank-coal', 'rank', 'rankIndex', 3, 'Rank Than Đá', 'Đạt Rank Than Đá (500 XP).', 'medal', 'blue', 40, 'wood', 0, { ore: 'coal' }],
-    ['rank-copper', 'rank', 'rankIndex', 4, 'Rank Đồng', 'Đạt Rank Đồng (900 XP).', 'medal', 'orange', 60, 'stone', 0, { ore: 'copper' }],
-    ['rank-iron', 'rank', 'rankIndex', 5, 'Rank Sắt', 'Đạt Rank Sắt (1.500 XP).', 'medal', 'blue', 80, 'iron', 0, { ore: 'iron' }],
-    ['rank-lapis', 'rank', 'rankIndex', 6, 'Rank Lưu Ly', 'Đạt Rank Lưu Ly (2.500 XP).', 'medal', 'blue', 100, 'iron', 0, { ore: 'lapis' }],
-    ['rank-redstone', 'rank', 'rankIndex', 7, 'Rank Đá Đỏ', 'Đạt Rank Đá Đỏ (4.000 XP).', 'medal', 'orange', 120, 'gold', 0, { ore: 'redstone' }],
-    ['rank-gold', 'rank', 'rankIndex', 8, 'Rank Vàng', 'Đạt Rank Vàng (6.500 XP).', 'medal', 'yellow', 150, 'gold', 0, { ore: 'gold' }],
-    ['rank-emerald', 'rank', 'rankIndex', 9, 'Rank Ngọc Lục Bảo', 'Đạt Rank Ngọc Lục Bảo (10.500 XP).', 'medal', 'green', 200, 'emerald', 0, { ore: 'emerald' }],
-    ['rank-diamond', 'rank', 'rankIndex', 10, 'Rank Kim Cương', 'Đạt Rank Kim Cương (16.000 XP).', 'medal', 'blue', 250, 'diamond', 0, { ore: 'diamond' }],
-    ['rank-netherite', 'rank', 'rankIndex', 11, 'Rank Netherite', 'Đạt Rank Netherite tối thượng (25.000 XP).', 'medal', 'purple', 300, 'netherite', 0, { ore: 'netherite' }],
+    ['rank-wood', 'rank', 'rankIndex', 1, 'Rank Gỗ', 'Đạt Rank Gỗ (500 XP).', 'medal', 'orange', 20, null, 0, { ore: 'wood' }],
+    ['rank-stone', 'rank', 'rankIndex', 2, 'Rank Đá', 'Đạt Rank Đá (1.500 XP).', 'medal', 'blue', 30, null, 0, { ore: 'stone' }],
+    ['rank-coal', 'rank', 'rankIndex', 3, 'Rank Than Đá', 'Đạt Rank Than Đá (3.500 XP).', 'medal', 'blue', 40, 'wood', 0, { ore: 'coal' }],
+    ['rank-copper', 'rank', 'rankIndex', 4, 'Rank Đồng', 'Đạt Rank Đồng (7.000 XP).', 'medal', 'orange', 60, 'stone', 0, { ore: 'copper' }],
+    ['rank-iron', 'rank', 'rankIndex', 5, 'Rank Sắt', 'Đạt Rank Sắt (12.500 XP).', 'medal', 'blue', 80, 'iron', 0, { ore: 'iron' }],
+    ['rank-lapis', 'rank', 'rankIndex', 6, 'Rank Lưu Ly', 'Đạt Rank Lưu Ly (21.000 XP).', 'medal', 'blue', 100, 'iron', 0, { ore: 'lapis' }],
+    ['rank-redstone', 'rank', 'rankIndex', 7, 'Rank Đá Đỏ', 'Đạt Rank Đá Đỏ (34.000 XP).', 'medal', 'orange', 120, 'gold', 0, { ore: 'redstone' }],
+    ['rank-gold', 'rank', 'rankIndex', 8, 'Rank Vàng', 'Đạt Rank Vàng (52.000 XP).', 'medal', 'yellow', 150, 'gold', 0, { ore: 'gold' }],
+    ['rank-emerald', 'rank', 'rankIndex', 9, 'Rank Ngọc Lục Bảo', 'Đạt Rank Ngọc Lục Bảo (78.000 XP).', 'medal', 'green', 200, 'emerald', 0, { ore: 'emerald' }],
+    ['rank-diamond', 'rank', 'rankIndex', 10, 'Rank Kim Cương', 'Đạt Rank Kim Cương (115.000 XP).', 'medal', 'blue', 250, 'diamond', 0, { ore: 'diamond' }],
+    ['rank-netherite', 'rank', 'rankIndex', 11, 'Rank Netherite', 'Đạt Rank Netherite tối thượng (175.000 XP).', 'medal', 'purple', 300, 'netherite', 0, { ore: 'netherite' }],
     ['armor-20', 'rank', 'armorPoints', 20, 'Chiến binh bọc thép', 'Đạt 20 điểm giáp trên nhân vật.', 'shield', 'blue', 300, 'diamond'],
 
     // ---- Nhiệm vụ NPC (10)
