@@ -765,7 +765,7 @@ window.FC = window.FC || {};
     const bp = BANNER_SHIELD_PALETTES[shieldId];
     if (!bp) return '';
     return `
-      <polygon points="${x - 2},${y + 1} ${x},${y} ${x},${y + 12} ${x - 2},${y + 11}" fill="#5C3D21" stroke="#110C0A" stroke-width="0.6"/>
+      <polygon points="${x - 2},${y + 1} ${x},${y} ${x},${y + 12} ${x - 2},${y + 11}" fill="#5C3D21"/>
       ${renderBannerPattern(bp, x, y, 7, 12)}`;
   }
 
