@@ -187,9 +187,13 @@ window.FC = window.FC || {};
             </div>`
           : '';
 
-      const avatarMarkup = cloud.hasSession && cloud.profile?.avatar_url
+      const charCfg = FC.character?.getConfig?.();
+      const useCustomAvatar = !charCfg || charCfg.useCustomAvatar !== false;
+      const avatarMarkup = !useCustomAvatar && cloud.hasSession && cloud.profile?.avatar_url
         ? `<img src="${esc(cloud.profile.avatar_url)}" alt="Avatar" referrerpolicy="no-referrer" />`
         : FC.art.avatar();
+      const rankInfo = FC.ranks?.getCurrentRank?.();
+      const rankBadgeHtml = rankInfo ? FC.ranks.renderBadge(rankInfo.xp) : '';
 
       document.title = 'ThreeStick Education — Bảng điều khiển học từ vựng';
 
@@ -201,17 +205,28 @@ window.FC = window.FC || {};
           <!-- Khu vực 1, 2, 3: Profile + Daily Goal + Streak -->
           <div class="dash-top">
             <div class="card welcome-card">
-              <div class="welcome-card__avatar">${avatarMarkup}</div>
+              <a href="#/character" class="welcome-card__avatar avatar-edit-link" title="Tùy chỉnh nhân vật Minecraft & xem Rank Quặng">
+                ${avatarMarkup}
+                <span class="avatar-edit-pill" aria-hidden="true"><i data-lucide="pencil"></i></span>
+              </a>
               <div class="welcome-card__info">
                 <p class="welcome-card__greet">${timeGreeting()}</p>
                 <h1 class="welcome-card__name">${esc(settings.userName || cloud.profile?.display_name || 'Vocabulary Explorer')}</h1>
                 <p class="welcome-card__user">@${esc(settings.username || cloud.profile?.username || 'threestick_edu')}${cloud.admin ? ' · <strong class="admin-tag">ADMIN</strong>' : ''}</p>
                 <div class="welcome-card__badges">
-                  <span class="xp-pill"><i data-lucide="sparkles"></i>Level ${xp.level} · ${xp.xp.toLocaleString('vi-VN')} XP</span>
+                  ${rankBadgeHtml}
+                  <span class="xp-pill"><i data-lucide="sparkles"></i>Level ${xp.level} · ${(rankInfo ? rankInfo.xp : xp.xp).toLocaleString('vi-VN')} XP</span>
                   <span class="badge badge--success"><i data-lucide="check-circle-2"></i>${g.mastered} từ đã thuộc</span>
                   <a href="#/achievements" class="badge badge--purple"><i data-lucide="trophy"></i>${unlockedCount}/${achievements.length} thành tựu</a>
+                  <a href="#/character" class="badge badge--blue"><i data-lucide="shirt"></i>Custom Nhân vật</a>
                   ${cloud.admin ? '<a href="#/admin" class="badge badge--blue"><i data-lucide="shield"></i>Trang quản trị</a>' : ''}
                 </div>
+                ${rankInfo ? `
+                  <div class="ore-mini-progress">
+                    <span>${rankInfo.next ? `Tiến độ lên <strong>Rank ${esc(rankInfo.next.name)}</strong>` : 'Đã đạt đỉnh <strong>Netherite</strong>'}</span>
+                    <div class="progress progress--success"><div class="progress__bar" style="width:${rankInfo.percent}%"></div></div>
+                    <small>${rankInfo.next ? `còn ${rankInfo.xpRemaining.toLocaleString('vi-VN')} XP` : 'MAX'}</small>
+                  </div>` : ''}
               </div>
             </div>
 
@@ -293,8 +308,8 @@ window.FC = window.FC || {};
                 <button type="button" class="quick-btn quick-btn--green" data-quick="new-card">
                   <i data-lucide="plus-circle"></i><span>Thêm thẻ mới</span>
                 </button>
-                <a href="#/quiz" class="quick-btn quick-btn--purple">
-                  <i data-lucide="target"></i><span>Bắt đầu Quiz</span>
+                <a href="#/character" class="quick-btn quick-btn--purple">
+                  <i data-lucide="user-round-cog"></i><span>Nhân vật & Rank Quặng</span>
                 </a>
               </div>
             </div>

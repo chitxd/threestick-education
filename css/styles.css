@@ -1771,3 +1771,184 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
   .admin-list__actions { justify-content: flex-end; }
   .chip-btn--auth span { max-width: 82px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+
+/* ---------- Minecraft Ore Ranks & Custom Character Studio ---------- */
+.ore-rank-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ore-color, var(--mc-gold));
+  background: var(--ore-bg, #23252A);
+  border: 2px solid var(--mc-outline);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.2), inset -1px -1px 0 rgba(0, 0, 0, 0.45), var(--shadow-sm);
+}
+.ore-rank-badge.is-compact { padding: 2px 7px; font-size: 11.5px; gap: 5px; }
+.ore-rank-badge__icon { display: inline-flex; align-items: center; }
+.ore-rank-badge__icon svg { display: block; image-rendering: pixelated; }
+
+.avatar-edit-link { position: relative; display: block; }
+.avatar-edit-pill {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  background: var(--mc-grass);
+  color: #F2E6C9;
+  border: 2px solid var(--mc-outline);
+  box-shadow: var(--shadow-sm);
+}
+.avatar-edit-pill svg { width: 13px; height: 13px; }
+.avatar-edit-link:hover .avatar-edit-pill { background: var(--mc-xp); color: #110C0A; }
+
+.ore-mini-progress {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.ore-mini-progress .progress { flex: 1; min-width: 110px; height: 10px; }
+.ore-mini-progress small { font-family: var(--font-display); font-weight: 700; color: var(--mc-xp); }
+[data-theme='light'] .ore-mini-progress small { color: var(--primary-dark); }
+
+.char-studio {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 18px;
+  align-items: start;
+}
+.char-stage { display: flex; flex-direction: column; gap: 14px; }
+.char-stage__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+.char-pedestal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 260px;
+  padding: 20px;
+  background: linear-gradient(180deg, var(--stage-top, #436932) 0%, var(--stage-bg, #2B3A24) 100%);
+  border: 3px solid var(--mc-outline);
+  box-shadow: inset 0 0 0 3px var(--ore-color, #55A630), inset 3px 3px 0 rgba(255, 255, 255, 0.2), var(--shadow-sm);
+}
+.char-pedestal__avatar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--mc-outline);
+  box-shadow: var(--shadow-sm);
+}
+.char-pedestal__avatar svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.char-pedestal__body svg {
+  width: 164px;
+  height: 236px;
+  display: block;
+  image-rendering: pixelated;
+  animation: mcCharFloat 2.8s ease-in-out infinite;
+}
+@keyframes mcCharFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+.ore-rank-strip { display: flex; flex-direction: column; gap: 6px; padding: 12px; background: var(--surface-2); border: 2px solid var(--mc-outline); }
+.ore-rank-strip__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+.ore-rank-strip__hint { font-size: 12.5px; color: var(--text-2); }
+
+.char-presets { display: flex; flex-direction: column; gap: 8px; }
+.char-guest-note { font-size: 12.5px; color: var(--warning-dark); background: var(--warning-soft); padding: 8px 10px; border: 2px solid var(--mc-outline); }
+.char-stage__actions { display: flex; gap: 10px; }
+.char-stage__actions .btn { flex: 1; }
+
+.char-customizer { display: flex; flex-direction: column; gap: 16px; }
+.char-controls { display: flex; flex-direction: column; gap: 16px; }
+.char-group { display: flex; flex-direction: column; gap: 8px; }
+
+.char-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.char-swatch {
+  width: 34px;
+  height: 34px;
+  background: var(--swatch, #888);
+  border: 3px solid var(--mc-outline);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.35), inset -2px -2px 0 rgba(0, 0, 0, 0.35), var(--shadow-sm);
+  transition: transform 0.1s;
+}
+.char-swatch:hover { transform: translateY(-2px); border-color: var(--mc-gold); }
+.char-swatch.is-active {
+  outline: 3px solid var(--mc-gold);
+  outline-offset: 2px;
+  transform: scale(1.06);
+}
+
+.char-option-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.char-dot {
+  width: 11px;
+  height: 11px;
+  display: inline-block;
+  border: 2px solid var(--mc-outline);
+}
+
+.ore-ladder {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.ore-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: var(--surface-2);
+  border: 3px solid var(--mc-outline);
+  box-shadow: inset 2px 2px 0 var(--bevel-light), inset -2px -2px 0 var(--bevel-dark), var(--shadow-sm);
+}
+.ore-card.is-current {
+  border-color: var(--ore-color, var(--mc-gold));
+  box-shadow: inset 0 0 0 2px var(--ore-color, var(--mc-gold)), var(--shadow);
+}
+.ore-card.is-locked { opacity: 0.72; }
+.ore-card__head { display: flex; align-items: center; gap: 10px; }
+.ore-card__head > div:nth-child(2) { flex: 1; min-width: 0; }
+.ore-card__head .badge { flex-shrink: 0; }
+.ore-card__icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--ore-bg, #1F2024);
+  border: 2px solid var(--mc-outline);
+}
+.ore-card__icon svg { display: block; image-rendering: pixelated; }
+.ore-card__tier { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.ore-card__title { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--text); }
+.ore-card__desc { font-size: 13px; color: var(--text-2); flex: 1; }
+.ore-card__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 2px solid var(--border);
+  font-size: 12.5px;
+}
+
+@media (max-width: 960px) {
+  .char-studio { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .char-pedestal { min-height: 220px; }
+  .char-pedestal__body svg { width: 140px; height: 202px; }
+  .ore-ladder { grid-template-columns: 1fr; }
+  .char-stage__actions { flex-direction: column; }
+}

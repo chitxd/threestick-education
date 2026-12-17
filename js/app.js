@@ -99,8 +99,10 @@ window.FC = window.FC || {};
     }
 
     if (navAvatar) {
+      const charCfg = FC.character?.getConfig?.();
+      const useCustom = !charCfg || charCfg.useCustomAvatar !== false;
       const avatarUrl = cloud.hasSession && cloud.profile?.avatar_url;
-      if (avatarUrl) {
+      if (!useCustom && avatarUrl) {
         navAvatar.innerHTML = `<img src="${FC.utils.escapeHtml(avatarUrl)}" alt="Avatar" referrerpolicy="no-referrer" />`;
       } else if (FC.art) {
         navAvatar.innerHTML = FC.art.avatar();
@@ -125,6 +127,8 @@ window.FC = window.FC || {};
           ? `Đã lưu Cloud lúc ${new Date(cloud.lastSyncAt).toLocaleTimeString('vi-VN')}`
           : 'Đang kết nối Cloud';
 
+    const rankBadge = FC.ranks ? FC.ranks.renderBadge(FC.ranks.getTotalXp()) : '';
+
     FC.modal.open({
       title: 'Thông tin Tài khoản',
       size: 'sm',
@@ -134,12 +138,14 @@ window.FC = window.FC || {};
             <div>
               <strong>${esc(name)}</strong>
               <p>${esc(email)}</p>
+              <div style="margin-top:6px">${rankBadge}</div>
             </div>
             <span class="badge ${cloud.admin ? 'badge--purple' : 'badge--blue'}">${cloud.admin ? 'Admin' : 'Thành viên'}</span>
           </div>
           <p class="account-modal__sync">${esc(syncText)}</p>
           <div class="account-modal__actions">
             ${cloud.admin ? '<a href="#/admin" class="btn btn--primary btn--block" data-modal-close><i data-lucide="shield"></i>Mở Bảng điều khiển Admin</a>' : '<button type="button" class="btn btn--secondary btn--block" id="acc-claim-admin"><i data-lucide="key-round"></i>Kích hoạt quyền Admin</button>'}
+            <a href="#/character" class="btn btn--secondary btn--block" data-modal-close><i data-lucide="user-round-cog"></i>Nhân vật & Rank Quặng</a>
             <button type="button" class="btn btn--secondary btn--block" id="acc-sync-now"><i data-lucide="cloud-upload"></i>Đồng bộ tiến độ ngay</button>
             <a href="#/settings" class="btn btn--ghost btn--block" data-modal-close><i data-lucide="settings"></i>Cài đặt hồ sơ</a>
             <button type="button" class="btn btn--danger btn--block" id="acc-signout"><i data-lucide="log-out"></i>Đăng xuất</button>
@@ -176,6 +182,7 @@ window.FC = window.FC || {};
     if (themeColorMeta) {
       themeColorMeta.setAttribute('content', settings.theme === 'dark' ? '#14110F' : '#D6DFC5');
     }
+    syncAuthUi();
     renderNotifications();
   }
 
@@ -332,6 +339,9 @@ window.FC = window.FC || {};
     } else if (route === 'settings') {
       setActiveNav('settings');
       currentView = FC.views.settings.mount(viewEl);
+    } else if (route === 'character' || route === 'rank') {
+      setActiveNav('character');
+      currentView = FC.views.character.mount(viewEl);
     } else if (route === 'admin') {
       setActiveNav('admin');
       currentView = FC.views.admin.mount(viewEl);

@@ -217,6 +217,7 @@ window.FC = window.FC || {};
     username: 'threestick_edu',
     learningGoal: 'Trở thành bậc thầy từ vựng tiếng Anh!',
     dailyGoal: 20,
+    character: null,
     uiVersion: 3,
     catalogVersion: 0,
   });

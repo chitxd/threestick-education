@@ -316,6 +316,7 @@ window.FC = window.FC || {};
                     <div class="admin-list__main">
                       <div class="admin-list__top">
                         <strong>${esc(m.display_name || 'Explorer')}</strong>
+                        ${FC.ranks ? FC.ranks.renderBadge(Number(m.xp) || 0, { compact: true }) : ''}
                         <span class="badge ${m.is_admin ? 'badge--purple' : 'badge--blue'}">${m.is_admin ? 'Admin' : 'Thành viên'}</span>
                         ${m.is_banned ? '<span class="badge badge--warning">Đã khóa</span>' : ''}
                         ${isSelf ? '<span class="badge badge--success">Bạn</span>' : ''}

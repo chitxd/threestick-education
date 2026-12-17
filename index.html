@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=20260417j" />
+  <link rel="stylesheet" href="css/styles.css?v=20260417k" />
   <link rel="stylesheet" href="css/adventure.css?v=20260417g" />
 
   <script>
@@ -69,7 +69,7 @@
             <i data-lucide="settings"></i>
           </a>
 
-          <a href="#/settings" class="nav-avatar" id="nav-avatar" title="Hồ sơ & Cài đặt" aria-label="Hồ sơ người dùng"></a>
+          <a href="#/character" class="nav-avatar" id="nav-avatar" title="Nhân vật Minecraft & Rank Quặng" aria-label="Nhân vật Minecraft và Rank Quặng"></a>
 
           <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Mở menu điều hướng" aria-expanded="false">
             <i data-lucide="menu"></i>
@@ -86,6 +86,7 @@
         <a href="#/quiz" class="nav-link" data-nav="quiz"><i data-lucide="target"></i><span>Quiz</span></a>
         <a href="#/stats" class="nav-link" data-nav="stats"><i data-lucide="bar-chart-3"></i><span>Thống kê</span></a>
         <a href="#/achievements" class="nav-link" data-nav="achievements"><i data-lucide="trophy"></i><span>Thành tựu</span></a>
+        <a href="#/character" class="nav-link" data-nav="character"><i data-lucide="user-round-cog"></i><span>Nhân vật & Rank</span></a>
         <a href="#/admin" class="nav-link nav-admin-link" data-nav="admin" hidden><i data-lucide="shield"></i><span>Quản trị Admin</span></a>
         <a href="#/settings" class="nav-link" data-nav="settings"><i data-lucide="settings"></i><span>Cài đặt</span></a>
       </nav>
@@ -109,9 +110,11 @@
     <p style="padding:24px;text-align:center">ThreeStick Education cần bật JavaScript để hoạt động.</p>
   </noscript>
 
-  <!-- Icon: Lucide & Minh họa 2D -->
+  <!-- Icon: Lucide, Rank Quặng & Nhân vật Minecraft -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="js/illustrations.js"></script>
+  <script src="js/ranks.js?v=20260417k"></script>
+  <script src="js/character.js?v=20260417k"></script>
+  <script src="js/illustrations.js?v=20260417k"></script>
 
   <!-- Lõi & tiện ích -->
   <script src="js/utils.js"></script>
@@ -173,7 +176,7 @@
   <script src="js/data/topics-ext/25-education-ext.js"></script>
 
   <script src="js/srs.js"></script>
-  <script src="js/store.js?v=20260417i"></script>
+  <script src="js/store.js?v=20260417k"></script>
   <script src="js/speech.js"></script>
 
   <!-- Supabase Auth & Cloud Sync -->
@@ -202,19 +205,20 @@
   <script src="js/adventure/atmosphere.js?v=20260417g"></script>
 
   <!-- Views -->
-  <script src="js/views/dashboard.js?v=20260417i"></script>
+  <script src="js/views/dashboard.js?v=20260417k"></script>
   <script src="js/views/deckList.js"></script>
   <script src="js/views/deckDetail.js"></script>
   <script src="js/views/wordStudio.js?v=20260417h"></script>
   <script src="js/views/adventure.js?v=20260417g"></script>
   <script src="js/views/study.js"></script>
   <script src="js/views/quiz.js"></script>
-  <script src="js/views/stats.js"></script>
+  <script src="js/views/stats.js?v=20260417k"></script>
   <script src="js/views/achievements.js"></script>
+  <script src="js/views/character.js?v=20260417k"></script>
   <script src="js/views/settings.js?v=20260417i"></script>
-  <script src="js/views/admin.js?v=20260417i"></script>
+  <script src="js/views/admin.js?v=20260417k"></script>
 
   <!-- Khởi động -->
-  <script src="js/app.js?v=20260417i"></script>
+  <script src="js/app.js?v=20260417k"></script>
 </body>
 </html>

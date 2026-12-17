@@ -38,7 +38,10 @@ window.FC = window.FC || {};
   }
 
   /** Avatar học viên khối vuông phong cách Minecraft */
-  function avatar() {
+  function avatar(cfg) {
+    if (FC.character && typeof FC.character.renderAvatar === 'function') {
+      return FC.character.renderAvatar(cfg || FC.character.getConfig());
+    }
     return `
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
         <rect width="16" height="16" fill="#2B3A24"/>

@@ -80,7 +80,9 @@ window.FC = window.FC || {};
     const decks = FC.store.getDecks();
     const g = FC.store.globalStats();
     const xp = FC.store.getXpStats();
-    const xpPct = Math.round((xp.xpInLevel / xp.xpPerLevel) * 100);
+    const rankInfo = FC.ranks?.getCurrentRank?.();
+    const totalXp = rankInfo ? rankInfo.xp : xp.xp;
+    const rankPct = rankInfo ? rankInfo.percent : Math.round((xp.xpInLevel / xp.xpPerLevel) * 100);
     const totalDays = FC.store.totalStudyDays();
     const days14 = FC.store.activityHistory(14);
     const learnedCount = g.mastered + g.learning;
@@ -93,23 +95,28 @@ window.FC = window.FC || {};
             <h1 class="page-title">Thống kê học tập</h1>
             <p class="page-subtitle">Toàn bộ số liệu được tính trực tiếp từ lịch sử học SRS và các bộ từ vựng của bạn.</p>
           </div>
+          <div class="page-head__actions">
+            <a href="#/character" class="btn btn--secondary"><i data-lucide="user-round-cog"></i>Nhân vật & Rank Quặng</a>
+          </div>
         </header>
 
         <div class="xp-banner">
           <div class="xp-banner__left">
-            <div class="xp-banner__icon"><i data-lucide="award"></i></div>
+            <div class="xp-banner__icon">
+              ${rankInfo ? FC.ranks.renderOreIcon(rankInfo.current.id, 32) : '<i data-lucide="award"></i>'}
+            </div>
             <div>
-              <span class="xp-banner__eyebrow">CẤP ĐỘ HIỆN TẠI</span>
-              <h2>Level ${xp.level} · ${xp.xp.toLocaleString('vi-VN')} XP</h2>
+              <span class="xp-banner__eyebrow">RANK QUẶNG MINECRAFT · LEVEL ${xp.level}</span>
+              <h2>${rankInfo ? `Rank ${esc(rankInfo.current.name)} (${esc(rankInfo.current.nameEn)})` : `Level ${xp.level}`} · ${totalXp.toLocaleString('vi-VN')} XP</h2>
             </div>
           </div>
           <div class="xp-banner__bar">
             <div class="study__progress-head" style="color:#E3F2FD">
-              <span>Tiến độ lên Level ${xp.level + 1}</span>
-              <strong>${xp.xpInLevel} / ${xp.xpPerLevel} XP</strong>
+              <span>${rankInfo?.next ? `Tiến độ lên Rank ${esc(rankInfo.next.name)}` : 'Đã đạt đỉnh Netherite'}</span>
+              <strong>${rankInfo?.next ? `${rankInfo.xpIntoRank.toLocaleString('vi-VN')} / ${rankInfo.span.toLocaleString('vi-VN')} XP` : 'MAX'}</strong>
             </div>
             <div class="progress progress--lg progress--success">
-              <div class="progress__bar" style="width:${xpPct}%"></div>
+              <div class="progress__bar" style="width:${rankPct}%"></div>
             </div>
           </div>
         </div>
