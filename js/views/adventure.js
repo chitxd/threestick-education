@@ -565,14 +565,20 @@ window.FC = window.FC || {};
 
       function renderOutcome() {
         if (phase === 'dead') {
+          const playerName = FC.store.getSettings()?.userName || 'Vocabulary Explorer';
+          const reason = outcomeInfo?.reason || `đã gục ngã tại ${biome.name}`;
           return `
-            <div class="adv-outcome adv-outcome--dead">
-              <div class="adv-outcome__title">YOU DIED!</div>
-              <p>${esc(outcomeInfo?.reason || 'Thử thách đã kết thúc.')}</p>
-              <div class="adv-outcome__actions">
-                <button type="button" class="btn btn--primary" id="adv-respawn"><i data-lucide="rotate-ccw"></i>Respawn (Chơi lại)</button>
-                <a href="#/adventure/${esc(biome.id)}" class="btn btn--ghost"><i data-lucide="arrow-left"></i>Quay lại Biome</a>
+            <div class="adv-mc-death" role="dialog" aria-label="Màn hình kết thúc Minecraft">
+              <div class="adv-mc-death__center">
+                <h2 class="adv-mc-death__title">You Died!</h2>
+                <p class="adv-mc-death__msg">${esc(playerName)} — ${esc(reason)}</p>
+                <p class="adv-mc-death__score">Score: <strong>${correctCount}/${session.questions.length}</strong></p>
+                <div class="adv-mc-death__actions">
+                  <button type="button" class="adv-mc-btn" id="adv-respawn">Respawn</button>
+                  <a href="#/adventure/${esc(biome.id)}" class="adv-mc-btn">Quay lại Biome</a>
+                </div>
               </div>
+              <div class="adv-mc-death__chat">${esc(playerName)} đã gục ngã tại ${esc(biome.name)} (${correctCount}/${session.questions.length})</div>
             </div>`;
         }
 
@@ -629,8 +635,10 @@ window.FC = window.FC || {};
                 <button type="button" class="btn btn--primary btn--lg" id="adv-start-explore"><i data-lucide="play"></i>Bắt đầu Màn 1 (${session.questions.length} câu)</button>
               </div>
             </div>`;
-        } else if (phase === 'won' || phase === 'dead') {
+        } else if (phase === 'won') {
           bodyHtml = renderOutcome();
+        } else if (phase === 'dead') {
+          bodyHtml = '';
         } else if (q) {
           const isTyping = q.kind === 'fill-letters' || q.kind === 'spell';
           const canShowHintBtn = isTyping && mechanic !== 'void-hardcore' && mechanic !== 'hide-hint';
@@ -725,6 +733,7 @@ window.FC = window.FC || {};
               ${!meta.isBoss && phase === 'playing' ? `<div class="progress"><div class="progress__bar" style="width:${pct}%"></div></div>` : ''}
 
               ${bodyHtml}
+              ${phase === 'dead' ? renderOutcome() : ''}
             </div>
           </section>`;
 
