@@ -158,7 +158,7 @@ window.FC = window.FC || {};
   }
 
   function setActiveNav(navKey) {
-    document.querySelectorAll('.nav-link[data-nav]').forEach((link) => {
+    document.querySelectorAll('[data-nav]').forEach((link) => {
       link.classList.toggle('is-active', link.dataset.nav === navKey);
     });
   }
