@@ -86,16 +86,29 @@ window.FC = window.FC || {};
   function openCardForm(deckId, card, onSaved) {
     const isEdit = !!card;
     const v = (k) => esc(card?.[k] || '');
+    const decks = FC.store.getDecks();
 
     FC.modal.open({
       title: isEdit ? 'Sửa thẻ' : 'Thêm thẻ mới',
       size: 'lg',
       body: `
         <form class="form" novalidate>
+          ${!isEdit && decks.length ? `
+            <label class="field">
+              <span class="field__label">Bộ thẻ (Chủ đề)</span>
+              <select class="input" name="targetDeckId">
+                ${decks.map((d) => `<option value="${esc(d.id)}" ${d.id === deckId ? 'selected' : ''}>${esc(d.name)} (${d.cards.length} từ)</option>`).join('')}
+              </select>
+            </label>` : ''}
           <div class="form-row">
             <label class="field">
               <span class="field__label">Từ vựng <em>*</em></span>
-              <input class="input" name="word" maxlength="80" autocomplete="off" placeholder="VD: resilient" value="${v('word')}" autofocus />
+              <div class="autofill-row">
+                <input class="input" name="word" maxlength="80" autocomplete="off" placeholder="VD: resilient" value="${v('word')}" autofocus />
+                <button type="button" class="btn btn--secondary btn--sm" data-autofill title="Tra cứu nhanh IPA, loại từ và ví dụ tiếng Anh">
+                  <i data-lucide="wand-2"></i><span>Tự điền IPA</span>
+                </button>
+              </div>
             </label>
             <label class="field">
               <span class="field__label">Phiên âm IPA</span>
@@ -143,18 +156,48 @@ window.FC = window.FC || {};
         function persist(keepOpen) {
           const data = collect();
           if (!data) return;
-          if (isEdit) FC.store.updateCard(deckId, card.id, data);
-          else FC.store.addCard(deckId, data);
+          const targetDeckId = isEdit ? deckId : (data.targetDeckId || deckId);
+          if (isEdit) FC.store.updateCard(targetDeckId, card.id, data);
+          else FC.store.addCard(targetDeckId, data);
           toast(isEdit ? 'Đã cập nhật thẻ' : `Đã thêm "${data.word.trim()}"`, 'success');
           if (onSaved) onSaved();
           if (keepOpen) {
             form.reset();
+            const deckSelect = field(form, 'targetDeckId');
+            if (deckSelect) deckSelect.value = targetDeckId;
             field(form, 'word').focus();
           } else close();
         }
 
         form.addEventListener('submit', (e) => { e.preventDefault(); persist(false); });
         el.querySelector('[data-save-next]')?.addEventListener('click', () => persist(true));
+        el.querySelector('[data-autofill]')?.addEventListener('click', async (e) => {
+          const btn = e.currentTarget;
+          const wordInput = field(form, 'word');
+          const word = wordInput.value.trim();
+          if (!word) return showError(wordInput, 'Nhập từ tiếng Anh để tự điền');
+
+          const origHtml = btn.innerHTML;
+          btn.disabled = true;
+          btn.innerHTML = '<span>Đang tra…</span>';
+          const info = await FC.utils.lookupWordInfo(word);
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+          renderIcons();
+
+          if (!info) {
+            toast('Không tìm thấy thông tin tự động cho từ này', 'default');
+            return;
+          }
+          const ipaEl = field(form, 'ipa');
+          const posEl = field(form, 'pos');
+          const exEl = field(form, 'example');
+          let updated = false;
+          if (info.ipa && !ipaEl.value.trim()) { ipaEl.value = info.ipa; updated = true; }
+          if (info.pos && !posEl.value) { posEl.value = info.pos; updated = true; }
+          if (info.example && !exEl.value.trim()) { exEl.value = info.example; updated = true; }
+          toast(updated ? 'Đã tự điền IPA / ví dụ' : 'Các trường đã có nội dung sẵn', updated ? 'success' : 'default');
+        });
         el.querySelector('[data-preview]').addEventListener('click', (e) => {
           const word = field(form, 'word').value.trim();
           if (!word) return showError(field(form, 'word'), 'Nhập từ vựng để nghe thử');
@@ -183,10 +226,16 @@ window.FC = window.FC || {};
     'curious,/ˈkjʊriəs/,tò mò,Children are naturally curious.,Trẻ em vốn tò mò.,adj',
   ].join('\n');
 
+  const SAMPLE_MULTI_TEXT = [
+    'Gia đình — Family | sibling | /ˈsɪblɪŋ/ | anh chị em ruột | I have two siblings. | Tôi có hai anh chị em ruột. | n',
+    'Công nghệ — Technology | deploy | /dɪˈplɔɪ/ | triển khai | We deploy updates every week. | Chúng tôi triển khai bản cập nhật mỗi tuần. | v',
+  ].join('\n');
+
   function openImport(deckId, onDone) {
-    const deck = FC.store.getDeck(deckId);
-    const existing = new Set(deck.cards.map((c) => c.word.toLowerCase()));
-    let parsed = { cards: [], errors: [] };
+    const decks = FC.store.getDecks();
+    const initialDeck = FC.store.getDeck(deckId) || decks[0] || null;
+    let selectedTarget = initialDeck ? initialDeck.id : '__multi__';
+    let parsed = { cards: [], groups: [], totalCards: 0, errors: [] };
     let source = 'text';
     let fileText = '';
 
@@ -194,6 +243,14 @@ window.FC = window.FC || {};
       title: 'Nhập thẻ hàng loạt',
       size: 'lg',
       body: `
+        <label class="field" style="margin-bottom:12px">
+          <span class="field__label">Nhập vào bộ thẻ / chủ đề</span>
+          <select class="input" id="import-deck">
+            ${decks.map((d) => `<option value="${esc(d.id)}" ${d.id === selectedTarget ? 'selected' : ''}>${esc(d.name)} (${d.cards.length} từ)</option>`).join('')}
+            <option value="__multi__" ${selectedTarget === '__multi__' ? 'selected' : ''}>Tự phân loại theo cột chủ đề (cột 1 = topic)</option>
+          </select>
+        </label>
+
         <div class="tabs" role="tablist">
           <button type="button" class="tab is-active" data-tab="text" role="tab"><i data-lucide="clipboard-paste"></i>Dán văn bản</button>
           <button type="button" class="tab" data-tab="file" role="tab"><i data-lucide="file-up"></i>File CSV</button>
@@ -202,9 +259,8 @@ window.FC = window.FC || {};
         <div data-panel="text">
           <textarea class="input textarea mono" rows="7" id="import-text" spellcheck="false"
             placeholder="${esc(SAMPLE_TEXT)}"></textarea>
-          <p class="hint" style="margin-top:8px">
-            Mỗi dòng một thẻ: <code>từ vựng | phiên âm | nghĩa | ví dụ</code>.
-            Có thể thêm cột 5 <code>dịch ví dụ</code> và cột 6 <code>loại từ</code>. Hỗ trợ cả tab (dán từ Excel).
+          <p class="hint" style="margin-top:8px" id="import-hint">
+            Hỗ trợ dạng ngắn <code>từ | nghĩa</code> hoặc đầy đủ <code>từ | phiên âm | nghĩa | ví dụ | dịch | loại từ</code> (hỗ trợ tab Excel).
             <button type="button" class="link-btn" data-fill-sample>Dùng dữ liệu mẫu</button>
           </p>
         </div>
@@ -218,7 +274,7 @@ window.FC = window.FC || {};
             <span class="dropzone__file"></span>
           </label>
           <p class="hint" style="margin-top:8px">
-            Thứ tự cột: <code>word, ipa, meaning, example, example_vi, pos</code> — dòng tiêu đề là tuỳ chọn.
+            Thứ tự cột: <code>word, ipa, meaning, example, example_vi, pos</code> (hoặc thêm cột <code>topic</code> ở đầu nếu phân loại nhiều chủ đề).
             <button type="button" class="link-btn" data-download-sample><i data-lucide="download"></i>Tải file mẫu</button>
           </p>
         </div>
@@ -232,42 +288,104 @@ window.FC = window.FC || {};
           <button type="button" class="btn btn--primary" id="import-submit" disabled><i data-lucide="download"></i>Nhập thẻ</button>
         </div>`,
       onMount(el, close) {
+        const deckSelect = el.querySelector('#import-deck');
         const textarea = el.querySelector('#import-text');
+        const hintEl = el.querySelector('#import-hint');
         const preview = el.querySelector('#import-preview');
         const submit = el.querySelector('#import-submit');
         const skipDup = el.querySelector('#skip-dup');
         const dropzone = el.querySelector('#dropzone');
         const fileInput = dropzone.querySelector('input');
 
-        const toImport = () => parsed.cards.filter((c) => !(skipDup.checked && existing.has(c.word.toLowerCase())));
+        const existingWordsFor = (targetId) => {
+          const d = FC.store.getDeck(targetId);
+          return new Set((d?.cards || []).map((c) => c.word.toLowerCase()));
+        };
+
+        const toImportSingle = () => {
+          const existing = existingWordsFor(selectedTarget);
+          return (parsed.cards || []).filter((c) => !(skipDup.checked && existing.has(c.word.toLowerCase())));
+        };
 
         function refresh() {
+          selectedTarget = deckSelect.value;
+          const isMulti = selectedTarget === '__multi__';
+          textarea.placeholder = isMulti ? SAMPLE_MULTI_TEXT : SAMPLE_TEXT;
+          if (hintEl) {
+            hintEl.firstChild.textContent = isMulti
+              ? 'Định dạng nhiều chủ đề: chủ đề | từ vựng | phiên âm | nghĩa | ví dụ | dịch | loại từ. '
+              : 'Hỗ trợ dạng ngắn từ | nghĩa hoặc đầy đủ từ | phiên âm | nghĩa | ví dụ | dịch | loại từ (hỗ trợ tab Excel). ';
+          }
+
           const text = source === 'text' ? textarea.value : fileText;
-          parsed = text.trim() ? FC.utils.parseImport(text) : { cards: [], errors: [] };
-          const dupCount = parsed.cards.filter((c) => existing.has(c.word.toLowerCase())).length;
-          const count = toImport().length;
-
-          submit.disabled = count === 0;
-          submit.innerHTML = `<i data-lucide="download"></i>Nhập ${count || ''} thẻ`;
-
-          if (!parsed.cards.length && !parsed.errors.length) {
-            preview.innerHTML = '';
+          if (!text.trim()) {
+            parsed = { cards: [], groups: [], totalCards: 0, errors: [] };
+          } else if (isMulti) {
+            const res = FC.utils.parseMultiTopicImport(text);
+            parsed = { ...res, cards: [] };
           } else {
-            const rows = parsed.cards.slice(0, 5);
-            preview.innerHTML = `
-              <div class="import-preview__summary">
-                <span class="tag tag--ok"><i data-lucide="circle-check"></i>${parsed.cards.length} thẻ hợp lệ</span>
-                ${dupCount ? `<span class="tag tag--warn"><i data-lucide="copy"></i>${dupCount} từ trùng</span>` : ''}
-                ${parsed.errors.length ? `<span class="tag tag--err" title="${esc(parsed.errors.map((e) => `Dòng ${e.line}`).join(', '))}"><i data-lucide="circle-alert"></i>${parsed.errors.length} dòng lỗi (thiếu từ hoặc nghĩa)</span>` : ''}
-              </div>
-              ${rows.length ? `
-                <table class="preview-table">
-                  <thead><tr><th>Từ vựng</th><th>Phiên âm</th><th>Nghĩa</th><th>Ví dụ</th></tr></thead>
-                  <tbody>
-                    ${rows.map((c) => `<tr><td>${esc(c.word)}</td><td>${esc(c.ipa)}</td><td>${esc(c.meaning)}</td><td>${esc(c.example)}</td></tr>`).join('')}
-                  </tbody>
-                </table>
-                ${parsed.cards.length > rows.length ? `<p class="preview-more">… và ${parsed.cards.length - rows.length} thẻ khác</p>` : ''}` : ''}`;
+            const res = FC.utils.parseImport(text);
+            parsed = { ...res, groups: [], totalCards: res.cards.length };
+          }
+
+          if (isMulti) {
+            const allCards = parsed.groups.flatMap((g) => g.cards.map((c) => ({ ...c, _topic: g.topic })));
+            let dupCount = 0;
+            parsed.groups.forEach((g) => {
+              const target = FC.store.getDecks().find((d) => d.name.trim().toLowerCase() === g.topic.trim().toLowerCase());
+              const ex = new Set((target?.cards || []).map((c) => c.word.toLowerCase()));
+              dupCount += g.cards.filter((c) => ex.has(c.word.toLowerCase())).length;
+            });
+            const count = skipDup.checked ? Math.max(0, parsed.totalCards - dupCount) : parsed.totalCards;
+            submit.disabled = count === 0;
+            submit.innerHTML = `<i data-lucide="download"></i>Nhập ${count || ''} thẻ (${parsed.groups.length} chủ đề)`;
+
+            if (!allCards.length && !parsed.errors.length) {
+              preview.innerHTML = '';
+            } else {
+              const rows = allCards.slice(0, 5);
+              preview.innerHTML = `
+                <div class="import-preview__summary">
+                  <span class="tag tag--ok"><i data-lucide="circle-check"></i>${parsed.totalCards} thẻ · ${parsed.groups.length} chủ đề</span>
+                  ${dupCount ? `<span class="tag tag--warn"><i data-lucide="copy"></i>${dupCount} từ trùng</span>` : ''}
+                  ${parsed.errors.length ? `<span class="tag tag--err" title="${esc(parsed.errors.map((e) => `Dòng ${e.line}`).join(', '))}"><i data-lucide="circle-alert"></i>${parsed.errors.length} dòng lỗi</span>` : ''}
+                </div>
+                ${rows.length ? `
+                  <table class="preview-table">
+                    <thead><tr><th>Chủ đề</th><th>Từ vựng</th><th>Phiên âm</th><th>Nghĩa</th></tr></thead>
+                    <tbody>
+                      ${rows.map((c) => `<tr><td>${esc(c._topic)}</td><td>${esc(c.word)}</td><td>${esc(c.ipa)}</td><td>${esc(c.meaning)}</td></tr>`).join('')}
+                    </tbody>
+                  </table>
+                  ${allCards.length > rows.length ? `<p class="preview-more">… và ${allCards.length - rows.length} thẻ khác</p>` : ''}` : ''}`;
+            }
+          } else {
+            const existing = existingWordsFor(selectedTarget);
+            const dupCount = parsed.cards.filter((c) => existing.has(c.word.toLowerCase())).length;
+            const count = toImportSingle().length;
+
+            submit.disabled = count === 0;
+            submit.innerHTML = `<i data-lucide="download"></i>Nhập ${count || ''} thẻ`;
+
+            if (!parsed.cards.length && !parsed.errors.length) {
+              preview.innerHTML = '';
+            } else {
+              const rows = parsed.cards.slice(0, 5);
+              preview.innerHTML = `
+                <div class="import-preview__summary">
+                  <span class="tag tag--ok"><i data-lucide="circle-check"></i>${parsed.cards.length} thẻ hợp lệ</span>
+                  ${dupCount ? `<span class="tag tag--warn"><i data-lucide="copy"></i>${dupCount} từ trùng</span>` : ''}
+                  ${parsed.errors.length ? `<span class="tag tag--err" title="${esc(parsed.errors.map((e) => `Dòng ${e.line}`).join(', '))}"><i data-lucide="circle-alert"></i>${parsed.errors.length} dòng lỗi (thiếu từ hoặc nghĩa)</span>` : ''}
+                </div>
+                ${rows.length ? `
+                  <table class="preview-table">
+                    <thead><tr><th>Từ vựng</th><th>Phiên âm</th><th>Nghĩa</th><th>Ví dụ</th></tr></thead>
+                    <tbody>
+                      ${rows.map((c) => `<tr><td>${esc(c.word)}</td><td>${esc(c.ipa)}</td><td>${esc(c.meaning)}</td><td>${esc(c.example)}</td></tr>`).join('')}
+                    </tbody>
+                  </table>
+                  ${parsed.cards.length > rows.length ? `<p class="preview-more">… và ${parsed.cards.length - rows.length} thẻ khác</p>` : ''}` : ''}`;
+            }
           }
           renderIcons();
         }
@@ -282,11 +400,12 @@ window.FC = window.FC || {};
           });
         });
 
+        deckSelect.addEventListener('change', refresh);
         textarea.addEventListener('input', debounce(refresh, 150));
         skipDup.addEventListener('change', refresh);
 
         el.querySelector('[data-fill-sample]').addEventListener('click', () => {
-          textarea.value = SAMPLE_TEXT;
+          textarea.value = deckSelect.value === '__multi__' ? SAMPLE_MULTI_TEXT : SAMPLE_TEXT;
           refresh();
           textarea.focus();
         });
@@ -319,9 +438,18 @@ window.FC = window.FC || {};
         dropzone.addEventListener('drop', (e) => readFile(e.dataTransfer.files[0]));
 
         submit.addEventListener('click', () => {
-          const list = toImport();
-          if (!list.length) return;
-          FC.store.addCards(deckId, list);
+          if (selectedTarget === '__multi__') {
+            if (!parsed.groups.length) return;
+            const res = FC.store.importMultiTopic(parsed.groups, skipDup.checked);
+            close();
+            toast(`Đã nhập ${res.cardsAdded} thẻ vào ${parsed.groups.length} chủ đề${res.decksCreated ? ` (tạo mới ${res.decksCreated})` : ''}`, 'success');
+            if (onDone) onDone();
+            return;
+          }
+          const list = toImportSingle();
+          const deck = FC.store.getDeck(selectedTarget);
+          if (!list.length || !deck) return;
+          FC.store.addCards(selectedTarget, list);
           close();
           toast(`Đã nhập ${list.length} thẻ vào "${deck.name}"`, 'success');
           if (onDone) onDone();

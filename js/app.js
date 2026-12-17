@@ -217,6 +217,9 @@ window.FC = window.FC || {};
       lastDeckId = param;
       setActiveNav('quiz');
       currentView = FC.views.quiz.mount(viewEl, param);
+    } else if (route === 'studio' || route === 'add' || route === 'library') {
+      setActiveNav('studio');
+      currentView = FC.views.wordStudio.mount(viewEl);
     } else if (route === 'stats') {
       setActiveNav('stats');
       currentView = FC.views.stats.mount(viewEl);

@@ -158,11 +158,51 @@ window.FC = window.FC || {};
   }
 
   const HEADER_WORDS = ['word', 'từ vựng', 'tu vung', 'term', 'vocabulary', 'từ', 'english'];
+  const TOPIC_HEADER_WORDS = ['topic', 'chủ đề', 'chu de', 'deck', 'bộ thẻ', 'bo the', 'category'];
   const POS_PREFIX = /^(?:\(\s*(n|v|adj|adv|prep|conj|pron|interj|phr|idiom)\.?\s*\)|(n|v|adj|adv|prep|conj|pron|interj|phr|idiom)\.)\s*/i;
+
+  function parseCardColumns(f, lineNum) {
+    let word = '';
+    let ipa = '';
+    let meaningRaw = '';
+    let example = '';
+    let exampleVi = '';
+    let posRaw = '';
+
+    if (f.length === 2) {
+      [word, meaningRaw] = f;
+    } else if (f.length === 3) {
+      word = f[0];
+      const second = f[1];
+      if (/^[/[]/.test(second)) {
+        ipa = second;
+        meaningRaw = f[2];
+      } else if (normalizePos(second)) {
+        posRaw = second;
+        meaningRaw = f[2];
+      } else {
+        meaningRaw = second;
+        example = f[2];
+      }
+    } else {
+      [word, ipa = '', meaningRaw = '', example = '', exampleVi = '', posRaw = ''] = f;
+    }
+
+    if (!word || !meaningRaw) return null;
+
+    let meaning = meaningRaw;
+    let pos = normalizePos(posRaw);
+    const m = meaning.match(POS_PREFIX);
+    if (m) {
+      if (!pos) pos = normalizePos(m[1] || m[2]);
+      meaning = meaning.slice(m[0].length);
+    }
+    return { word, ipa: normalizeIpa(ipa), pos, meaning, example, exampleVi };
+  }
 
   /**
    * Chuyển các dòng thành dữ liệu thẻ.
-   * Thứ tự cột: từ vựng | phiên âm | nghĩa | ví dụ | dịch ví dụ (tuỳ chọn) | loại từ (tuỳ chọn)
+   * Hỗ trợ 2 cột (từ | nghĩa), 3 cột, hoặc >=4 cột (từ | phiên âm | nghĩa | ví dụ | dịch | loại từ).
    */
   function rowsToCards(rows) {
     const cards = [];
@@ -170,24 +210,129 @@ window.FC = window.FC || {};
     rows.forEach((raw, i) => {
       const f = raw.map((s) => s.trim());
       if (i === 0 && HEADER_WORDS.includes(f[0].toLowerCase())) return;
-      const [word, ipa = '', meaningRaw = '', example = '', exampleVi = '', posRaw = ''] = f;
-      if (!word || !meaningRaw) {
+      const card = parseCardColumns(f, i + 1);
+      if (!card) {
         errors.push({ line: i + 1, text: raw.join(' | ') });
         return;
       }
-      let meaning = meaningRaw;
-      let pos = normalizePos(posRaw);
-      const m = meaning.match(POS_PREFIX);
-      if (m) {
-        if (!pos) pos = normalizePos(m[1] || m[2]);
-        meaning = meaning.slice(m[0].length);
-      }
-      cards.push({ word, ipa: normalizeIpa(ipa), pos, meaning, example, exampleVi });
+      cards.push(card);
     });
     return { cards, errors };
   }
 
   const parseImport = (text) => rowsToCards(parseDelimited(text));
+
+  /**
+   * Phân tích danh sách nhiều chủ đề: topic | word | ipa | meaning | example | example_vi | pos
+   */
+  function parseMultiTopicImport(text) {
+    const rows = parseDelimited(text);
+    const groupsMap = new Map();
+    const errors = [];
+    let totalCards = 0;
+
+    rows.forEach((raw, i) => {
+      const f = raw.map((s) => s.trim());
+      if (i === 0 && TOPIC_HEADER_WORDS.includes(f[0].toLowerCase())) return;
+      const topic = f[0];
+      const rest = f.slice(1);
+      if (!topic || rest.length < 2) {
+        errors.push({ line: i + 1, text: raw.join(' | ') });
+        return;
+      }
+      const card = parseCardColumns(rest, i + 1);
+      if (!card) {
+        errors.push({ line: i + 1, text: raw.join(' | ') });
+        return;
+      }
+      const key = topic.toLowerCase();
+      if (!groupsMap.has(key)) groupsMap.set(key, { topic, cards: [] });
+      groupsMap.get(key).cards.push(card);
+      totalCards += 1;
+    });
+
+    return { groups: Array.from(groupsMap.values()), totalCards, errors };
+  }
+
+  function csvEscape(val) {
+    const s = String(val ?? '');
+    if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+    return s;
+  }
+
+  function cardsToCsv(cards, topicName = '') {
+    const hasTopic = Boolean(topicName);
+    const header = hasTopic ? 'topic,word,ipa,meaning,example,example_vi,pos' : 'word,ipa,meaning,example,example_vi,pos';
+    const lines = cards.map((c) => {
+      const cols = [c.word, c.ipa, c.meaning, c.example, c.exampleVi, c.pos];
+      if (hasTopic) cols.unshift(topicName);
+      return cols.map(csvEscape).join(',');
+    });
+    return [header, ...lines].join('\n');
+  }
+
+  function decksToCsv(decks) {
+    const lines = ['topic,word,ipa,meaning,example,example_vi,pos'];
+    (decks || []).forEach((deck) => {
+      (deck.cards || []).forEach((c) => {
+        lines.push([deck.name, c.word, c.ipa, c.meaning, c.example, c.exampleVi, c.pos].map(csvEscape).join(','));
+      });
+    });
+    return lines.join('\n');
+  }
+
+  /** Tra cứu nhanh IPA, loại từ và câu ví dụ qua Dictionary API miễn phí */
+  async function lookupWordInfo(word) {
+    const clean = String(word || '').trim();
+    if (!clean || typeof fetch !== 'function') return null;
+
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 6000) : null;
+
+    try {
+      const res = await fetch(
+        `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(clean)}`,
+        controller ? { signal: controller.signal } : undefined
+      );
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!Array.isArray(data) || !data.length) return null;
+
+      let ipa = '';
+      let pos = '';
+      let example = '';
+
+      for (const entry of data) {
+        if (!ipa && entry.phonetic) ipa = entry.phonetic;
+        if (!ipa && Array.isArray(entry.phonetics)) {
+          const p = entry.phonetics.find((item) => item && item.text);
+          if (p) ipa = p.text;
+        }
+        if (Array.isArray(entry.meanings)) {
+          for (const m of entry.meanings) {
+            if (!pos && m.partOfSpeech) pos = normalizePos(m.partOfSpeech);
+            if (!example && Array.isArray(m.definitions)) {
+              const d = m.definitions.find((def) => def && def.example);
+              if (d) example = d.example;
+            }
+            if (ipa && pos && example) break;
+          }
+        }
+        if (ipa && pos && example) break;
+      }
+
+      if (!ipa && !pos && !example) return null;
+      return {
+        ipa: normalizeIpa(ipa),
+        pos,
+        example: String(example || '').trim(),
+      };
+    } catch (_) {
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
 
   /** Tải xuống một file văn bản */
   function downloadText(filename, content, mime = 'text/csv;charset=utf-8') {
@@ -242,6 +387,10 @@ window.FC = window.FC || {};
     parseDelimited,
     rowsToCards,
     parseImport,
+    parseMultiTopicImport,
+    cardsToCsv,
+    decksToCsv,
+    lookupWordInfo,
     downloadText,
   };
   FC.ui = ui;

@@ -6,7 +6,8 @@ window.FC = window.FC || {};
 (function (FC) {
   'use strict';
 
-  const { escapeHtml: esc, renderIcons, toast } = FC.utils;
+  const { escapeHtml: esc, renderIcons, toast, debounce, downloadText } = FC.utils;
+  const PAGE_SIZE = 40;
 
   const FILTERS = [
     { id: 'all', label: 'Tất cả' },
@@ -43,6 +44,7 @@ window.FC = window.FC || {};
   function mount(root, deckId) {
     let query = '';
     let filter = 'all';
+    let visibleLimit = PAGE_SIZE;
 
     const getDeck = () => FC.store.getDeck(deckId);
 
@@ -62,7 +64,7 @@ window.FC = window.FC || {};
 
           <header class="deck-hero" style="--deck-color:${esc(deck.color)}">
             <div class="deck-hero__info">
-              <div class="deck-hero__icon"><i data-lucide="layers"></i></div>
+              <div class="deck-hero__icon"><i data-lucide="${esc(deck.icon || 'layers')}"></i></div>
               <div>
                 <div class="deck-hero__title">
                   <h1 class="page-title">${esc(deck.name)}</h1>
@@ -97,6 +99,7 @@ window.FC = window.FC || {};
               ${FILTERS.map((f) => `<button type="button" class="chip ${f.id === filter ? 'is-active' : ''}" data-filter="${f.id}">${f.label}</button>`).join('')}
             </div>
             <div class="toolbar__actions">
+              <button type="button" class="btn btn--ghost" data-action="export-csv" title="Xuất CSV" ${s.total ? '' : 'disabled'}><i data-lucide="download"></i><span>Xuất CSV</span></button>
               <button type="button" class="btn btn--ghost" data-action="reset" title="Đặt lại tiến độ" ${s.total ? '' : 'disabled'}><i data-lucide="rotate-ccw"></i><span>Đặt lại</span></button>
               <button type="button" class="btn btn--secondary" data-action="import"><i data-lucide="file-up"></i><span>Nhập hàng loạt</span></button>
               <button type="button" class="btn btn--primary" data-action="add"><i data-lucide="plus"></i><span>Thêm thẻ</span></button>
@@ -104,6 +107,7 @@ window.FC = window.FC || {};
           </div>
 
           <ul class="card-list" id="card-list"></ul>
+          <div class="load-more-wrap" id="card-load-more"></div>
         </section>`;
       renderList();
     }
@@ -111,6 +115,7 @@ window.FC = window.FC || {};
     function renderList() {
       const deck = getDeck();
       const list = root.querySelector('#card-list');
+      const loadMoreWrap = root.querySelector('#card-load-more');
       if (!deck || !list) return;
 
       const q = query.trim().toLowerCase();
@@ -121,8 +126,16 @@ window.FC = window.FC || {};
       });
 
       if (cards.length) {
-        list.innerHTML = cards.map(cardRow).join('');
+        const shown = cards.slice(0, visibleLimit);
+        list.innerHTML = shown.map(cardRow).join('');
+        if (loadMoreWrap) {
+          const remaining = cards.length - shown.length;
+          loadMoreWrap.innerHTML = remaining > 0
+            ? `<button type="button" class="btn btn--secondary" data-action="load-more"><i data-lucide="chevrons-down"></i>Xem thêm ${Math.min(PAGE_SIZE, remaining)} từ (còn ${remaining} từ)</button>`
+            : '';
+        }
       } else if (!deck.cards.length) {
+        if (loadMoreWrap) loadMoreWrap.innerHTML = '';
         list.innerHTML = FC.ui.emptyState({
           icon: 'square-stack',
           title: 'Bộ thẻ đang trống',
@@ -132,6 +145,7 @@ window.FC = window.FC || {};
             <button type="button" class="btn btn--ghost" data-action="import"><i data-lucide="file-up"></i>Nhập hàng loạt</button>`,
         });
       } else {
+        if (loadMoreWrap) loadMoreWrap.innerHTML = '';
         list.innerHTML = FC.ui.emptyState({ icon: 'search-x', title: 'Không tìm thấy thẻ phù hợp', text: 'Thử từ khoá khác hoặc đổi bộ lọc.' });
       }
       renderIcons();
@@ -139,10 +153,15 @@ window.FC = window.FC || {};
 
     /* ---------- Events (uỷ quyền trên root) ---------- */
 
+    const onSearchInput = debounce((val) => {
+      query = val;
+      visibleLimit = PAGE_SIZE;
+      renderList();
+    }, 150);
+
     root.addEventListener('input', (e) => {
       if (e.target.id === 'card-search') {
-        query = e.target.value;
-        renderList();
+        onSearchInput(e.target.value);
       }
     });
 
@@ -150,6 +169,7 @@ window.FC = window.FC || {};
       const filterBtn = e.target.closest('[data-filter]');
       if (filterBtn) {
         filter = filterBtn.dataset.filter;
+        visibleLimit = PAGE_SIZE;
         root.querySelectorAll('[data-filter]').forEach((b) => b.classList.toggle('is-active', b === filterBtn));
         renderList();
         return;
@@ -164,6 +184,14 @@ window.FC = window.FC || {};
       switch (actionEl.dataset.action) {
         case 'edit-deck':
           FC.forms.openDeckForm(deck, render);
+          break;
+        case 'load-more':
+          visibleLimit += PAGE_SIZE;
+          renderList();
+          break;
+        case 'export-csv':
+          downloadText(`${deck.name.toLowerCase().replace(/\s+/g, '-')}.csv`, FC.utils.cardsToCsv(deck.cards));
+          toast(`Đã xuất ${deck.cards.length} từ ra file CSV`, 'success');
           break;
         case 'add':
           FC.forms.openCardForm(deck.id, null, render);

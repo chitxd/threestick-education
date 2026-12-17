@@ -42,6 +42,7 @@
         <nav class="nav-links" id="nav-links" aria-label="Điều hướng chính">
           <a href="#/" class="nav-link" data-nav="home"><i data-lucide="home"></i><span>Trang chủ</span></a>
           <a href="#/decks" class="nav-link" data-nav="decks"><i data-lucide="layers"></i><span>Bộ từ vựng</span></a>
+          <a href="#/studio" class="nav-link" data-nav="studio"><i data-lucide="plus-square"></i><span>Thêm từ</span></a>
           <a href="#/study" class="nav-link" data-nav="study"><i data-lucide="book-open"></i><span>Học Flashcard</span></a>
           <a href="#/quiz" class="nav-link" data-nav="quiz"><i data-lucide="target"></i><span>Quiz</span></a>
           <a href="#/stats" class="nav-link" data-nav="stats"><i data-lucide="bar-chart-3"></i><span>Thống kê</span></a>
@@ -79,6 +80,7 @@
       <nav class="mobile-nav" id="mobile-nav" aria-label="Menu di động" hidden>
         <a href="#/" class="nav-link" data-nav="home"><i data-lucide="home"></i><span>Trang chủ</span></a>
         <a href="#/decks" class="nav-link" data-nav="decks"><i data-lucide="layers"></i><span>Bộ từ vựng</span></a>
+        <a href="#/studio" class="nav-link" data-nav="studio"><i data-lucide="plus-square"></i><span>Thêm từ & Kho chủ đề</span></a>
         <a href="#/study" class="nav-link" data-nav="study"><i data-lucide="book-open"></i><span>Học Flashcard</span></a>
         <a href="#/quiz" class="nav-link" data-nav="quiz"><i data-lucide="target"></i><span>Quiz</span></a>
         <a href="#/stats" class="nav-link" data-nav="stats"><i data-lucide="bar-chart-3"></i><span>Thống kê</span></a>
@@ -112,6 +114,35 @@
   <!-- Lõi & tiện ích -->
   <script src="js/utils.js"></script>
   <script src="js/mockData.js"></script>
+
+  <!-- Kho 25 chủ đề từ vựng chuẩn (2.000 từ) -->
+  <script src="js/data/topicRegistry.js"></script>
+  <script src="js/data/topics/01-family.js"></script>
+  <script src="js/data/topics/02-school.js"></script>
+  <script src="js/data/topics/03-friends.js"></script>
+  <script src="js/data/topics/04-house-home.js"></script>
+  <script src="js/data/topics/05-food-drinks.js"></script>
+  <script src="js/data/topics/06-health.js"></script>
+  <script src="js/data/topics/07-sports.js"></script>
+  <script src="js/data/topics/08-hobbies.js"></script>
+  <script src="js/data/topics/09-travel.js"></script>
+  <script src="js/data/topics/10-transportation.js"></script>
+  <script src="js/data/topics/11-environment.js"></script>
+  <script src="js/data/topics/12-weather.js"></script>
+  <script src="js/data/topics/13-jobs-careers.js"></script>
+  <script src="js/data/topics/14-technology.js"></script>
+  <script src="js/data/topics/15-social-media.js"></script>
+  <script src="js/data/topics/16-shopping.js"></script>
+  <script src="js/data/topics/17-clothes-fashion.js"></script>
+  <script src="js/data/topics/18-city-countryside.js"></script>
+  <script src="js/data/topics/19-public-places.js"></script>
+  <script src="js/data/topics/20-daily-activities.js"></script>
+  <script src="js/data/topics/21-feelings-personality.js"></script>
+  <script src="js/data/topics/22-festivals-traditions.js"></script>
+  <script src="js/data/topics/23-nature-animals.js"></script>
+  <script src="js/data/topics/24-money-finance.js"></script>
+  <script src="js/data/topics/25-education.js"></script>
+
   <script src="js/srs.js"></script>
   <script src="js/store.js"></script>
   <script src="js/speech.js"></script>
@@ -124,6 +155,7 @@
   <script src="js/views/dashboard.js"></script>
   <script src="js/views/deckList.js"></script>
   <script src="js/views/deckDetail.js"></script>
+  <script src="js/views/wordStudio.js"></script>
   <script src="js/views/study.js"></script>
   <script src="js/views/quiz.js"></script>
   <script src="js/views/stats.js"></script>

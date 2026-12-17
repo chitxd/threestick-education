@@ -9,6 +9,7 @@ window.FC = window.FC || {};
   const STORAGE_KEY = 'threestick:v1';
   const LEGACY_STORAGE_KEY = 'lexicard:v1';
   const HISTORY_DAYS = 90;
+  const CURRENT_CATALOG_VERSION = 1;
   const DECK_COLORS = ['#5b5bf0', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#8b5cf6', '#14b8a6'];
 
   const { uid, dateKey, addDays, normalizeIpa, normalizePos } = FC.utils;
@@ -31,12 +32,14 @@ window.FC = window.FC || {};
     };
   }
 
-  function createDeckObject({ name, description = '', color }) {
+  function createDeckObject({ name, description = '', color, topicId = null, icon = 'layers' }) {
     return {
       id: uid(),
       name: String(name || '').trim(),
       description: String(description || '').trim(),
       color: DECK_COLORS.includes(color) ? color : DECK_COLORS[0],
+      topicId: topicId ? String(topicId).trim() : null,
+      icon: String(icon || 'layers').trim(),
       createdAt: Date.now(),
       cards: [],
     };
@@ -52,7 +55,58 @@ window.FC = window.FC || {};
     learningGoal: 'Trở thành bậc thầy từ vựng tiếng Anh!',
     dailyGoal: 20,
     uiVersion: 3,
+    catalogVersion: 0,
   });
+
+  function findTopicDeck(topic) {
+    const names = new Set(
+      [topic.deckName, topic.name, topic.nameEn].filter(Boolean).map((n) => n.toLowerCase())
+    );
+    return state.decks.find(
+      (d) => (d.topicId && d.topicId === topic.id) || names.has(String(d.name || '').trim().toLowerCase())
+    );
+  }
+
+  function syncTopicCatalog(topicIds = null, persist = true) {
+    if (!FC.topicRegistry) return { decksAdded: 0, cardsAdded: 0 };
+    const filterSet = Array.isArray(topicIds) && topicIds.length ? new Set(topicIds) : null;
+    const topics = FC.topicRegistry.getTopics().filter((t) => !filterSet || filterSet.has(t.id));
+
+    let decksAdded = 0;
+    let cardsAdded = 0;
+
+    topics.forEach((topic) => {
+      let deck = findTopicDeck(topic);
+      if (!deck) {
+        deck = createDeckObject({
+          name: topic.deckName,
+          description: topic.description,
+          color: topic.color,
+          topicId: topic.id,
+          icon: topic.icon,
+        });
+        deck.cards = topic.cards.map(createCard);
+        state.decks.push(deck);
+        decksAdded += 1;
+        cardsAdded += deck.cards.length;
+      } else {
+        if (!deck.topicId) deck.topicId = topic.id;
+        if (!deck.icon || deck.icon === 'layers') deck.icon = topic.icon;
+        const existingWords = new Set(deck.cards.map((c) => c.word.trim().toLowerCase()));
+        topic.cards.forEach((cardData) => {
+          const w = cardData.word.trim().toLowerCase();
+          if (!existingWords.has(w)) {
+            deck.cards.push(createCard(cardData));
+            existingWords.add(w);
+            cardsAdded += 1;
+          }
+        });
+      }
+    });
+
+    if (persist && (decksAdded > 0 || cardsAdded > 0)) save();
+    return { decksAdded, cardsAdded };
+  }
 
   function seedDecks() {
     return FC.mockData.decks.map((d) => {
@@ -91,13 +145,20 @@ window.FC = window.FC || {};
           deck.cards = Array.isArray(deck.cards) ? deck.cards : [];
           deck.cards.forEach((c) => { c.srs = { ...FC.srs.initial(), ...c.srs }; });
         });
-        if (!localStorage.getItem(STORAGE_KEY) || needUiUpgrade) save();
+        const needCatalogSync = (state.settings.catalogVersion || 0) < CURRENT_CATALOG_VERSION;
+        if (needCatalogSync) {
+          syncTopicCatalog(null, false);
+          state.settings.catalogVersion = CURRENT_CATALOG_VERSION;
+        }
+        if (!localStorage.getItem(STORAGE_KEY) || needUiUpgrade || needCatalogSync) save();
         return;
       }
     } catch (err) {
       console.warn('[ThreeStick Education] Không đọc được dữ liệu, khởi tạo lại.', err);
     }
     state = { version: 1, decks: seedDecks(), stats: defaultStats(), settings: defaultSettings() };
+    syncTopicCatalog(null, false);
+    state.settings.catalogVersion = CURRENT_CATALOG_VERSION;
     save();
   }
 
@@ -165,6 +226,57 @@ window.FC = window.FC || {};
     list.forEach((data) => deck.cards.push(createCard(data)));
     save();
     return list.length;
+  }
+
+  function addCardsToTopic(topicName, cards, skipDuplicates = true, persist = true) {
+    const cleanName = String(topicName || '').trim();
+    if (!cleanName || !Array.isArray(cards)) return { deck: null, created: false, added: 0, skipped: 0 };
+
+    let deck = state.decks.find((d) => d.name.trim().toLowerCase() === cleanName.toLowerCase());
+    let created = false;
+    if (!deck) {
+      deck = createDeckObject({
+        name: cleanName,
+        description: `Bộ từ vựng chủ đề ${cleanName}`,
+        color: DECK_COLORS[state.decks.length % DECK_COLORS.length],
+      });
+      state.decks.push(deck);
+      created = true;
+    }
+
+    const existing = new Set(deck.cards.map((c) => c.word.trim().toLowerCase()));
+    let added = 0;
+    let skipped = 0;
+    cards.forEach((data) => {
+      const w = String(data.word || '').trim().toLowerCase();
+      if (!w) return;
+      if (skipDuplicates && existing.has(w)) {
+        skipped += 1;
+        return;
+      }
+      deck.cards.push(createCard(data));
+      existing.add(w);
+      added += 1;
+    });
+
+    if (persist && (created || added > 0)) save();
+    return { deck, created, added, skipped };
+  }
+
+  function importMultiTopic(groups, skipDuplicates = true) {
+    let decksCreated = 0;
+    let cardsAdded = 0;
+    let cardsSkipped = 0;
+
+    (groups || []).forEach((g) => {
+      const res = addCardsToTopic(g.topic, g.cards, skipDuplicates, false);
+      if (res.created) decksCreated += 1;
+      cardsAdded += res.added;
+      cardsSkipped += res.skipped;
+    });
+
+    if (decksCreated > 0 || cardsAdded > 0) save();
+    return { decksCreated, cardsAdded, cardsSkipped };
   }
 
   function updateCard(deckId, cardId, patch) {
@@ -349,6 +461,8 @@ window.FC = window.FC || {};
       name: String(d.name || 'Bộ thẻ').trim(),
       description: String(d.description || '').trim(),
       color: DECK_COLORS.includes(d.color) ? d.color : DECK_COLORS[0],
+      topicId: d.topicId || null,
+      icon: d.icon || 'layers',
       createdAt: Number(d.createdAt) || Date.now(),
       cards: Array.isArray(d.cards)
         ? d.cards.map((c) => ({
@@ -397,6 +511,9 @@ window.FC = window.FC || {};
     findCard,
     addCard,
     addCards,
+    addCardsToTopic,
+    importMultiTopic,
+    syncTopicCatalog,
     updateCard,
     deleteCard,
     rateCard,

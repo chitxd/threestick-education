@@ -105,7 +105,7 @@ window.FC = window.FC || {};
     return `
       <article class="deck-card" style="--deck-color:${esc(deck.color)}" data-deck-id="${deck.id}">
         <div class="deck-card__top">
-          <div class="deck-card__icon"><i data-lucide="layers"></i></div>
+          <div class="deck-card__icon"><i data-lucide="${esc(deck.icon || 'layers')}"></i></div>
           <div class="deck-card__actions">
             <a class="icon-btn icon-btn--sm" href="#/deck/${deck.id}" aria-label="Chi tiết ${esc(deck.name)}" title="Quản lý thẻ"><i data-lucide="folder-open"></i></a>
           </div>
@@ -130,6 +130,16 @@ window.FC = window.FC || {};
     function render() {
       const decks = FC.store.getDecks();
       const g = FC.store.globalStats();
+      const featuredDecks = [...decks]
+        .sort((a, b) => {
+          const sa = FC.store.deckStats(a);
+          const sb = FC.store.deckStats(b);
+          const scoreA = sa.mastered * 3 + sa.learning * 2 + sa.due;
+          const scoreB = sb.mastered * 3 + sb.learning * 2 + sb.due;
+          if (scoreA !== scoreB) return scoreB - scoreA;
+          return (a.createdAt || 0) - (b.createdAt || 0);
+        })
+        .slice(0, 6);
       const xp = FC.store.getXpStats();
       const settings = FC.store.getSettings();
       const achievements = FC.store.getAchievements();
@@ -201,7 +211,7 @@ window.FC = window.FC || {};
           <div class="hero-banner">
             <div class="hero-banner__content">
               <span class="hero-banner__badge">✦ YOUR LEARNING JOURNEY</span>
-              <h2 class="hero-banner__title">Chinh phục <span>1000 từ vựng</span> tiếng Anh</h2>
+              <h2 class="hero-banner__title">Chinh phục <span>${Math.max(2000, g.total).toLocaleString('vi-VN')} từ vựng</span> tiếng Anh</h2>
               <p class="hero-banner__accent">Mỗi ngày tiến bộ một chút!</p>
               <p class="hero-banner__desc">Học từ vựng thông minh, ghi nhớ lâu hơn với Flashcard 3D và thuật toán lặp lại ngắt quãng.</p>
               <div class="hero-banner__actions">
@@ -230,9 +240,9 @@ window.FC = window.FC || {};
             <div class="card quick-card">
               <h3 class="card__title">Thao tác nhanh</h3>
               <div class="quick-grid">
-                <button type="button" class="quick-btn quick-btn--blue" data-quick="new-deck">
-                  <i data-lucide="folder-plus"></i><span>Tạo bộ từ vựng</span>
-                </button>
+                <a href="#/studio" class="quick-btn quick-btn--blue">
+                  <i data-lucide="plus-square"></i><span>Kho 25 chủ đề & Thêm từ</span>
+                </a>
                 <button type="button" class="quick-btn quick-btn--green" data-quick="new-card">
                   <i data-lucide="plus-circle"></i><span>Thêm thẻ mới</span>
                 </button>
@@ -256,8 +266,8 @@ window.FC = window.FC || {};
           </div>
 
           <div class="deck-grid">
-            ${decks.length
-              ? decks.map(renderDeckCard).join('')
+            ${featuredDecks.length
+              ? featuredDecks.map(renderDeckCard).join('')
               : FC.ui.emptyState({
                   icon: 'library',
                   title: 'Chưa có bộ từ vựng nào',

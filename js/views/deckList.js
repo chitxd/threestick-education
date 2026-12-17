@@ -20,7 +20,7 @@ window.FC = window.FC || {};
     return `
       <article class="deck-card" style="--deck-color:${esc(deck.color)}" data-deck-id="${deck.id}">
         <div class="deck-card__top">
-          <div class="deck-card__icon"><i data-lucide="layers"></i></div>
+          <div class="deck-card__icon"><i data-lucide="${esc(deck.icon || 'layers')}"></i></div>
           <div class="deck-card__actions">
             <button type="button" class="icon-btn icon-btn--sm" data-action="edit" aria-label="Sửa bộ thẻ ${esc(deck.name)}"><i data-lucide="pencil"></i></button>
             <button type="button" class="icon-btn icon-btn--sm icon-btn--danger" data-action="delete" aria-label="Xoá bộ thẻ ${esc(deck.name)}"><i data-lucide="trash-2"></i></button>
@@ -96,7 +96,9 @@ window.FC = window.FC || {};
     }
 
     function render() {
-      const totalDecks = FC.store.getDecks().length;
+      const decks = FC.store.getDecks();
+      const totalDecks = decks.length;
+      const totalWords = decks.reduce((sum, d) => sum + d.cards.length, 0);
       document.title = 'Bộ từ vựng — ThreeStick Education';
 
       root.innerHTML = `
@@ -104,12 +106,17 @@ window.FC = window.FC || {};
           <header class="page-head">
             <div>
               <span class="eyebrow">THƯ VIỆN TỪ VỰNG</span>
-              <h1 class="page-title">Bộ từ vựng của bạn <span class="muted-count">(${totalDecks})</span></h1>
+              <h1 class="page-title">Bộ từ vựng của bạn <span class="muted-count">(${totalDecks} bộ · ${totalWords.toLocaleString('vi-VN')} từ)</span></h1>
               <p class="page-subtitle">Tạo, sắp xếp và quản lý các bộ flashcard theo chủ đề bạn muốn chinh phục.</p>
             </div>
-            <button type="button" class="btn btn--primary btn--lg" data-action="new">
-              <i data-lucide="plus"></i>Tạo bộ thẻ mới
-            </button>
+            <div class="page-head__actions">
+              <a href="#/studio" class="btn btn--secondary btn--lg">
+                <i data-lucide="plus-square"></i>Kho 25 chủ đề & Thêm từ
+              </a>
+              <button type="button" class="btn btn--primary btn--lg" data-action="new">
+                <i data-lucide="plus"></i>Tạo bộ thẻ mới
+              </button>
+            </div>
           </header>
 
           <div class="toolbar">

@@ -1346,8 +1346,104 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
+/* ---------- Word Studio & Kho 25 Chủ Đề ---------- */
+.page-head__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+.studio-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+  background: var(--surface-2);
+  border: 3px solid var(--mc-outline);
+  box-shadow: inset 2px 2px 0 var(--bevel-light), inset -2px -2px 0 var(--bevel-dark);
+}
+.studio-tabs .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1 1 180px;
+  justify-content: center;
+  padding: 10px 14px;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-2);
+  background: var(--surface);
+  border: 2px solid var(--mc-outline);
+  cursor: pointer;
+  transition: background-color 0.12s, color 0.12s, transform 0.1s;
+}
+.studio-tabs .tab:hover { color: var(--text); background: var(--surface-3); }
+.studio-tabs .tab.is-active {
+  background: var(--mc-grass);
+  color: #F2E6C9;
+  border-color: var(--mc-gold);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.25), inset -2px -2px 0 rgba(0, 0, 0, 0.3);
+}
+.studio-tabs .tab svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+.studio-layout {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.autofill-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.autofill-row .input { flex: 1; min-width: 0; }
+.autofill-row .btn { flex-shrink: 0; white-space: nowrap; }
+
+.quick-added { display: flex; flex-direction: column; gap: 10px; }
+.quick-added__list { display: flex; flex-direction: column; gap: 8px; max-height: 460px; overflow-y: auto; }
+.quick-added__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  background: var(--surface-2);
+  border: 2px solid var(--mc-outline);
+}
+.quick-added__main { flex: 1; min-width: 0; }
+.quick-added__main strong { font-family: var(--font-display); font-size: 15px; margin-right: 6px; color: var(--text); }
+.quick-added__main p { font-size: 13px; color: var(--text-2); margin-top: 2px; word-break: break-word; }
+.quick-added__deck {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mc-gold);
+}
+
+.topic-pack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  gap: 14px;
+}
+.topic-pack-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--surface-2);
+  border: 3px solid var(--mc-outline);
+  box-shadow: inset 2px 2px 0 var(--bevel-light), inset -2px -2px 0 var(--bevel-dark), var(--shadow-sm);
+}
+.topic-pack-card__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.topic-pack-card__title { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.25; }
+.topic-pack-card__title span { font-size: 13px; color: var(--muted); font-weight: 600; }
+.topic-pack-card__desc { font-size: 13px; color: var(--text-2); flex: 1; }
+.topic-pack-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+
+.load-more-wrap { display: flex; justify-content: center; padding-top: 4px; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1120px) {
+  .studio-layout { grid-template-columns: 1fr; }
   .nav-links { display: none; }
   .mobile-menu-btn { display: inline-grid; }
   .dash-top { grid-template-columns: 1fr 1fr; }
@@ -1513,6 +1609,12 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
   .stats-deck-row { flex-wrap: wrap; }
   .stats-deck-row__actions { width: 100%; }
   .stats-deck-row__actions .btn { flex: 1; }
+  .page-head__actions { width: 100%; }
+  .page-head__actions .btn { flex: 1; justify-content: center; }
+  .studio-tabs .tab { flex: 1 1 100%; padding: 9px 10px; font-size: 13px; }
+  .autofill-row { flex-direction: column; }
+  .autofill-row .btn { width: 100%; }
+  .topic-pack-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 480px) {
