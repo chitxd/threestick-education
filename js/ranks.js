@@ -8,10 +8,49 @@ window.FC = window.FC || {};
 
   const TIERS = [
     {
+      id: 'dirt',
+      name: 'Đất',
+      nameEn: 'Dirt Block',
+      minXp: 0,
+      color: '#C28B56',
+      accent: '#55A630',
+      bg: '#2A1E15',
+      stone: '#76502E',
+      fleck: '#5C3D21',
+      shine: '#55A630',
+      desc: 'Bước chân đầu tiên vào thế giới ThreeStick — bắt đầu từ khối Đất.',
+    },
+    {
+      id: 'wood',
+      name: 'Gỗ',
+      nameEn: 'Oak Wood',
+      minXp: 100,
+      color: '#D6A461',
+      accent: '#76502E',
+      bg: '#302215',
+      stone: '#A87946',
+      fleck: '#76502E',
+      shine: '#E3B97D',
+      desc: 'Chặt những khối gỗ đầu tiên để chế tạo bộ thẻ học tập.',
+    },
+    {
+      id: 'stone',
+      name: 'Đá',
+      nameEn: 'Cobblestone',
+      minXp: 250,
+      color: '#A1A1AA',
+      accent: '#52525B',
+      bg: '#242529',
+      stone: '#7A7D85',
+      fleck: '#52555E',
+      shine: '#B8BCC4',
+      desc: 'Nâng cấp lên công cụ Đá — sẵn sàng xuống hầm khai thác quặng.',
+    },
+    {
       id: 'coal',
       name: 'Than Đá',
       nameEn: 'Coal Ore',
-      minXp: 0,
+      minXp: 500,
       color: '#9CA3AF',
       accent: '#26272B',
       bg: '#1F2024',
@@ -24,7 +63,7 @@ window.FC = window.FC || {};
       id: 'copper',
       name: 'Đồng',
       nameEn: 'Copper Ore',
-      minXp: 250,
+      minXp: 900,
       color: '#E07B42',
       accent: '#4FA88B',
       bg: '#2E1E16',
@@ -37,7 +76,7 @@ window.FC = window.FC || {};
       id: 'iron',
       name: 'Sắt',
       nameEn: 'Iron Ore',
-      minXp: 700,
+      minXp: 1500,
       color: '#E2D6CB',
       accent: '#9CA3AF',
       bg: '#282A2E',
@@ -50,7 +89,7 @@ window.FC = window.FC || {};
       id: 'lapis',
       name: 'Lưu Ly',
       nameEn: 'Lapis Lazuli',
-      minXp: 1500,
+      minXp: 2500,
       color: '#60A5FA',
       accent: '#1D4ED8',
       bg: '#15223B',
@@ -63,7 +102,7 @@ window.FC = window.FC || {};
       id: 'redstone',
       name: 'Đá Đỏ',
       nameEn: 'Redstone Ore',
-      minXp: 3000,
+      minXp: 4000,
       color: '#F87171',
       accent: '#FCA5A5',
       bg: '#361717',
@@ -76,7 +115,7 @@ window.FC = window.FC || {};
       id: 'gold',
       name: 'Vàng',
       nameEn: 'Gold Ore',
-      minXp: 5500,
+      minXp: 6500,
       color: '#F5C518',
       accent: '#FEF08A',
       bg: '#362A10',
@@ -89,7 +128,7 @@ window.FC = window.FC || {};
       id: 'emerald',
       name: 'Ngọc Lục Bảo',
       nameEn: 'Emerald Ore',
-      minXp: 9500,
+      minXp: 10500,
       color: '#4ADE80',
       accent: '#86EFAC',
       bg: '#14331F',
@@ -102,7 +141,7 @@ window.FC = window.FC || {};
       id: 'diamond',
       name: 'Kim Cương',
       nameEn: 'Diamond Ore',
-      minXp: 15000,
+      minXp: 16000,
       color: '#38BDF8',
       accent: '#A5F3FC',
       bg: '#112E3B',
@@ -129,6 +168,64 @@ window.FC = window.FC || {};
   function renderOreIcon(tierId, size = 24) {
     const t = TIERS.find((x) => x.id === tierId) || TIERS[0];
     const s = Number(size) || 24;
+
+    if (t.id === 'dirt') {
+      return `
+        <svg width="${s}" height="${s}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect width="16" height="16" fill="#110C0A"/>
+          <!-- Lớp cỏ xanh trên khối Đất -->
+          <rect x="1" y="1" width="14" height="3" fill="#55A630"/>
+          <rect x="1" y="1" width="14" height="1" fill="#80C342"/>
+          <rect x="3" y="4" width="3" height="1" fill="#55A630"/>
+          <rect x="9" y="4" width="4" height="1" fill="#55A630"/>
+          <!-- Đất nâu -->
+          <rect x="1" y="4" width="14" height="11" fill="#76502E"/>
+          <rect x="3" y="6" width="2" height="2" fill="#5C3D21"/>
+          <rect x="10" y="7" width="3" height="2" fill="#5C3D21"/>
+          <rect x="6" y="10" width="2" height="2" fill="#996B2F"/>
+          <rect x="2" y="12" width="3" height="1" fill="#5C3D21"/>
+          <rect x="11" y="12" width="2" height="2" fill="#996B2F"/>
+        </svg>`;
+    }
+
+    if (t.id === 'wood') {
+      return `
+        <svg width="${s}" height="${s}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect width="16" height="16" fill="#110C0A"/>
+          <rect x="1" y="1" width="14" height="14" fill="#B8874D"/>
+          <!-- Các tấm ván gỗ Sồi -->
+          <rect x="1" y="4" width="14" height="1" fill="#76502E"/>
+          <rect x="1" y="8" width="14" height="1" fill="#76502E"/>
+          <rect x="1" y="12" width="14" height="1" fill="#76502E"/>
+          <rect x="8" y="1" width="1" height="3" fill="#76502E"/>
+          <rect x="4" y="5" width="1" height="3" fill="#76502E"/>
+          <rect x="11" y="9" width="1" height="3" fill="#76502E"/>
+          <rect x="6" y="13" width="1" height="2" fill="#76502E"/>
+          <!-- Vân gỗ sáng -->
+          <rect x="2" y="2" width="4" height="1" fill="#D4A66A"/>
+          <rect x="7" y="6" width="5" height="1" fill="#D4A66A"/>
+          <rect x="3" y="10" width="5" height="1" fill="#D4A66A"/>
+        </svg>`;
+    }
+
+    if (t.id === 'stone') {
+      return `
+        <svg width="${s}" height="${s}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect width="16" height="16" fill="#110C0A"/>
+          <rect x="1" y="1" width="14" height="14" fill="#7C8088"/>
+          <!-- Họa tiết đá cuội Cobblestone -->
+          <rect x="2" y="2" width="5" height="3" fill="#9A9EA6"/>
+          <rect x="8" y="2" width="6" height="4" fill="#63666E"/>
+          <rect x="2" y="6" width="4" height="4" fill="#63666E"/>
+          <rect x="7" y="7" width="4" height="3" fill="#A5A9B2"/>
+          <rect x="12" y="7" width="2" height="4" fill="#8C9099"/>
+          <rect x="2" y="11" width="6" height="3" fill="#9498A1"/>
+          <rect x="9" y="11" width="5" height="3" fill="#585B63"/>
+          <!-- Đường khe đá -->
+          <rect x="1" y="5" width="14" height="1" fill="#4B4E54"/>
+          <rect x="1" y="10" width="14" height="1" fill="#4B4E54"/>
+        </svg>`;
+    }
 
     if (t.id === 'netherite') {
       return `
