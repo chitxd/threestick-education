@@ -553,9 +553,10 @@ window.FC = window.FC || {};
       }
 
       function renderHeartsRow() {
-        let html = '<div class="adv-hearts" aria-label="Sinh lực">';
+        let html = `<div class="adv-hearts ${hearts === 1 ? 'is-low' : ''}" aria-label="Thanh máu: ${hearts}/${maxHearts} tim">`;
         for (let i = 0; i < maxHearts; i++) {
-          html += `<span class="adv-heart ${i < hearts ? '' : 'is-empty'}">❤️</span>`;
+          const full = i < hearts;
+          html += `<span class="adv-mc-heart ${full ? 'is-full' : 'is-empty'}">${atm().renderHeartSvg(full)}</span>`;
         }
         if (hasShield) html += '<span class="badge badge--green">🛡 Khiên</span>';
         html += '</div>';

@@ -201,6 +201,26 @@ window.FC = window.FC || {};
       </svg>`;
   }
 
+  /** Trái tim pixel 9x9 chuẩn Minecraft (đầy hoặc rỗng) */
+  function renderHeartSvg(filled = true) {
+    const outline = 'M2 0h2v1H2zm3 0h2v1H5zM1 1h1v1H1zm3 0h1v1H4zm3 0h1v1H7zM0 2h1v3H0zm8 0h1v3H8zM1 5h1v1H1zm7 0h1v1H7zM2 6h1v1H2zm6 0h1v1H6zM3 7h1v1H3zm5 0h1v1H5zM4 8h1v1H4z';
+    if (!filled) {
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
+          <path fill="#000000" d="${outline}"/>
+          <path fill="#2c2c32" d="M2 1h2v1H2zm3 0h2v1H5zM1 2h7v2H1zm1 2h5v1H2zm1 1h3v1H3zm1 1h1v1H4z"/>
+          <path fill="#1a1a1f" d="M2 2h1v1H2zm4 0h1v1H6zM2 3h2v1H2zm3 0h2v1H5zM3 4h1v1H3zm2 0h1v1H5zM4 7h1v1H4z"/>
+        </svg>`;
+    }
+    return `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
+        <path fill="#000000" d="${outline}"/>
+        <path fill="#ff0000" d="M2 1h2v1H2zm3 0h2v1H5zM1 2h1v2H1zm2 0h3v1H3zm4 0h1v2H7zM4 3h1v3H4zM2 4h1v1H2zm4 0h1v1H6zM3 5h1v1H3zm2 0h1v1H5zM4 6h1v1H4z"/>
+        <path fill="#bb1414" d="M1 4h1v1H1zm6 0h1v1H7zM2 5h1v1H2zm4 0h1v1H6zM3 6h1v1H3zm2 0h1v1H5zM4 7h1v1H4z"/>
+        <path fill="#600000" d="M2 2h1v1H2zm4 0h1v1H6zM2 3h2v1H2zm3 0h2v1H5zM3 4h1v1H3zm2 0h1v1H5z"/>
+      </svg>`;
+  }
+
   FC.adventureAtmosphere = {
     themeVars,
     renderAmbient,
@@ -208,5 +228,6 @@ window.FC = window.FC || {};
     renderBiomeIcon,
     renderDecorStrip,
     renderBossSvg,
+    renderHeartSvg,
   };
 })(window.FC);

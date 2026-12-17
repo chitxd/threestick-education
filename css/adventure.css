@@ -614,9 +614,27 @@
 .adv-hud__title { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .adv-hud__emblem { width: 42px; height: 42px; flex-shrink: 0; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
 .adv-hud__emblem svg { width: 100%; height: 100%; display: block; }
-.adv-hearts { display: flex; align-items: center; gap: 5px; }
-.adv-heart { font-size: 18px; line-height: 1; filter: drop-shadow(0 1px 0 #000); }
-.adv-heart.is-empty { opacity: 0.25; filter: grayscale(1); }
+.adv-hearts {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: rgba(8, 10, 14, 0.72);
+  border: 2px solid var(--mc-outline);
+}
+.adv-mc-heart {
+  width: 24px;
+  height: 24px;
+  display: inline-block;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 0 #000);
+}
+.adv-mc-heart svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.adv-hearts.is-low .adv-mc-heart.is-full { animation: advHeartLow 0.48s steps(2) infinite; }
+@keyframes advHeartLow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
 
 .adv-boss-bar {
   display: flex;
@@ -630,8 +648,21 @@
 .adv-boss-bar__avatar svg { width: 100%; height: 100%; display: block; }
 .adv-boss-bar__info { flex: 1; min-width: 0; }
 .adv-boss-bar__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-family: var(--font-display); font-weight: 700; }
-.adv-boss-hp { height: 14px; background: #1e0b10; border: 2px solid #000; padding: 2px; }
-.adv-boss-hp > span { display: block; height: 100%; background: linear-gradient(90deg, #b91c1c, #ef4444); transition: width 0.3s ease; }
+.adv-boss-hp {
+  position: relative;
+  height: 16px;
+  background: #1a090e;
+  border: 2px solid #000;
+  padding: 2px;
+}
+.adv-boss-hp::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent, transparent calc(10% - 2px), rgba(0, 0, 0, 0.55) calc(10% - 2px), rgba(0, 0, 0, 0.55) 10%);
+}
+.adv-boss-hp > span { display: block; height: 100%; background: linear-gradient(180deg, #ff3b3b 0%, #c81e1e 100%); transition: width 0.3s ease; }
 
 .adv-timer-bar { height: 10px; background: rgba(0, 0, 0, 0.55); border: 2px solid var(--adv-border-dark); overflow: hidden; }
 .adv-timer-bar > span { display: block; height: 100%; background: var(--adv-accent); transition: width 0.2s linear; }
@@ -742,6 +773,7 @@
   .adv-biome-banner { flex-wrap: wrap; }
   .adv-biome-banner__emblem { width: 82px; height: 82px; }
   .adv-hud__emblem { width: 34px; height: 34px; }
+  .adv-mc-heart { width: 20px; height: 20px; }
   .adv-stage-node { flex-wrap: wrap; }
   .adv-stage-node__stars { margin-left: auto; }
   .adv-deck-picker select { max-width: none; width: 100%; }
