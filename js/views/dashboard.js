@@ -1,0 +1,307 @@
+/* ==========================================================================
+   views/dashboard.js — Trang chủ Gamified Learning Dashboard
+   ========================================================================== */
+window.FC = window.FC || {};
+
+(function (FC) {
+  'use strict';
+
+  const { escapeHtml: esc, renderIcons, toast } = FC.utils;
+
+  function timeGreeting() {
+    const h = new Date().getHours();
+    if (h < 11) return 'Chào buổi sáng!';
+    if (h < 14) return 'Chào buổi trưa!';
+    if (h < 18) return 'Chào buổi chiều!';
+    return 'Chào buổi tối!';
+  }
+
+  function formatLastStudy(days) {
+    const active = [...days].reverse().find((d) => d.total > 0);
+    if (!active) return 'Chưa có';
+    if (active.isToday) return 'Hôm nay';
+    return active.shortDate;
+  }
+
+  function renderActivityChart(days) {
+    const total14 = days.reduce((sum, d) => sum + d.total, 0);
+    const totalMastered14 = days.reduce((sum, d) => sum + d.masteredToday, 0);
+    const maxVal = Math.max(1, ...days.map((d) => d.total));
+    const lastStudy = formatLastStudy(days);
+
+    if (!total14) {
+      return `
+        <div class="card activity-card">
+          <div class="card__head">
+            <div>
+              <h2 class="card__title">Hoạt động học tập</h2>
+              <p class="card__sub">Biểu đồ thống kê 14 ngày gần nhất</p>
+            </div>
+          </div>
+          ${FC.ui.emptyState({
+            icon: 'bar-chart-3',
+            title: 'Chưa có dữ liệu học tập trong 14 ngày qua',
+            text: 'Hoàn thành phiên Flashcard hoặc Quiz đầu tiên để thắp sáng biểu đồ tiến độ của bạn!',
+            actions: '<a class="btn btn--primary" href="#/study"><i data-lucide="play"></i>Bắt đầu học ngay</a>',
+          })}
+        </div>`;
+    }
+
+    return `
+      <div class="card activity-card">
+        <div class="card__head">
+          <div>
+            <h2 class="card__title">Hoạt động học tập</h2>
+            <p class="card__sub">14 ngày gần nhất · Cập nhật theo thời gian thực</p>
+          </div>
+          <div class="activity-legend">
+            <span><i class="legend-dot legend-dot--blue"></i>Lượt ôn tập</span>
+            <span><i class="legend-dot legend-dot--green"></i>Đã thuộc mới</span>
+          </div>
+        </div>
+
+        <div class="activity-kpis">
+          <div class="activity-kpi">
+            <span>Tổng hoạt động (14 ngày)</span>
+            <strong>${total14} lượt</strong>
+          </div>
+          <div class="activity-kpi">
+            <span>Từ thuộc mới (14 ngày)</span>
+            <strong>${totalMastered14} từ</strong>
+          </div>
+          <div class="activity-kpi">
+            <span>Hôm nay</span>
+            <strong>${days[days.length - 1].total} lượt</strong>
+          </div>
+          <div class="activity-kpi">
+            <span>Ngày học gần nhất</span>
+            <strong>${lastStudy}</strong>
+          </div>
+        </div>
+
+        <div class="chart-14">
+          ${days
+            .map((d) => {
+              const totalH = d.total ? Math.max(10, Math.round((d.total / maxVal) * 100)) : 6;
+              const masterH = d.total ? Math.round((d.masteredToday / d.total) * 100) : 0;
+              const tip = `${d.shortDate} (${d.label}): ${d.reviews} lượt ôn, ${d.masteredToday} từ thuộc mới`;
+              return `
+                <div class="chart-col ${d.isToday ? 'is-today' : ''}" data-tip="${esc(tip)}">
+                  <div class="chart-col__track">
+                    <div class="chart-col__bar ${d.total === 0 ? 'is-empty' : ''}" style="height:${totalH}%">
+                      ${masterH > 0 ? `<span class="chart-col__mastered" style="height:${masterH}%"></span>` : ''}
+                    </div>
+                  </div>
+                  <span class="chart-col__date">${d.isToday ? 'Nay' : d.shortDate.slice(0, 2)}</span>
+                </div>`;
+            })
+            .join('')}
+        </div>
+      </div>`;
+  }
+
+  function renderDeckCard(deck) {
+    const s = FC.store.deckStats(deck);
+    return `
+      <article class="deck-card" style="--deck-color:${esc(deck.color)}" data-deck-id="${deck.id}">
+        <div class="deck-card__top">
+          <div class="deck-card__icon"><i data-lucide="layers"></i></div>
+          <div class="deck-card__actions">
+            <a class="icon-btn icon-btn--sm" href="#/deck/${deck.id}" aria-label="Chi tiết ${esc(deck.name)}" title="Quản lý thẻ"><i data-lucide="folder-open"></i></a>
+          </div>
+        </div>
+        <h3 class="deck-card__title"><a class="deck-card__link" href="#/deck/${deck.id}">${esc(deck.name)}</a></h3>
+        <p class="deck-card__desc">${esc(deck.description) || 'Chưa có mô tả cho bộ từ vựng này.'}</p>
+        <div class="deck-card__stats">
+          <span class="pill-mini"><strong>${s.total}</strong> thẻ</span>
+          <span class="pill-mini pill-mini--success"><strong>${s.mastered}</strong> thuộc</span>
+          <span class="pill-mini pill-mini--warning"><strong>${s.needReview}</strong> cần ôn</span>
+        </div>
+        <div class="progress"><div class="progress__bar" style="width:${s.percent}%"></div></div>
+        <div class="deck-card__progress-label"><span>Mức độ ghi nhớ</span><strong>${s.percent}%</strong></div>
+        <div class="deck-card__footer">
+          <a class="btn btn--primary btn--sm" href="#/study/${deck.id}" ${s.total ? '' : 'aria-disabled="true"'}><i data-lucide="play"></i>Tiếp tục học</a>
+          <a class="btn btn--ghost btn--sm" href="#/quiz/${deck.id}" ${s.total >= 4 ? '' : 'aria-disabled="true"'}><i data-lucide="target"></i>Quiz</a>
+        </div>
+      </article>`;
+  }
+
+  function mount(root) {
+    function render() {
+      const decks = FC.store.getDecks();
+      const g = FC.store.globalStats();
+      const xp = FC.store.getXpStats();
+      const settings = FC.store.getSettings();
+      const achievements = FC.store.getAchievements();
+      const unlockedCount = achievements.filter((a) => a.unlocked).length;
+
+      const today = FC.store.todayCount();
+      const goal = Math.max(1, Number(settings.dailyGoal) || 20);
+      const goalPct = Math.min(100, Math.round((today / goal) * 100));
+      const remaining = Math.max(0, goal - today);
+      const days14 = FC.store.activityHistory(14);
+      const reviewCount = g.due + g.learning;
+
+      document.title = 'ThreeStick Education — Bảng điều khiển học từ vựng';
+
+      root.innerHTML = `
+        <section class="dashboard">
+          <!-- Khu vực 1, 2, 3: Profile + Daily Goal + Streak -->
+          <div class="dash-top">
+            <div class="card welcome-card">
+              <div class="welcome-card__avatar">${FC.art.avatar()}</div>
+              <div class="welcome-card__info">
+                <p class="welcome-card__greet">${timeGreeting()}</p>
+                <h1 class="welcome-card__name">${esc(settings.userName || 'Vocabulary Explorer')}</h1>
+                <p class="welcome-card__user">@${esc(settings.username || 'threestick_edu')}</p>
+                <div class="welcome-card__badges">
+                  <span class="xp-pill"><i data-lucide="sparkles"></i>Level ${xp.level} · ${xp.xp.toLocaleString('vi-VN')} XP</span>
+                  <span class="badge badge--success"><i data-lucide="check-circle-2"></i>${g.mastered} từ đã thuộc</span>
+                  <a href="#/achievements" class="badge badge--purple"><i data-lucide="trophy"></i>${unlockedCount}/${achievements.length} thành tựu</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="card goal-card">
+              <div class="goal-card__head">
+                <span class="goal-card__eyebrow">MỤC TIÊU HÔM NAY</span>
+                <span class="goal-card__icon"><i data-lucide="target"></i></span>
+              </div>
+              <p class="goal-card__main">Đã học <strong>${today}/${goal}</strong> lượt hôm nay</p>
+              <div class="progress progress--lg ${goalPct >= 100 ? 'progress--success' : ''}">
+                <div class="progress__bar" style="width:${goalPct}%"></div>
+              </div>
+              <div class="goal-card__foot">
+                <span>${remaining > 0 ? `Còn ${remaining} lượt để hoàn thành` : 'Tuyệt vời! Bạn đã đạt mục tiêu hôm nay'}</span>
+                <strong>${goalPct}%</strong>
+              </div>
+            </div>
+
+            <div class="streak-card ${g.streak > 0 ? 'is-active' : ''}">
+              <div class="streak-card__icon"><i data-lucide="flame"></i></div>
+              <strong class="streak-card__num">${g.streak}</strong>
+              <span class="streak-card__label">Chuỗi học tập</span>
+              <span class="streak-card__sub">${g.streak > 0 ? 'ngày liên tiếp' : 'Học ngay hôm nay'}</span>
+            </div>
+          </div>
+
+          <!-- Khu vực 4: Learning Goal / Mascot Speech Bubble -->
+          <div class="mascot-banner">
+            <div class="mascot-banner__art">${FC.art.mascotOwl()}</div>
+            <div class="mascot-banner__bubble">
+              <span class="mascot-banner__tag">MỤC TIÊU CỦA BẠN</span>
+              <p class="mascot-banner__text">${esc(settings.learningGoal || 'Trở thành bậc thầy từ vựng tiếng Anh!')}</p>
+            </div>
+            <a href="#/settings" class="btn btn--ghost btn--sm mascot-banner__edit">
+              <i data-lucide="pencil"></i>Điều chỉnh
+            </a>
+          </div>
+
+          <!-- Hero Banner -->
+          <div class="hero-banner">
+            <div class="hero-banner__content">
+              <span class="hero-banner__badge">✦ YOUR LEARNING JOURNEY</span>
+              <h2 class="hero-banner__title">Chinh phục <span>1000 từ vựng</span> tiếng Anh</h2>
+              <p class="hero-banner__accent">Mỗi ngày tiến bộ một chút!</p>
+              <p class="hero-banner__desc">Học từ vựng thông minh, ghi nhớ lâu hơn với Flashcard 3D và thuật toán lặp lại ngắt quãng.</p>
+              <div class="hero-banner__actions">
+                <a href="#/study" class="btn btn--orange btn--lg"><i data-lucide="play"></i>Tiếp tục học</a>
+                <a href="#/decks" class="hero-banner__link">Khám phá bộ từ vựng <i data-lucide="arrow-right"></i></a>
+              </div>
+            </div>
+            <div class="hero-banner__art">${FC.art.heroArtwork()}</div>
+          </div>
+
+          <!-- Learning Statistics 14 ngày -->
+          ${renderActivityChart(days14)}
+
+          <!-- Ôn tập hôm nay + Quick Actions -->
+          <div class="dash-mid">
+            <div class="card review-card">
+              <div class="review-card__icon"><i data-lucide="clock-3"></i></div>
+              <div class="review-card__body">
+                <span class="review-card__eyebrow">ÔN TẬP HÔM NAY (SRS)</span>
+                <h3>${reviewCount > 0 ? `Bạn có ${reviewCount} từ cần ôn tập` : 'Bạn đã hoàn thành tất cả từ cần ôn!'}</h3>
+                <p>${g.due} từ đã đến hạn ôn lại · ${g.learning} từ đang học · ${g.new} từ mới sẵn sàng.</p>
+              </div>
+              <a href="#/study" class="btn btn--primary btn--lg"><i data-lucide="sparkles"></i>Bắt đầu ôn tập</a>
+            </div>
+
+            <div class="card quick-card">
+              <h3 class="card__title">Thao tác nhanh</h3>
+              <div class="quick-grid">
+                <button type="button" class="quick-btn quick-btn--blue" data-quick="new-deck">
+                  <i data-lucide="folder-plus"></i><span>Tạo bộ từ vựng</span>
+                </button>
+                <button type="button" class="quick-btn quick-btn--green" data-quick="new-card">
+                  <i data-lucide="plus-circle"></i><span>Thêm thẻ mới</span>
+                </button>
+                <button type="button" class="quick-btn quick-btn--purple" data-quick="import-csv">
+                  <i data-lucide="file-up"></i><span>Nhập từ vựng CSV</span>
+                </button>
+                <a href="#/quiz" class="quick-btn quick-btn--orange">
+                  <i data-lucide="target"></i><span>Bắt đầu Quiz</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bộ từ vựng của bạn -->
+          <div class="section-head">
+            <div>
+              <h2>Bộ từ vựng của bạn</h2>
+              <p class="page-subtitle">Chọn một bộ thẻ để tiếp tục lộ trình ghi nhớ từ vựng</p>
+            </div>
+            <a href="#/decks" class="btn btn--ghost"><i data-lucide="layout-grid"></i>Xem tất cả (${decks.length})</a>
+          </div>
+
+          <div class="deck-grid">
+            ${decks.length
+              ? decks.map(renderDeckCard).join('')
+              : FC.ui.emptyState({
+                  icon: 'library',
+                  title: 'Chưa có bộ từ vựng nào',
+                  text: 'Hãy tạo bộ thẻ đầu tiên để bắt đầu hành trình học tập của bạn.',
+                  actions: '<button type="button" class="btn btn--primary" data-quick="new-deck"><i data-lucide="plus"></i>Tạo bộ từ vựng</button>',
+                })}
+          </div>
+        </section>`;
+      renderIcons();
+    }
+
+    root.addEventListener('click', (e) => {
+      const quickEl = e.target.closest('[data-quick]');
+      if (!quickEl) return;
+      const action = quickEl.dataset.quick;
+      const decks = FC.store.getDecks();
+
+      if (action === 'new-deck') {
+        FC.forms.openDeckForm(null, render);
+      } else if (action === 'new-card') {
+        if (!decks.length) {
+          toast('Hãy tạo một bộ từ vựng trước khi thêm thẻ', 'error');
+          FC.forms.openDeckForm(null, render);
+          return;
+        }
+        FC.forms.openCardForm(decks[0].id, null, render);
+      } else if (action === 'import-csv') {
+        if (!decks.length) {
+          toast('Hãy tạo một bộ từ vựng trước khi nhập CSV', 'error');
+          FC.forms.openDeckForm(null, render);
+          return;
+        }
+        FC.forms.openImport(decks[0].id, render);
+      }
+    });
+
+    render();
+    return {
+      destroy() {
+        document.title = 'ThreeStick Education — Học từ vựng tiếng Anh phong cách Minecraft';
+      },
+    };
+  }
+
+  FC.views = FC.views || {};
+  FC.views.dashboard = { mount };
+})(window.FC);

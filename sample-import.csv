@@ -1,0 +1,16 @@
+word,ipa,meaning,example,example_vi,pos
+algorithm,/ˈælɡərɪðəm/,thuật toán,This sorting algorithm runs in linear time.,Thuật toán sắp xếp này chạy trong thời gian tuyến tính.,n
+deploy,/dɪˈplɔɪ/,"triển khai, đưa lên môi trường chạy thật","After passing all tests, we will deploy the app to production.","Sau khi vượt qua mọi bài kiểm tra, chúng tôi sẽ triển khai ứng dụng lên môi trường chính thức.",v
+latency,/ˈleɪtənsi/,độ trễ,Caching at the edge significantly reduces network latency.,Lưu bộ nhớ đệm ở biên giúp giảm đáng kể độ trễ mạng.,n
+scalable,/ˈskeɪləbl/,có khả năng mở rộng,We need a scalable architecture to handle millions of users.,Chúng ta cần một kiến trúc có khả năng mở rộng để phục vụ hàng triệu người dùng.,adj
+debug,/ˌdiːˈbʌɡ/,gỡ lỗi,It took two hours to debug the race condition.,Phải mất hai giờ để gỡ lỗi xung đột luồng.,v
+repository,/rɪˈpɑːzətɔːri/,"kho mã nguồn, nơi lưu trữ","Clone the repository, install dependencies, and run the server.","Sao chép kho mã nguồn, cài đặt các gói phụ thuộc rồi chạy máy chủ.",n
+refactor,/ˌriːˈfæktər/,tái cấu trúc mã nguồn,Let us refactor this module to make it easier to maintain.,Hãy tái cấu trúc mô-đun này để dễ bảo trì hơn.,v
+asynchronous,/eɪˈsɪŋkrənəs/,bất đồng bộ,JavaScript uses asynchronous calls for network requests.,JavaScript dùng các lời gọi bất đồng bộ cho yêu cầu mạng.,adj
+deprecated,/ˈdeprəkeɪtɪd/,"lỗi thời, không còn được khuyến khích dùng",Avoid using deprecated APIs in new projects.,Tránh sử dụng các API đã lỗi thời trong dự án mới.,adj
+concurrently,/kənˈkɜːrəntli/,đồng thời,The worker pool processes multiple tasks concurrently.,Nhóm tiến trình xử lý nhiều tác vụ đồng thời.,adv
+throughput,/ˈθruːpʊt/,thông lượng xử lý,Upgrading the database improved overall system throughput.,Nâng cấp cơ sở dữ liệu đã cải thiện thông lượng toàn hệ thống.,n
+bottleneck,/ˈbɑːtlnek/,điểm nghẽn cổ chai,The single database instance became a performance bottleneck.,Một máy chủ cơ sở dữ liệu đơn lẻ đã trở thành điểm nghẽn hiệu năng.,n
+idempotent,/ˌaɪdemˈpoʊtənt/,có tính lũy đẳng (gọi lại không đổi kết quả),Payment webhooks should always be idempotent.,Webhook thanh toán luôn cần có tính lũy đẳng.,adj
+seamlessly,/ˈsiːmləsli/,một cách trơn tru liền mạch,The new plugin integrates seamlessly with our workflow.,Plugin mới tích hợp một cách trơn tru với quy trình làm việc của chúng tôi.,adv
+roll back,/roʊl bæk/,"khôi phục lại phiên bản cũ, hoàn tác","If errors spike after release, roll back immediately.","Nếu lỗi tăng vọt sau khi phát hành, hãy khôi phục phiên bản cũ ngay lập tức.",phr
