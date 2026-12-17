@@ -1,40 +1,37 @@
 #!/usr/bin/env python3
 """
 Batch Asset Generator for all 66 Minecraft Biomes (66 Square Logos + 66 Widescreen Backgrounds = 132 PNGs).
-Uses the official Google GenAI SDK (`google-genai`) and locks style consistency using
-`public/assets/biomes/logos/cherry_grove.png` and `public/assets/biomes/backgrounds/cherry_grove.png` as visual references.
-
-Setup:
-    pip install google-genai pillow
-    # Windows PowerShell:
-    $env:GEMINI_API_KEY="YOUR_API_KEY"
-    # macOS / Linux:
-    export GEMINI_API_KEY="YOUR_API_KEY"
-
-Usage examples:
-    python generate_66_biomes.py                             # Generate all missing images (resume-safe)
-    python generate_66_biomes.py --region Offshore           # Only generate Offshore (10 biomes)
-    python generate_66_biomes.py --dimension "The Nether"    # Only generate The Nether (5 biomes)
-    python generate_66_biomes.py --biome deep_dark           # Only generate Deep Dark
-    python generate_66_biomes.py --only logo                 # Only generate logos
-    python generate_66_biomes.py --mode imagen               # Use Imagen model instead of Gemini image ref
+Supports both the official Google GenAI SDK (`google-genai` + `pillow`) and a pure-stdlib REST fallback
+(`urllib.request` + `json` + `base64`) so it works even without pip.
 """
 
 import argparse
+import base64
 import io
 import json
 import os
+import ssl
 import sys
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
-from PIL import Image
+
+try:
+    from PIL import Image
+    HAS_PIL = True
+except ImportError:
+    Image = None
+    HAS_PIL = False
 
 try:
     from google import genai
     from google.genai import types
+    HAS_GENAI = True
 except ImportError:
-    print("Missing dependency. Install with: pip install google-genai pillow")
-    sys.exit(1)
+    genai = None
+    types = None
+    HAS_GENAI = False
 
 BASE_DIR = Path(__file__).resolve().parent
 MANIFEST_PATH = BASE_DIR / "biomes_manifest.json"
@@ -45,14 +42,44 @@ STYLE_REF_LOGO = LOGO_DIR / "cherry_grove.png"
 STYLE_REF_BG = BG_DIR / "cherry_grove.png"
 
 
+def load_dotenv_key():
+    candidates = [
+        BASE_DIR / ".env.local",
+        BASE_DIR / ".env",
+        BASE_DIR / "minecraft_66_biomes_assets_kit" / "apikey.ev",
+        BASE_DIR / "minecraft_66_biomes_assets_kit" / ".env",
+    ]
+    for env_path in candidates:
+        if not env_path.is_file():
+            continue
+        for raw_line in env_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if "=" in line:
+                k, v = line.split("=", 1)
+                if k.strip() in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "API_KEY"):
+                    val = v.strip().strip('"').strip("'")
+                    if val:
+                        return val
+            elif line.startswith("AIza"):
+                return line
+    return None
+
+
 def save_optimized_image(raw_bytes: bytes, dest: Path, max_size: tuple[int, int]):
-    img = Image.open(io.BytesIO(raw_bytes))
-    img.thumbnail(max_size, Image.Resampling.LANCZOS)
+    if not raw_bytes or len(raw_bytes) < 512:
+        raise RuntimeError("Returned image data is empty or too small.")
     dest.parent.mkdir(parents=True, exist_ok=True)
-    img.save(dest, format="PNG", optimize=True)
+    if HAS_PIL:
+        img = Image.open(io.BytesIO(raw_bytes))
+        img.thumbnail(max_size, Image.Resampling.LANCZOS)
+        img.save(dest, format="PNG", optimize=True)
+    else:
+        dest.write_bytes(raw_bytes)
 
 
-def generate_with_gemini_ref(client, model: str, prompt: str, ref_path: Path, aspect_ratio: str) -> bytes:
+def generate_with_sdk(client, model: str, prompt: str, ref_path: Path, aspect_ratio: str) -> bytes:
     contents = []
     if ref_path.exists():
         ref_img = Image.open(ref_path)
@@ -73,11 +100,70 @@ def generate_with_gemini_ref(client, model: str, prompt: str, ref_path: Path, as
             image_config=types.ImageConfig(aspect_ratio=aspect_ratio),
         ),
     )
-
     for part in response.candidates[0].content.parts:
         if part.inline_data is not None and part.inline_data.data:
             return part.inline_data.data
-    raise RuntimeError("No image bytes returned by Gemini model.")
+    raise RuntimeError("No image bytes returned by Gemini SDK.")
+
+
+def get_ssl_context():
+    for ca in (
+        os.environ.get("SSL_CERT_FILE"),
+        r"C:\msys64\usr\ssl\certs\ca-bundle.crt",
+        r"C:\Program Files\Git\usr\ssl\certs\ca-bundle.crt",
+    ):
+        if ca and Path(ca).is_file():
+            return ssl.create_default_context(cafile=ca)
+    return ssl.create_default_context()
+
+
+def generate_with_rest(api_key: str, model: str, prompt: str, ref_path: Path, aspect_ratio: str) -> bytes:
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    parts = []
+    if ref_path.is_file():
+        b64_ref = base64.b64encode(ref_path.read_bytes()).decode("ascii")
+        parts.append({"inlineData": {"mimeType": "image/png", "data": b64_ref}})
+        parts.append({
+            "text": (
+                "Match the EXACT hand-drawn cartoon Minecraft illustration style, thick clean outlines, "
+                "vibrant cel-shaded coloring, and polished game-art finish of the reference image above. "
+                "Do NOT copy cherry blossoms unless the target biome uses them. Now create:\n\n" + prompt
+            )
+        })
+    else:
+        parts.append({"text": prompt})
+
+    payload = {
+        "contents": [{"parts": parts}],
+        "generationConfig": {
+            "responseModalities": ["IMAGE"],
+            "imageConfig": {"aspectRatio": aspect_ratio},
+        },
+    }
+
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": api_key,
+        },
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=120, context=get_ssl_context()) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as err:
+        err_body = err.read().decode("utf-8", errors="replace")[:500]
+        raise RuntimeError(f"HTTP {err.code}: {err_body}") from err
+
+    for cand in body.get("candidates", []):
+        for part in cand.get("content", {}).get("parts", []):
+            inline = part.get("inlineData") or part.get("inline_data")
+            if inline and inline.get("data"):
+                return base64.b64decode(inline["data"])
+    raise RuntimeError(f"No image bytes in REST response: {str(body)[:300]}")
 
 
 def generate_with_imagen(client, model: str, prompt: str, aspect_ratio: str) -> bytes:
@@ -98,54 +184,42 @@ def run_with_retry(fn, retries=3, base_delay=4.0):
         try:
             return fn()
         except Exception as exc:
+            msg = str(exc)
+            if "HTTP 400" in msg or "HTTP 401" in msg or "HTTP 403" in msg or "API_KEY_INVALID" in msg:
+                raise
             if attempt == retries:
                 raise
             wait = base_delay * attempt
-            print(f"    [Retry {attempt}/{retries}] {exc} -> waiting {wait:.1f}s...")
+            print(f"    [Retry {attempt}/{retries}] {msg[:180]} -> waiting {wait:.1f}s...")
             time.sleep(wait)
-
-
-def load_dotenv_key():
-    for fname in (".env.local", ".env"):
-        env_path = BASE_DIR / fname
-        if env_path.is_file():
-            for line in env_path.read_text(encoding="utf-8").splitlines():
-                line = line.strip()
-                if not line or line.startswith("#") or "=" not in line:
-                    continue
-                k, v = line.split("=", 1)
-                if k.strip() == "GEMINI_API_KEY":
-                    return v.strip().strip('"').strip("'")
-    return None
 
 
 def main():
     parser = argparse.ArgumentParser(description="Generate logos & backgrounds for 66 Minecraft biomes.")
-    parser.add_argument("--mode", choices=["gemini", "imagen"], default="gemini",
-                        help="gemini = style-reference generation (best consistency); imagen = pure text-to-image")
-    parser.add_argument("--model", default=None,
-                        help="Override model name (default: gemini-2.5-flash-image or imagen-3.0-generate-002)")
-    parser.add_argument("--dimension", default=None, help="Filter by dimension (e.g. Overworld, 'The Nether', 'The End')")
-    parser.add_argument("--region", default=None, help="Filter by region (e.g. Offshore, Highland, Woodland, Cave)")
-    parser.add_argument("--biome", default=None, help="Filter by single biome id (e.g. deep_dark)")
+    parser.add_argument("--mode", choices=["gemini", "imagen"], default="gemini")
+    parser.add_argument("--model", default=None)
+    parser.add_argument("--dimension", default=None)
+    parser.add_argument("--region", default=None)
+    parser.add_argument("--biome", default=None)
     parser.add_argument("--only", choices=["all", "logo", "background"], default="all")
-    parser.add_argument("--overwrite", action="store_true", help="Overwrite existing PNG files")
-    parser.add_argument("--delay", type=float, default=2.0, help="Seconds to wait between API calls")
-    parser.add_argument("--limit", type=int, default=0, help="Stop after generating N images (0 = no limit)")
+    parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument("--delay", type=float, default=2.0)
+    parser.add_argument("--limit", type=int, default=0)
     args = parser.parse_args()
 
     api_key = os.environ.get("GEMINI_API_KEY") or load_dotenv_key()
     if not api_key:
-        print("Error: Please set the GEMINI_API_KEY environment variable or place it in .env / .env.local.")
+        print("Error: Please set GEMINI_API_KEY in environment, .env, or apikey.ev.")
         sys.exit(1)
 
+    use_sdk = HAS_GENAI and HAS_PIL
     model = args.model or ("gemini-2.5-flash-image" if args.mode == "gemini" else "imagen-3.0-generate-002")
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(api_key=api_key) if use_sdk else None
+    backend = "SDK" if use_sdk else "REST-stdlib"
 
     with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
         biomes = json.load(f)
 
-    # Apply filters
     if args.dimension:
         biomes = [b for b in biomes if b["dimension"].lower() == args.dimension.lower()]
     if args.region:
@@ -157,8 +231,9 @@ def main():
         print("No biomes matched your filter.")
         sys.exit(0)
 
-    print(f"Loaded {len(biomes)} biome(s) | Mode: {args.mode} | Model: {model}")
+    print(f"Loaded {len(biomes)} biome(s) | Backend: {backend} | Mode: {args.mode} | Model: {model}")
     generated_count = 0
+    consecutive_429 = 0
 
     for b in biomes:
         slug = b["id"]
@@ -180,16 +255,39 @@ def main():
 
             print(f"[GEN ] [{b['index']:02d}/66] {name} ({kind}, {ratio})...")
             try:
-                if args.mode == "gemini":
-                    raw = run_with_retry(lambda: generate_with_gemini_ref(client, model, prompt, ref_path, ratio))
-                else:
-                    raw = run_with_retry(lambda: generate_with_imagen(client, model, prompt, ratio))
+                def call_model():
+                    nonlocal model
+                    try:
+                        if args.mode == "imagen" and use_sdk:
+                            return generate_with_imagen(client, model, prompt, ratio)
+                        if use_sdk:
+                            return generate_with_sdk(client, model, prompt, ref_path, ratio)
+                        return generate_with_rest(api_key, model, prompt, ref_path, ratio)
+                    except Exception as e:
+                        if "HTTP 404" in str(e) and model == "gemini-2.5-flash-image":
+                            print("    [Fallback] Switching model to gemini-3.1-flash-image...")
+                            model = "gemini-3.1-flash-image"
+                            if use_sdk:
+                                return generate_with_sdk(client, model, prompt, ref_path, ratio)
+                            return generate_with_rest(api_key, model, prompt, ref_path, ratio)
+                        raise
+
+                raw = run_with_retry(call_model)
                 save_optimized_image(raw, dest, max_size)
                 generated_count += 1
-                print(f"  -> Saved {dest.relative_to(BASE_DIR)}")
+                consecutive_429 = 0
+                print(f"  -> Saved {dest.relative_to(BASE_DIR)} ({dest.stat().st_size} bytes)")
                 time.sleep(args.delay)
             except Exception as exc:
-                print(f"  [ERROR] Failed {name} ({kind}): {exc}")
+                msg = str(exc)
+                print(f"  [ERROR] Failed {name} ({kind}): {msg[:300]}")
+                if "429" in msg or "RESOURCE_EXHAUSTED" in msg or "quota" in msg.lower():
+                    consecutive_429 += 1
+                    if consecutive_429 >= 3:
+                        print(f"Quota/rate limit hit 3 times in a row. Stopping cleanly. Generated: {generated_count}")
+                        return
+                else:
+                    consecutive_429 = 0
 
     print(f"Done! Newly generated images: {generated_count}")
 

@@ -4,7 +4,9 @@ desktop.ini
 .vscode/
 *.log
 minecraft_66_biomes_assets_kit.zip
+minecraft_66_biomes_assets_kit/
 .env
 .env.local
+*.ev
 __pycache__/
 *.pyc
