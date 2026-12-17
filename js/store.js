@@ -9,7 +9,7 @@ window.FC = window.FC || {};
   const STORAGE_KEY = 'threestick:v1';
   const LEGACY_STORAGE_KEY = 'lexicard:v1';
   const HISTORY_DAYS = 90;
-  const CURRENT_CATALOG_VERSION = 2;
+  const CURRENT_CATALOG_VERSION = 3;
   const STORAGE_VERSION = 2;
   const DECK_COLORS = ['#5b5bf0', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#8b5cf6', '#14b8a6'];
 
