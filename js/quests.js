@@ -339,7 +339,7 @@ window.FC = window.FC || {};
     Q('enc-3', 'enchanter', 'story', 'perfectQuizzes', 1, 'Bùa chú hoàn hảo', 'Đạt 100% một bài Quiz.', { xp: 120, chest: 'iron' }),
     Q('enc-4', 'enchanter', 'story', 'quizzes', 10, 'Mười trang sách phép', 'Hoàn thành 10 bài Quiz.', { xp: 150, chest: 'gold' }),
     Q('enc-5', 'enchanter', 'story', 'perfectQuizzes', 5, 'Mắt Ender tinh tường', 'Đạt 100% thêm 5 bài Quiz.', { xp: 250, chest: 'emerald' }),
-    Q('enc-6', 'enchanter', 'story', 'rankIndex', 5, 'Ánh kim của Sắt', 'Đạt Rank Sắt (12.500 XP) trở lên.', { xp: 300, chest: 'diamond' }, true),
+    Q('enc-6', 'enchanter', 'story', 'rankIndex', 5, 'Ánh kim của Sắt', 'Đạt Rank Sắt (35.000 XP) trở lên.', { xp: 300, chest: 'diamond' }, true),
     // Thương Nhân
     Q('d-tra', 'trader', 'daily', 'speak', 5, 'Luyện giọng chợ phiên', 'Bấm nghe phát âm 5 lần trong hôm nay.', { xp: 25, shards: 10 }),
     Q('tra-1', 'trader', 'story', 'cardsCreated', 1, 'Món hàng đầu tiên', 'Tự thêm 1 thẻ từ vựng mới.', { xp: 30, chest: 'wood' }),
