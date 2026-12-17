@@ -194,6 +194,10 @@ window.FC = window.FC || {};
         : FC.art.avatar();
       const rankInfo = FC.ranks?.getCurrentRank?.();
       const rankBadgeHtml = rankInfo ? FC.ranks.renderBadge(rankInfo.xp) : '';
+      const totalChests = FC.rewards?.getTotalChests?.() || 0;
+      const chestBadgeHtml = totalChests > 0
+        ? `<a href="#/character" class="badge badge--warning"><i data-lucide="package"></i>${totalChests} Rương chưa mở</a>`
+        : '';
 
       document.title = 'ThreeStick Education — Bảng điều khiển học từ vựng';
 
@@ -215,6 +219,7 @@ window.FC = window.FC || {};
                 <p class="welcome-card__user">@${esc(settings.username || cloud.profile?.username || 'threestick_edu')}${cloud.admin ? ' · <strong class="admin-tag">ADMIN</strong>' : ''}</p>
                 <div class="welcome-card__badges">
                   ${rankBadgeHtml}
+                  ${chestBadgeHtml}
                   <span class="xp-pill"><i data-lucide="sparkles"></i>Level ${xp.level} · ${(rankInfo ? rankInfo.xp : xp.xp).toLocaleString('vi-VN')} XP</span>
                   <span class="badge badge--success"><i data-lucide="check-circle-2"></i>${g.mastered} từ đã thuộc</span>
                   <a href="#/achievements" class="badge badge--purple"><i data-lucide="trophy"></i>${unlockedCount}/${achievements.length} thành tựu</a>

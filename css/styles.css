@@ -2392,3 +2392,129 @@ tr.is-locked-row { opacity: 0.7; }
   .lb-me-card__actions { width: 100%; }
   .lb-me-card__actions .btn { flex: 1; }
 }
+
+
+/* ---------- Kho Rương Phần Thưởng & Mở Rương (Chests & Loot) ---------- */
+.mc-chest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 10px;
+}
+.mc-chest-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 10px;
+  background: var(--surface-2);
+  border: 3px solid var(--mc-outline);
+  box-shadow: inset 2px 2px 0 var(--bevel-light), inset -2px -2px 0 var(--bevel-dark), var(--shadow-sm);
+}
+.mc-chest-card.has-chest {
+  border-color: var(--chest-color, var(--mc-gold));
+  box-shadow: inset 0 0 0 2px var(--chest-color, var(--mc-gold)), var(--shadow-sm);
+}
+.mc-chest-card.is-empty { opacity: 0.78; }
+.mc-chest-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.mc-chest-card__icon svg { display: block; image-rendering: pixelated; }
+.mc-chest-count {
+  padding: 2px 7px;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: #F2E6C9;
+  background: #1C1D22;
+  border: 2px solid var(--mc-outline);
+}
+.mc-chest-card__name {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--chest-color, var(--text));
+  line-height: 1.2;
+}
+[data-theme='light'] .mc-chest-card__name { color: var(--text); }
+.mc-chest-card__actions { display: flex; flex-direction: column; gap: 5px; margin-top: auto; }
+
+.mc-inv-empty-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px;
+  background: #3B2418;
+  color: #F2E6C9;
+  border: 2px solid #110C0A;
+}
+.mc-inv-empty-banner strong { display: block; font-family: var(--font-display); font-size: 14.5px; color: var(--mc-gold); }
+.mc-inv-empty-banner p { font-size: 13px; margin-top: 2px; opacity: 0.92; }
+.mc-inv-empty-banner__links { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.mc-chest-open {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 8px 0;
+}
+.mc-chest-open__box.is-shaking svg {
+  animation: mcChestShake 0.35s ease-in-out infinite;
+}
+@keyframes mcChestShake {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-7deg) scale(1.06); }
+  75% { transform: rotate(7deg) scale(1.06); }
+}
+.mc-chest-open__status { font-family: var(--font-display); font-size: 15px; font-weight: 700; }
+
+.mc-loot-reveal {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  background: var(--rar-bg, var(--surface-2));
+  border: 3px solid var(--rar-color, var(--mc-gold));
+  animation: mcLootPop 0.25s var(--ease-out);
+}
+@keyframes mcLootPop {
+  from { opacity: 0; transform: scale(0.86); }
+  to { opacity: 1; transform: scale(1); }
+}
+.mc-rarity-pill {
+  padding: 3px 10px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  border: 2px solid #110C0A;
+}
+.mc-loot-reveal__icon svg { display: block; image-rendering: pixelated; }
+.mc-loot-reveal__name { font-family: var(--font-display); font-size: 19px; color: #FFFFFF; }
+.mc-loot-reveal__meta { font-size: 13px; color: #D8CCB0; font-weight: 600; }
+.mc-loot-reveal__desc { font-size: 13px; color: #E3DAC8; }
+.mc-new-note { font-size: 13px; font-weight: 700; color: #80C342; }
+.mc-dup-note { font-size: 13px; font-weight: 700; color: #F5C518; }
+.mc-loot-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; width: 100%; }
+
+.reward-drop-card {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin: 8px auto;
+  text-align: left;
+  background: var(--surface-2);
+  border: 3px solid var(--chest-color, var(--mc-gold));
+  box-shadow: var(--shadow-sm);
+}
+.reward-drop-card__icon svg { display: block; image-rendering: pixelated; }
+.reward-drop-card__body { flex: 1; min-width: 0; }
+.reward-drop-card__eyebrow { display: block; font-family: var(--font-display); font-size: 11px; font-weight: 700; color: var(--chest-color, var(--mc-gold)); }
+.reward-drop-card__body strong { display: block; font-family: var(--font-display); font-size: 15px; color: var(--text); }
+.reward-drop-card__body small { display: block; font-size: 12px; color: var(--text-2); }
+
+.rate-chest-cell { display: flex; align-items: center; gap: 8px; min-width: 190px; }
+.rate-chest-cell small { display: block; font-size: 11.5px; color: var(--muted); }

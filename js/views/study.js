@@ -19,6 +19,7 @@ window.FC = window.FC || {};
     let isRating = false;
     let requeueCounts = {};
     let sessionStats = { 1: 0, 2: 0, 3: 0 };
+    let sessionChestReward = null;
     let swipeStart = null;
 
     const getDeck = () => FC.store.getDeck(deckId);
@@ -52,6 +53,7 @@ window.FC = window.FC || {};
       enterDir = '';
       requeueCounts = {};
       sessionStats = { 1: 0, 2: 0, 3: 0 };
+      sessionChestReward = null;
     }
 
     function currentCard() {
@@ -125,6 +127,10 @@ window.FC = window.FC || {};
         if (index >= queue.length) {
           finished = true;
           enterDir = '';
+          if (!sessionChestReward && FC.rewards?.awardForStudy) {
+            const totalReviewed = sessionStats[1] + sessionStats[2] + sessionStats[3];
+            sessionChestReward = FC.rewards.awardForStudy(totalReviewed);
+          }
         } else {
           enterDir = 'enter-next';
         }
@@ -178,6 +184,8 @@ window.FC = window.FC || {};
                 <span>Đã thuộc</span>
               </div>
             </div>
+
+            ${sessionChestReward && FC.rewards ? FC.rewards.renderDropBanner(sessionChestReward) : ''}
 
             <div class="finish__actions">
               <button type="button" class="btn btn--primary" data-action="restart"><i data-lucide="rotate-cw"></i>Học lại</button>

@@ -16,6 +16,7 @@ window.FC = window.FC || {};
     let answered = null; // index đáp án người dùng đã chọn
     let wrongCards = [];
     let finished = false;
+    let quizChestReward = null;
 
     const getDeck = () => FC.store.getDeck(deckId);
 
@@ -69,6 +70,7 @@ window.FC = window.FC || {};
       answered = null;
       wrongCards = [];
       finished = false;
+      quizChestReward = null;
     }
 
     function choose(optIndex) {
@@ -92,6 +94,9 @@ window.FC = window.FC || {};
       FC.speech.stop();
       if (index + 1 >= questions.length) {
         finished = true;
+        if (!quizChestReward && FC.rewards?.awardForQuiz) {
+          quizChestReward = FC.rewards.awardForQuiz(score, questions.length);
+        }
       } else {
         index += 1;
         answered = null;
@@ -136,6 +141,8 @@ window.FC = window.FC || {};
             </div>
             <h2>${summaryMessage(percent)}</h2>
             <p>Bạn trả lời đúng <strong>${score} / ${total}</strong> câu hỏi · Nhận được <strong>+${total * 10} XP</strong>.</p>
+
+            ${quizChestReward && FC.rewards ? FC.rewards.renderDropBanner(quizChestReward) : ''}
 
             ${wrongCards.length ? `
               <div class="review-list">

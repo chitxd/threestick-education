@@ -15,12 +15,12 @@ window.FC = window.FC || {};
     pants: '#2B3A67',
     cape: 'none',
     bg: 'forest',
-    helmet: 'headband',
+    helmet: 'none',
     chestplate: 'none',
     leggings: 'none',
     boots: 'none',
-    weapon: 'stick3',
-    shield: 'shield_wood',
+    weapon: 'none',
+    shield: 'none',
     useCustomAvatar: true,
   };
 
@@ -113,57 +113,57 @@ window.FC = window.FC || {};
 
   const ITEMS = [
     // Mũ (Helmets)
-    { id: 'headband', slot: 'helmet', category: 'armor', name: 'Băng Đô Ngọc', material: 'emerald', armor: 1, damage: 0, desc: 'Băng đô xanh gắn ngọc vàng ThreeStick.' },
-    { id: 'helmet_leather', slot: 'helmet', category: 'armor', name: 'Mũ Da Thuộc', material: 'leather', armor: 1, damage: 0, desc: 'Nhẹ nhàng, thích hợp cho tân thủ.' },
-    { id: 'helmet_iron', slot: 'helmet', category: 'armor', name: 'Mũ Sắt', material: 'iron', armor: 2, damage: 0, desc: 'Mũ giáp rèn từ quặng Sắt bền bỉ.' },
-    { id: 'helmet_gold', slot: 'helmet', category: 'armor', name: 'Mũ Vàng', material: 'gold', armor: 2, damage: 0, desc: 'Mũ giáp Vàng óng ánh chống Piglin.' },
-    { id: 'helmet_diamond', slot: 'helmet', category: 'armor', name: 'Mũ Kim Cương', material: 'diamond', armor: 3, damage: 0, desc: 'Trang bị tinh anh từ quặng Kim Cương.' },
-    { id: 'helmet_netherite', slot: 'helmet', category: 'armor', name: 'Mũ Netherite', material: 'netherite', armor: 3, damage: 0, desc: 'Giáp đầu tối thượng chống lửa Nether.' },
-    { id: 'crown', slot: 'helmet', category: 'armor', name: 'Vương Miện Vàng', material: 'gold', armor: 2, damage: 0, desc: 'Biểu tượng vinh quang của học viên chăm chỉ.' },
-    { id: 'creeper_hood', slot: 'helmet', category: 'armor', name: 'Đầu Creeper', material: 'creeper', armor: 1, damage: 0, desc: 'Mặt nạ Creeper xanh nổi bật.' },
+    { id: 'headband', slot: 'helmet', category: 'armor', rarity: 'common', name: 'Băng Đô Ngọc', material: 'emerald', armor: 1, damage: 0, desc: 'Băng đô xanh gắn ngọc vàng ThreeStick.' },
+    { id: 'helmet_leather', slot: 'helmet', category: 'armor', rarity: 'common', name: 'Mũ Da Thuộc', material: 'leather', armor: 1, damage: 0, desc: 'Nhẹ nhàng, thích hợp cho tân thủ.' },
+    { id: 'helmet_iron', slot: 'helmet', category: 'armor', rarity: 'uncommon', name: 'Mũ Sắt', material: 'iron', armor: 2, damage: 0, desc: 'Mũ giáp rèn từ quặng Sắt bền bỉ.' },
+    { id: 'helmet_gold', slot: 'helmet', category: 'armor', rarity: 'rare', name: 'Mũ Vàng', material: 'gold', armor: 2, damage: 0, desc: 'Mũ giáp Vàng óng ánh chống Piglin.' },
+    { id: 'helmet_diamond', slot: 'helmet', category: 'armor', rarity: 'epic', name: 'Mũ Kim Cương', material: 'diamond', armor: 3, damage: 0, desc: 'Trang bị tinh anh từ quặng Kim Cương.' },
+    { id: 'helmet_netherite', slot: 'helmet', category: 'armor', rarity: 'legendary', name: 'Mũ Netherite', material: 'netherite', armor: 3, damage: 0, desc: 'Giáp đầu tối thượng chống lửa Nether.' },
+    { id: 'crown', slot: 'helmet', category: 'armor', rarity: 'rare', name: 'Vương Miện Vàng', material: 'gold', armor: 2, damage: 0, desc: 'Biểu tượng vinh quang của học viên chăm chỉ.' },
+    { id: 'creeper_hood', slot: 'helmet', category: 'armor', rarity: 'common', name: 'Đầu Creeper', material: 'creeper', armor: 1, damage: 0, desc: 'Mặt nạ Creeper xanh nổi bật.' },
 
     // Áo Giáp (Chestplates)
-    { id: 'armor_leather', slot: 'chestplate', category: 'armor', name: 'Áo Giáp Da', material: 'leather', armor: 3, damage: 0, desc: 'Áo giáp da mộc mạc dễ di chuyển.' },
-    { id: 'armor_iron', slot: 'chestplate', category: 'armor', name: 'Áo Giáp Sắt', material: 'iron', armor: 6, damage: 0, desc: 'Giáp ngực Sắt bảo vệ vững chắc.' },
-    { id: 'armor_gold', slot: 'chestplate', category: 'armor', name: 'Áo Giáp Vàng', material: 'gold', armor: 5, damage: 0, desc: 'Giáp Vàng hoàng gia rực rỡ.' },
-    { id: 'armor_diamond', slot: 'chestplate', category: 'armor', name: 'Áo Giáp Kim Cương', material: 'diamond', armor: 8, damage: 0, desc: 'Áo giáp Kim Cương xanh ngọc cực hiếm.' },
-    { id: 'armor_netherite', slot: 'chestplate', category: 'armor', name: 'Áo Giáp Netherite', material: 'netherite', armor: 8, damage: 0, desc: 'Giáp Netherite viền vàng bất khả xâm phạm.' },
+    { id: 'armor_leather', slot: 'chestplate', category: 'armor', rarity: 'common', name: 'Áo Giáp Da', material: 'leather', armor: 3, damage: 0, desc: 'Áo giáp da mộc mạc dễ di chuyển.' },
+    { id: 'armor_iron', slot: 'chestplate', category: 'armor', rarity: 'uncommon', name: 'Áo Giáp Sắt', material: 'iron', armor: 6, damage: 0, desc: 'Giáp ngực Sắt bảo vệ vững chắc.' },
+    { id: 'armor_gold', slot: 'chestplate', category: 'armor', rarity: 'rare', name: 'Áo Giáp Vàng', material: 'gold', armor: 5, damage: 0, desc: 'Giáp Vàng hoàng gia rực rỡ.' },
+    { id: 'armor_diamond', slot: 'chestplate', category: 'armor', rarity: 'epic', name: 'Áo Giáp Kim Cương', material: 'diamond', armor: 8, damage: 0, desc: 'Áo giáp Kim Cương xanh ngọc cực hiếm.' },
+    { id: 'armor_netherite', slot: 'chestplate', category: 'armor', rarity: 'legendary', name: 'Áo Giáp Netherite', material: 'netherite', armor: 8, damage: 0, desc: 'Giáp Netherite viền vàng bất khả xâm phạm.' },
 
     // Quần Giáp (Leggings)
-    { id: 'legs_leather', slot: 'leggings', category: 'armor', name: 'Quần Giáp Da', material: 'leather', armor: 2, damage: 0, desc: 'Quần da bền chắc cho thám hiểm.' },
-    { id: 'legs_iron', slot: 'leggings', category: 'armor', name: 'Quần Giáp Sắt', material: 'iron', armor: 5, damage: 0, desc: 'Quần giáp Sắt chống đòn mạnh.' },
-    { id: 'legs_gold', slot: 'leggings', category: 'armor', name: 'Quần Giáp Vàng', material: 'gold', armor: 3, damage: 0, desc: 'Quần giáp Vàng lấp lánh.' },
-    { id: 'legs_diamond', slot: 'leggings', category: 'armor', name: 'Quần Giáp Kim Cương', material: 'diamond', armor: 6, damage: 0, desc: 'Quần giáp Kim Cương siêu cứng.' },
-    { id: 'legs_netherite', slot: 'leggings', category: 'armor', name: 'Quần Giáp Netherite', material: 'netherite', armor: 6, damage: 0, desc: 'Quần giáp Netherite đẳng cấp huyền thoại.' },
+    { id: 'legs_leather', slot: 'leggings', category: 'armor', rarity: 'common', name: 'Quần Giáp Da', material: 'leather', armor: 2, damage: 0, desc: 'Quần da bền chắc cho thám hiểm.' },
+    { id: 'legs_iron', slot: 'leggings', category: 'armor', rarity: 'uncommon', name: 'Quần Giáp Sắt', material: 'iron', armor: 5, damage: 0, desc: 'Quần giáp Sắt chống đòn mạnh.' },
+    { id: 'legs_gold', slot: 'leggings', category: 'armor', rarity: 'rare', name: 'Quần Giáp Vàng', material: 'gold', armor: 3, damage: 0, desc: 'Quần giáp Vàng lấp lánh.' },
+    { id: 'legs_diamond', slot: 'leggings', category: 'armor', rarity: 'epic', name: 'Quần Giáp Kim Cương', material: 'diamond', armor: 6, damage: 0, desc: 'Quần giáp Kim Cương siêu cứng.' },
+    { id: 'legs_netherite', slot: 'leggings', category: 'armor', rarity: 'legendary', name: 'Quần Giáp Netherite', material: 'netherite', armor: 6, damage: 0, desc: 'Quần giáp Netherite đẳng cấp huyền thoại.' },
 
     // Giày (Boots)
-    { id: 'boots_leather', slot: 'boots', category: 'armor', name: 'Giày Da', material: 'leather', armor: 1, damage: 0, desc: 'Giày da nhẹ giúp băng rừng êm ái.' },
-    { id: 'boots_iron', slot: 'boots', category: 'armor', name: 'Giày Sắt', material: 'iron', armor: 2, damage: 0, desc: 'Giày Sắt bảo vệ đôi chân.' },
-    { id: 'boots_gold', slot: 'boots', category: 'armor', name: 'Giày Vàng', material: 'gold', armor: 1, damage: 0, desc: 'Giày Vàng quý tộc.' },
-    { id: 'boots_diamond', slot: 'boots', category: 'armor', name: 'Giày Kim Cương', material: 'diamond', armor: 3, damage: 0, desc: 'Giày Kim Cương lấp lánh dưới chân.' },
-    { id: 'boots_netherite', slot: 'boots', category: 'armor', name: 'Giày Netherite', material: 'netherite', armor: 3, damage: 0, desc: 'Giày Netherite bước qua dung nham.' },
+    { id: 'boots_leather', slot: 'boots', category: 'armor', rarity: 'common', name: 'Giày Da', material: 'leather', armor: 1, damage: 0, desc: 'Giày da nhẹ giúp băng rừng êm ái.' },
+    { id: 'boots_iron', slot: 'boots', category: 'armor', rarity: 'uncommon', name: 'Giày Sắt', material: 'iron', armor: 2, damage: 0, desc: 'Giày Sắt bảo vệ đôi chân.' },
+    { id: 'boots_gold', slot: 'boots', category: 'armor', rarity: 'rare', name: 'Giày Vàng', material: 'gold', armor: 1, damage: 0, desc: 'Giày Vàng quý tộc.' },
+    { id: 'boots_diamond', slot: 'boots', category: 'armor', rarity: 'epic', name: 'Giày Kim Cương', material: 'diamond', armor: 3, damage: 0, desc: 'Giày Kim Cương lấp lánh dưới chân.' },
+    { id: 'boots_netherite', slot: 'boots', category: 'armor', rarity: 'legendary', name: 'Giày Netherite', material: 'netherite', armor: 3, damage: 0, desc: 'Giày Netherite bước qua dung nham.' },
 
     // Vũ khí & Công cụ (Weapons)
-    { id: 'stick3', slot: 'weapon', category: 'weapon', name: '3 Gậy ThreeStick', material: 'wood', armor: 0, damage: 4, desc: 'Vũ khí biểu tượng độc quyền của ThreeStick.' },
-    { id: 'sword_iron', slot: 'weapon', category: 'weapon', name: 'Kiếm Sắt', material: 'iron', armor: 0, damage: 6, desc: 'Thanh kiếm Sắt tin cậy trong mọi trận chiến.' },
-    { id: 'sword_gold', slot: 'weapon', category: 'weapon', name: 'Kiếm Vàng', material: 'gold', armor: 0, damage: 5, desc: 'Thanh kiếm Vàng tỏa sáng.' },
-    { id: 'sword_diamond', slot: 'weapon', category: 'weapon', name: 'Kiếm Kim Cương', material: 'diamond', armor: 0, damage: 7, desc: 'Thanh kiếm Kim Cương sắc bén.' },
-    { id: 'sword_netherite', slot: 'weapon', category: 'weapon', name: 'Kiếm Netherite', material: 'netherite', armor: 0, damage: 8, desc: 'Kiếm Netherite mạnh nhất Minecraft.' },
-    { id: 'pickaxe_iron', slot: 'weapon', category: 'weapon', name: 'Cuốc Sắt', material: 'iron', armor: 0, damage: 4, desc: 'Cuốc đào quặng Kim Cương & Redstone.' },
-    { id: 'pickaxe_diamond', slot: 'weapon', category: 'weapon', name: 'Cuốc Kim Cương', material: 'diamond', armor: 0, damage: 5, desc: 'Cuốc đào Hắc Diện Thạch cực nhanh.' },
-    { id: 'axe_netherite', slot: 'weapon', category: 'weapon', name: 'Rìu Netherite', material: 'netherite', armor: 0, damage: 10, desc: 'Rìu chiến Netherite uy lực tối đa.' },
-    { id: 'book', slot: 'weapon', category: 'weapon', name: 'Sách Phù Phép', material: 'magic', armor: 0, damage: 5, desc: 'Cuốn sách tri thức ẩn chứa 5.000 từ vựng.' },
-    { id: 'torch', slot: 'weapon', category: 'weapon', name: 'Đuốc Sáng', material: 'wood', armor: 0, damage: 2, desc: 'Thắp sáng hang động Deep Dark.' },
+    { id: 'stick3', slot: 'weapon', category: 'weapon', rarity: 'common', name: '3 Gậy ThreeStick', material: 'wood', armor: 0, damage: 4, desc: 'Vũ khí biểu tượng độc quyền của ThreeStick.' },
+    { id: 'sword_iron', slot: 'weapon', category: 'weapon', rarity: 'uncommon', name: 'Kiếm Sắt', material: 'iron', armor: 0, damage: 6, desc: 'Thanh kiếm Sắt tin cậy trong mọi trận chiến.' },
+    { id: 'sword_gold', slot: 'weapon', category: 'weapon', rarity: 'rare', name: 'Kiếm Vàng', material: 'gold', armor: 0, damage: 5, desc: 'Thanh kiếm Vàng tỏa sáng.' },
+    { id: 'sword_diamond', slot: 'weapon', category: 'weapon', rarity: 'epic', name: 'Kiếm Kim Cương', material: 'diamond', armor: 0, damage: 7, desc: 'Thanh kiếm Kim Cương sắc bén.' },
+    { id: 'sword_netherite', slot: 'weapon', category: 'weapon', rarity: 'legendary', name: 'Kiếm Netherite', material: 'netherite', armor: 0, damage: 8, desc: 'Kiếm Netherite mạnh nhất Minecraft.' },
+    { id: 'pickaxe_iron', slot: 'weapon', category: 'weapon', rarity: 'common', name: 'Cuốc Sắt', material: 'iron', armor: 0, damage: 4, desc: 'Cuốc đào quặng Kim Cương & Redstone.' },
+    { id: 'pickaxe_diamond', slot: 'weapon', category: 'weapon', rarity: 'epic', name: 'Cuốc Kim Cương', material: 'diamond', armor: 0, damage: 5, desc: 'Cuốc đào Hắc Diện Thạch cực nhanh.' },
+    { id: 'axe_netherite', slot: 'weapon', category: 'weapon', rarity: 'legendary', name: 'Rìu Netherite', material: 'netherite', armor: 0, damage: 10, desc: 'Rìu chiến Netherite uy lực tối đa.' },
+    { id: 'book', slot: 'weapon', category: 'weapon', rarity: 'rare', name: 'Sách Phù Phép', material: 'magic', armor: 0, damage: 5, desc: 'Cuốn sách tri thức ẩn chứa 5.000 từ vựng.' },
+    { id: 'torch', slot: 'weapon', category: 'weapon', rarity: 'common', name: 'Đuốc Sáng', material: 'wood', armor: 0, damage: 2, desc: 'Thắp sáng hang động Deep Dark.' },
 
     // Khiên & Khiên Banner (Banner Shields)
-    { id: 'shield_wood', slot: 'shield', category: 'shield', name: 'Khiên Gỗ Cổ Điển', material: 'wood', armor: 2, damage: 0, desc: 'Khiên gỗ viền sắt cơ bản chống đòn.' },
-    { id: 'shield_vn', slot: 'shield', category: 'shield', name: 'Khiên Banner Sao Vàng', material: 'gold', armor: 3, damage: 0, desc: 'Khiên gắn cờ đỏ sao vàng năm cánh rực rỡ.' },
-    { id: 'shield_creeper', slot: 'shield', category: 'shield', name: 'Khiên Banner Creeper', material: 'emerald', armor: 3, damage: 0, desc: 'Khiên gắn biểu tượng Creeper xanh lá.' },
-    { id: 'shield_diamond', slot: 'shield', category: 'shield', name: 'Khiên Banner Kim Cương', material: 'diamond', armor: 4, damage: 0, desc: 'Khiên gắn huy hiệu Kim Cương phát sáng.' },
-    { id: 'shield_ender', slot: 'shield', category: 'shield', name: 'Khiên Banner Ender', material: 'netherite', armor: 4, damage: 0, desc: 'Khiên gắn con mắt Ender tím huyền bí.' },
-    { id: 'shield_nether', slot: 'shield', category: 'shield', name: 'Khiên Banner Nether', material: 'netherite', armor: 4, damage: 0, desc: 'Khiên lửa đỏ thẫm khắc viền vàng cổ đại.' },
-    { id: 'shield_cherry', slot: 'shield', category: 'shield', name: 'Khiên Banner Anh Đào', material: 'cherry', armor: 3, damage: 0, desc: 'Khiên hoa anh đào Cherry Grove dịu mắt.' },
-    { id: 'shield_gold', slot: 'shield', category: 'shield', name: 'Khiên Banner Hoàng Gia', material: 'gold', armor: 4, damage: 0, desc: 'Khiên xanh hoàng gia đội vương miện vàng.' },
+    { id: 'shield_wood', slot: 'shield', category: 'shield', rarity: 'common', name: 'Khiên Gỗ Cổ Điển', material: 'wood', armor: 2, damage: 0, desc: 'Khiên gỗ viền sắt cơ bản chống đòn.' },
+    { id: 'shield_vn', slot: 'shield', category: 'shield', rarity: 'rare', name: 'Khiên Banner Sao Vàng', material: 'gold', armor: 3, damage: 0, desc: 'Khiên gắn cờ đỏ sao vàng năm cánh rực rỡ.' },
+    { id: 'shield_creeper', slot: 'shield', category: 'shield', rarity: 'uncommon', name: 'Khiên Banner Creeper', material: 'emerald', armor: 3, damage: 0, desc: 'Khiên gắn biểu tượng Creeper xanh lá.' },
+    { id: 'shield_diamond', slot: 'shield', category: 'shield', rarity: 'epic', name: 'Khiên Banner Kim Cương', material: 'diamond', armor: 4, damage: 0, desc: 'Khiên gắn huy hiệu Kim Cương phát sáng.' },
+    { id: 'shield_ender', slot: 'shield', category: 'shield', rarity: 'legendary', name: 'Khiên Banner Ender', material: 'netherite', armor: 4, damage: 0, desc: 'Khiên gắn con mắt Ender tím huyền bí.' },
+    { id: 'shield_nether', slot: 'shield', category: 'shield', rarity: 'legendary', name: 'Khiên Banner Nether', material: 'netherite', armor: 4, damage: 0, desc: 'Khiên lửa đỏ thẫm khắc viền vàng cổ đại.' },
+    { id: 'shield_cherry', slot: 'shield', category: 'shield', rarity: 'uncommon', name: 'Khiên Banner Anh Đào', material: 'cherry', armor: 3, damage: 0, desc: 'Khiên hoa anh đào Cherry Grove dịu mắt.' },
+    { id: 'shield_gold', slot: 'shield', category: 'shield', rarity: 'epic', name: 'Khiên Banner Hoàng Gia', material: 'gold', armor: 4, damage: 0, desc: 'Khiên xanh hoàng gia đội vương miện vàng.' },
   ];
 
   const ITEM_MAP = new Map(ITEMS.map((it) => [it.id, it]));
@@ -191,14 +191,22 @@ window.FC = window.FC || {};
   const PRESETS = [
     {
       id: 'steve',
-      name: 'Steve Explorer',
-      config: { ...DEFAULT_CONFIG },
+      name: 'Steve Cơ Bản',
+      appearance: {
+        skin: '#E6B89C',
+        hairStyle: 'classic',
+        hairColor: '#4A2E1B',
+        eyes: 'blue',
+        shirt: 'steve',
+        pants: '#2B3A67',
+        cape: 'none',
+        bg: 'forest',
+      },
     },
     {
       id: 'alex',
-      name: 'Alex Ranger',
-      config: {
-        ...DEFAULT_CONFIG,
+      name: 'Alex Rừng Xanh',
+      appearance: {
         skin: '#F7D5BA',
         hairStyle: 'side',
         hairColor: '#C86D2D',
@@ -206,63 +214,49 @@ window.FC = window.FC || {};
         shirt: 'alex',
         pants: '#5C4028',
         cape: 'cherry',
-        helmet: 'none',
-        chestplate: 'armor_leather',
-        leggings: 'legs_leather',
-        boots: 'boots_leather',
-        weapon: 'book',
-        shield: 'shield_cherry',
+        bg: 'cherry',
       },
     },
     {
-      id: 'diamond_knight',
-      name: 'Hiệp Sĩ Kim Cương',
-      config: {
-        ...DEFAULT_CONFIG,
-        hairStyle: 'hood',
-        hairColor: '#1D1B1A',
-        helmet: 'helmet_diamond',
-        chestplate: 'armor_diamond',
-        leggings: 'legs_diamond',
-        boots: 'boots_diamond',
-        cape: 'creeper',
-        weapon: 'sword_diamond',
-        shield: 'shield_diamond',
-        bg: 'diamond',
+      id: 'enderman',
+      name: 'Phù Thủy Ender',
+      appearance: {
+        skin: '#251E30',
+        hairStyle: 'long',
+        hairColor: '#7C4DFF',
+        eyes: 'purple',
+        shirt: 'hoodie_purple',
+        pants: '#443440',
+        cape: 'end',
+        bg: 'end',
       },
     },
     {
-      id: 'netherite_lord',
-      name: 'Chiến Binh Netherite',
-      config: {
-        ...DEFAULT_CONFIG,
+      id: 'crimson',
+      name: 'Thám Hiểm Nether',
+      appearance: {
         skin: '#D69E76',
         hairStyle: 'spiky',
         hairColor: '#C93838',
         eyes: 'gold',
-        helmet: 'helmet_netherite',
-        chestplate: 'armor_netherite',
-        leggings: 'legs_netherite',
-        boots: 'boots_netherite',
+        shirt: 'hoodie_red',
+        pants: '#1F1D24',
         cape: 'migrator',
-        weapon: 'sword_netherite',
-        shield: 'shield_nether',
         bg: 'nether',
       },
     },
     {
-      id: 'vn_champion',
-      name: 'Chiến Binh Sao Vàng',
-      config: {
-        ...DEFAULT_CONFIG,
-        helmet: 'crown',
-        chestplate: 'armor_gold',
-        leggings: 'legs_gold',
-        boots: 'boots_gold',
-        cape: 'migrator',
-        weapon: 'stick3',
-        shield: 'shield_vn',
-        bg: 'forest',
+      id: 'zombie',
+      name: 'Chiến Binh Rêu',
+      appearance: {
+        skin: '#6AA84F',
+        hairStyle: 'classic',
+        hairColor: '#1D1B1A',
+        eyes: 'red',
+        shirt: 'tunic_gold',
+        pants: '#2B3A67',
+        cape: 'creeper',
+        bg: 'cave',
       },
     },
   ];
@@ -306,20 +300,33 @@ window.FC = window.FC || {};
     };
   }
 
+  function sanitizeEquipped(rawCfg, ownedSet) {
+    const c = normalizeConfig(rawCfg);
+    if (!ownedSet) return c;
+    ['helmet', 'chestplate', 'leggings', 'boots', 'weapon', 'shield'].forEach((slot) => {
+      if (c[slot] !== 'none' && !ownedSet.has(c[slot])) {
+        c[slot] = 'none';
+      }
+    });
+    return c;
+  }
+
   function getConfig() {
     try {
       const raw = FC.store?.getSettings?.()?.character;
-      return normalizeConfig(raw);
+      const ownedSet = FC.rewards?.getOwnedSet ? FC.rewards.getOwnedSet() : null;
+      return sanitizeEquipped(raw, ownedSet);
     } catch (e) {
       return { ...DEFAULT_CONFIG };
     }
   }
 
-  function randomConfig() {
+  function randomConfig(ownedSet) {
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)].id;
+    const set = ownedSet || (FC.rewards?.getOwnedSet ? FC.rewards.getOwnedSet() : new Set());
     const pickSlot = (slot) => {
-      const pool = ITEMS.filter((i) => i.slot === slot);
-      return pool[Math.floor(Math.random() * pool.length)].id;
+      const pool = ITEMS.filter((i) => i.slot === slot && set.has(i.id));
+      return pool.length ? pool[Math.floor(Math.random() * pool.length)].id : 'none';
     };
     return normalizeConfig({
       skin: pick(OPTIONS.skins),
@@ -888,6 +895,7 @@ window.FC = window.FC || {};
     SLOT_LABELS,
     PRESETS,
     normalizeConfig,
+    sanitizeEquipped,
     getConfig,
     randomConfig,
     getItem,

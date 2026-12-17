@@ -379,6 +379,9 @@ window.FC = window.FC || {};
           xpEarned,
         });
         outcomeInfo.stars = stars;
+        if (FC.rewards?.awardForAdventure) {
+          outcomeInfo.chestReward = FC.rewards.awardForAdventure(biome, stageIndex, stars);
+        }
         sfx()?.victory();
         renderPlayUi();
       }
@@ -596,6 +599,7 @@ window.FC = window.FC || {};
             <p>${meta.isBoss ? `Bạn đã đánh bại <strong>${esc(biome.boss.name)}</strong>!` : `Hoàn thành Màn ${stageIndex}: <strong>${esc(meta.title)}</strong>`} · Đúng ${correctCount}/${session.questions.length} câu</p>
             <div class="badge badge--green">+${outcomeInfo?.xpEarned || 0} XP Adventure · LV.${lvl.level}${outcomeInfo && outcomeInfo.level > outcomeInfo.prevLevel ? ' (LÊN CẤP!)' : ''}</div>
             <div class="adv-xp-bar" style="width:min(340px,100%)"><span style="width:${xpPct}%"></span></div>
+            ${outcomeInfo?.chestReward && FC.rewards ? FC.rewards.renderDropBanner(outcomeInfo.chestReward) : ''}
             <div class="adv-outcome__actions">
               ${nextStage ? `<a href="#/adventure/${esc(biome.id)}/${nextStage}" class="btn btn--primary"><i data-lucide="arrow-right"></i>Màn ${nextStage}</a>` : ''}
               ${nextBiomeId ? `<a href="#/adventure/${esc(nextBiomeId)}" class="btn btn--orange"><i data-lucide="compass"></i>Biome tiếp theo</a>` : ''}

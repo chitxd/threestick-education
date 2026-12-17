@@ -218,6 +218,7 @@ window.FC = window.FC || {};
     learningGoal: 'Trở thành bậc thầy từ vựng tiếng Anh!',
     dailyGoal: 20,
     character: null,
+    inventory: null,
     uiVersion: 3,
     catalogVersion: 0,
   });

@@ -68,6 +68,55 @@ window.FC = window.FC || {};
         </div>`;
     }
 
+    function renderChestVault() {
+      if (!FC.rewards) return '';
+      const inv = FC.rewards.getInventory();
+      const totalChests = FC.rewards.getTotalChests();
+      const isAdmin = Boolean(FC.cloud?.isAdmin?.());
+
+      return `
+        <div class="card mc-chest-vault">
+          <div class="card__head">
+            <div>
+              <h2 class="card__title">Kho Rương Phần Thưởng (${totalChests} rương)</h2>
+              <p class="card__sub">Kiếm Rương bằng cách ôn Flashcard, làm Quiz và vượt ải 66 Biomes Phiêu lưu</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="badge badge--warning" title="Mảnh Quặng tích từ vật phẩm mở trùng">💎 ${inv.shards.toLocaleString('vi-VN')} Mảnh</span>
+              <span class="badge badge--blue">Đã sưu tầm ${inv.ownedItems.length}/${FC.character.ITEMS.length} món</span>
+              <button type="button" class="btn btn--secondary btn--sm" id="mc-view-rates">
+                <i data-lucide="percent"></i>Tỉ lệ rương
+              </button>
+              ${isAdmin ? '<button type="button" class="btn btn--ghost btn--sm" id="mc-admin-grant-chests"><i data-lucide="sparkles"></i>+1 mỗi Rương (Admin)</button>' : ''}
+            </div>
+          </div>
+
+          <div class="mc-chest-grid">
+            ${FC.rewards.CHESTS.map((ch) => {
+              const count = inv.chests[ch.id] || 0;
+              const canCraft = Boolean(ch.shardCost && inv.shards >= ch.shardCost);
+              return `
+                <article class="mc-chest-card ${count > 0 ? 'has-chest' : 'is-empty'}" style="--chest-color:${ch.color}">
+                  <div class="mc-chest-card__top">
+                    <div class="mc-chest-card__icon">${FC.rewards.renderChestIcon(ch.id, 38)}</div>
+                    <span class="mc-chest-count">×${count}</span>
+                  </div>
+                  <strong class="mc-chest-card__name">${esc(ch.name)}</strong>
+                  <div class="mc-chest-card__actions">
+                    <button type="button" class="btn ${count > 0 ? 'btn--primary' : 'btn--ghost'} btn--sm btn--block" data-open-chest="${esc(ch.id)}" ${count > 0 ? '' : 'disabled'}>
+                      ${count > 0 ? 'Mở Rương' : 'Chưa có'}
+                    </button>
+                    ${ch.shardCost ? `
+                      <button type="button" class="btn btn--secondary btn--sm btn--block" data-craft-chest="${esc(ch.id)}" ${canCraft ? '' : 'disabled'} title="Đổi ${ch.shardCost} Mảnh Quặng lấy 1 ${esc(ch.name)}">
+                        Đổi ${ch.shardCost} 💎
+                      </button>` : ''}
+                  </div>
+                </article>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
     function renderSkinGroup(title, key, items, type = 'chip') {
       return `
         <div class="char-group">
@@ -127,7 +176,7 @@ window.FC = window.FC || {};
               ${renderSkinGroup('Khung nền Avatar', 'bg', opts.bgs, 'chip')}
             ` : `
               <div class="char-presets">
-                <span class="field__label">Chọn nhanh một bộ trang bị hoàn chỉnh</span>
+                <span class="field__label">Mẫu ngoại hình (Da, Tóc, Áo cơ bản, Cape)</span>
                 <div class="char-option-grid">
                   ${FC.character.PRESETS.map((p) => `<button type="button" class="btn btn--secondary btn--sm" data-preset="${esc(p.id)}">${esc(p.name)}</button>`).join('')}
                 </div>
@@ -191,35 +240,45 @@ window.FC = window.FC || {};
       const settings = FC.store.getSettings();
       const cloud = FC.cloud?.getSnapshot?.() || { guest: true };
       const rankInfo = FC.ranks.getCurrentRank();
+      const ownedSet = FC.rewards ? FC.rewards.getOwnedSet() : new Set();
+      draft = FC.character.sanitizeEquipped(draft, ownedSet);
       const stats = FC.character.getGearStats(draft);
       const dirty = hasUnsavedChanges();
 
-      const hotbarSet = new Set(FC.character.HOTBAR_IDS);
-      const hotbarItems = FC.character.HOTBAR_IDS.map((id) => FC.character.getItem(id)).filter(Boolean);
+      const ownedItems = FC.character.ITEMS.filter((it) => ownedSet.has(it.id));
+      const hotbarPool = ownedItems.filter((it) => it.slot === 'weapon' || it.slot === 'shield').slice(0, 9);
+      const hotbarSet = new Set(hotbarPool.map((it) => it.id));
       const mainItems = activeCat === 'all'
-        ? FC.character.ITEMS.filter((it) => !hotbarSet.has(it.id))
-        : FC.character.ITEMS.filter((it) => it.category === activeCat);
+        ? ownedItems.filter((it) => !hotbarSet.has(it.id))
+        : ownedItems.filter((it) => it.category === activeCat);
 
-      const totalGridSlots = activeCat === 'all' ? 36 : Math.max(9, Math.ceil(mainItems.length / 9) * 9);
+      const paddedHotbar = [];
+      for (let i = 0; i < 9; i++) {
+        paddedHotbar.push(hotbarPool[i] || null);
+      }
+
+      const totalGridSlots = Math.max(27, Math.ceil(Math.max(1, mainItems.length) / 9) * 9);
       const paddedMain = [];
       for (let i = 0; i < totalGridSlots; i++) {
         paddedMain.push(mainItems[i] || null);
       }
 
-      document.title = 'Túi Đồ Nhân Vật & Rank Quặng Minecraft — ThreeStick Education';
+      document.title = 'Túi Đồ Nhân Vật & Rương Phần Thưởng — ThreeStick Education';
 
       root.innerHTML = `
         <section class="page">
           <header class="page-head">
             <div>
-              <span class="eyebrow">MINECRAFT SURVIVAL INVENTORY</span>
-              <h1 class="page-title">Túi Đồ Nhân Vật & Rank Quặng</h1>
-              <p class="page-subtitle">Kéo thả vật phẩm từ kho bên dưới lên ô trang bị (hoặc chạm/click) để mặc Áo giáp, Vũ khí và Khiên Banner.</p>
+              <span class="eyebrow">MINECRAFT LOOT & SURVIVAL INVENTORY</span>
+              <h1 class="page-title">Rương Phần Thưởng & Túi Đồ Nhân Vật</h1>
+              <p class="page-subtitle">Mở Rương nhận từ luyện tập và Phiêu lưu để sưu tầm 41 món Áo giáp, Vũ khí, Khiên Banner rồi kéo thả lên nhân vật!</p>
             </div>
             <div class="page-head__actions">
               <a href="#/" class="btn btn--ghost"><i data-lucide="home"></i>Trang chủ</a>
             </div>
           </header>
+
+          ${renderChestVault()}
 
           <!-- Cửa sổ Inventory Minecraft cổ điển -->
           <div class="mc-inv-window">
@@ -316,13 +375,25 @@ window.FC = window.FC || {};
 
             <!-- Kho đồ 9 cột phía dưới (Drop vào đây để tháo trang bị đang mặc) -->
             <div class="mc-inv-storage" id="mc-drop-unequip">
+              ${ownedItems.length === 0 ? `
+                <div class="mc-inv-empty-banner">
+                  <div>
+                    <strong>Kho đồ hiện đang trống (0 / ${FC.character.ITEMS.length} vật phẩm)</strong>
+                    <p>Hãy ôn Flashcard, làm Quiz hoặc chơi chế độ Phiêu lưu để tìm Rương Gỗ → Rương Netherite và mở khóa trang bị!</p>
+                  </div>
+                  <div class="mc-inv-empty-banner__links">
+                    <a href="#/study" class="btn btn--primary btn--sm">Học Flashcard</a>
+                    <a href="#/quiz" class="btn btn--secondary btn--sm">Làm Quiz</a>
+                    <a href="#/adventure" class="btn btn--orange btn--sm">Phiêu lưu 66 Biomes</a>
+                  </div>
+                </div>` : ''}
               <div class="mc-inv-grid" aria-label="Kho trang bị">
                 ${paddedMain.map(renderInvSlot).join('')}
               </div>
 
               <!-- Thanh Hotbar 9 ô dưới cùng -->
               <div class="mc-inv-hotbar" aria-label="Thanh trang bị nhanh Hotbar">
-                ${hotbarItems.map(renderInvSlot).join('')}
+                ${paddedHotbar.map(renderInvSlot).join('')}
               </div>
             </div>
           </div>
@@ -464,6 +535,42 @@ window.FC = window.FC || {};
     });
 
     root.addEventListener('click', (e) => {
+      if (e.target.closest('#mc-view-rates')) {
+        FC.rewards?.openRatesModal?.();
+        return;
+      }
+
+      if (e.target.closest('#mc-admin-grant-chests')) {
+        if (FC.rewards?.grantAllTestChests?.()) {
+          toast('Đã cộng +1 mỗi loại Rương (Admin Test)', 'success');
+          render();
+        }
+        return;
+      }
+
+      const openChestBtn = e.target.closest('[data-open-chest]');
+      if (openChestBtn) {
+        FC.rewards?.openChestModal?.(openChestBtn.dataset.openChest, (_res, didEquip) => {
+          if (didEquip) {
+            draft = FC.character.getConfig();
+          }
+          render();
+        });
+        return;
+      }
+
+      const craftBtn = e.target.closest('[data-craft-chest]');
+      if (craftBtn) {
+        const res = FC.rewards?.craftChestWithShards?.(craftBtn.dataset.craftChest);
+        if (res?.ok) {
+          toast(`Đã chế tạo +1 ${res.chest.name}!`, 'success');
+          render();
+        } else {
+          toast(res?.error || 'Chưa đủ Mảnh Quặng', 'error');
+        }
+        return;
+      }
+
       const catBtn = e.target.closest('[data-cat]');
       if (catBtn) {
         activeCat = catBtn.dataset.cat;
@@ -513,15 +620,15 @@ window.FC = window.FC || {};
       if (preset) {
         const found = FC.character.PRESETS.find((p) => p.id === preset.dataset.preset);
         if (found) {
-          draft = FC.character.normalizeConfig(found.config);
-          toast(`Đã mặc bộ "${found.name}" (bấm Lưu để ghi nhớ)`, 'default');
+          draft = FC.character.normalizeConfig({ ...draft, ...(found.appearance || found.config || {}) });
+          toast(`Đã áp dụng ngoại hình "${found.name}" (bấm Lưu để ghi nhớ)`, 'default');
           render();
         }
         return;
       }
 
       if (e.target.closest('#char-random')) {
-        draft = FC.character.randomConfig();
+        draft = FC.character.randomConfig(FC.rewards?.getOwnedSet?.());
         render();
         return;
       }
