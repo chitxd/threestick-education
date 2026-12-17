@@ -160,15 +160,43 @@
   text-align: left;
 }
 .adv-biome-card:not(.is-locked):hover { transform: translate(-2px, -2px); filter: brightness(1.06); }
-.adv-biome-card.is-locked { opacity: 0.72; filter: grayscale(0.55); }
+.adv-biome-card:not(.is-locked):hover .adv-biome-card__emblem { transform: scale(1.06); }
+.adv-biome-card.is-locked { opacity: 0.72; filter: grayscale(0.82); }
+.adv-lock-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: rgba(17, 12, 10, 0.88);
+  color: #E6C15A;
+  border: 2px solid var(--mc-outline);
+}
+.adv-lock-badge svg { width: 14px; height: 14px; }
 .adv-biome-card__head { display: flex; align-items: center; gap: 12px; }
 .adv-biome-card__emblem {
-  width: 76px;
-  height: 76px;
+  width: 80px;
+  height: 80px;
   flex-shrink: 0;
   filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
+  transition: transform 0.18s ease;
 }
 .adv-biome-card__emblem svg { width: 100%; height: 100%; display: block; }
+.adv-biome-img-wrap, .adv-biome-fallback { position: relative; width: 100%; height: 100%; }
+.adv-biome-logo-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.adv-biome-logo-img.is-loaded { opacity: 1; }
 .adv-biome-card__meta { flex: 1; min-width: 0; }
 .adv-biome-card__num {
   display: inline-block;
@@ -254,11 +282,22 @@
   height: 100%;
   display: block;
 }
+.adv-backdrop__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.adv-backdrop__img.is-loaded { opacity: 1; }
 .adv-backdrop::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(8, 12, 18, 0.14) 0%, rgba(8, 12, 18, 0.28) 55%, rgba(8, 12, 18, 0.42) 100%);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.25) 45%, rgba(0, 0, 0, 0.55) 100%);
 }
 
 .adv-stage-shell .option {

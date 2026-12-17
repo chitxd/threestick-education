@@ -6,6 +6,8 @@ window.FC = window.FC || {};
 (function (FC) {
   'use strict';
 
+  const esc = (v) => (FC.utils ? FC.utils.escapeHtml(v) : String(v ?? ''));
+
   function themeVars(biome) {
     const p = biome?.palette || {};
     return [
@@ -48,62 +50,38 @@ window.FC = window.FC || {};
   }
 
   function renderBiomeIcon(biome) {
-    if (FC.biomeArt && typeof FC.biomeArt.renderBiomeEmblem === 'function') {
-      return FC.biomeArt.renderBiomeEmblem(biome);
-    }
-    const t = biome?.iconType || biome?.region || 'ocean';
-    const accent = biome?.palette?.accent || '#80C342';
-    const sky = biome?.palette?.skyTop || '#2d4c3e';
+    const fallbackSvg = (FC.biomeArt && typeof FC.biomeArt.renderBiomeEmblem === 'function')
+      ? FC.biomeArt.renderBiomeEmblem(biome)
+      : (() => {
+          const t = biome?.iconType || biome?.region || 'ocean';
+          const accent = biome?.palette?.accent || '#80C342';
+          const sky = biome?.palette?.skyTop || '#2d4c3e';
+          return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect width="24" height="24" fill="${sky}"/><rect x="4" y="6" width="16" height="12" fill="${accent}" data-icon="${esc(t)}"/></svg>`;
+        })();
 
-    const ICONS = {
-      ocean: `<rect x="2" y="10" width="20" height="10" fill="#1d6fa5"/><rect x="2" y="10" width="20" height="3" fill="#4cb5f5"/><rect x="5" y="15" width="4" height="2" fill="#9be2ff"/><rect x="13" y="17" width="5" height="2" fill="#9be2ff"/>`,
-      coral: `<rect x="3" y="18" width="18" height="4" fill="#d4b46a"/><rect x="5" y="10" width="4" height="8" fill="#ff5e9c"/><rect x="4" y="8" width="2" height="4" fill="#ff85b3"/><rect x="11" y="12" width="4" height="6" fill="#ffca3a"/><rect x="16" y="9" width="4" height="9" fill="#b45cff"/>`,
-      monument: `<rect x="4" y="16" width="16" height="5" fill="#2b7a78"/><rect x="6" y="10" width="12" height="6" fill="#3aa39f"/><rect x="9" y="5" width="6" height="5" fill="#52c7b8"/><rect x="11" y="12" width="2" height="2" fill="#fff7ae"/>`,
-      ice: `<rect x="3" y="12" width="18" height="9" fill="#63b4e0"/><rect x="6" y="6" width="8" height="6" fill="#a8e6ff"/><rect x="14" y="9" width="5" height="3" fill="#dff6ff"/><rect x="7" y="8" width="2" height="3" fill="#ffffff"/>`,
-      mushroom: `<rect x="9" y="12" width="6" height="10" fill="#dfd5c5"/><rect x="4" y="6" width="16" height="7" fill="#c92a2a"/><rect x="6" y="4" width="12" height="2" fill="#c92a2a"/><rect x="6" y="8" width="3" height="3" fill="#fff5f5"/><rect x="13" y="6" width="3" height="3" fill="#fff5f5"/>`,
-      mountain: `<polygon points="2,21 10,5 18,21" fill="#68727a"/><polygon points="10,21 16,9 22,21" fill="#4f575e"/><polygon points="8,9 10,5 12,9" fill="#f0f6fa"/><polygon points="15,12 16,9 17,12" fill="#e1edf5"/>`,
-      flower: `<rect x="11" y="12" width="2" height="10" fill="#4e9f3d"/><rect x="9" y="5" width="6" height="6" fill="#ffca3a"/><rect x="7" y="7" width="2" height="2" fill="#ff5e7e"/><rect x="15" y="7" width="2" height="2" fill="#ff5e7e"/><rect x="11" y="3" width="2" height="2" fill="#ff5e7e"/>`,
-      cherry: `<rect x="10" y="13" width="4" height="9" fill="#5e3640"/><rect x="4" y="6" width="16" height="8" fill="#f7a8c4"/><rect x="6" y="4" width="12" height="3" fill="#ffcce0"/><rect x="8" y="8" width="2" height="2" fill="#ff6b9d"/><rect x="15" y="9" width="2" height="2" fill="#ff6b9d"/>`,
-      spruce: `<rect x="10" y="17" width="4" height="5" fill="#4a311e"/><rect x="4" y="13" width="16" height="4" fill="#234734"/><rect x="6" y="9" width="12" height="4" fill="#2d5a42"/><rect x="9" y="5" width="6" height="4" fill="#3a7053"/><rect x="11" y="3" width="2" height="2" fill="#3a7053"/>`,
-      snow: `<rect x="2" y="14" width="20" height="8" fill="#eef6fc"/><rect x="2" y="14" width="20" height="2" fill="#ffffff"/><rect x="6" y="5" width="2" height="2" fill="#ffffff"/><rect x="14" y="7" width="2" height="2" fill="#ffffff"/><rect x="10" y="10" width="2" height="2" fill="#cfe8f7"/>`,
-      tree: `<rect x="10" y="13" width="4" height="9" fill="#6e4926"/><rect x="5" y="5" width="14" height="9" fill="#4b9921"/><rect x="7" y="3" width="10" height="3" fill="#67bf34"/>`,
-      birch: `<rect x="10" y="13" width="4" height="9" fill="#e6e1d3"/><rect x="10" y="15" width="2" height="1" fill="#2c2c2c"/><rect x="12" y="18" width="2" height="1" fill="#2c2c2c"/><rect x="5" y="5" width="14" height="8" fill="#77b83c"/>`,
-      'dark-oak': `<rect x="9" y="13" width="6" height="9" fill="#332014"/><rect x="4" y="5" width="16" height="9" fill="#1e3d19"/><rect x="6" y="3" width="12" height="3" fill="#2b5424"/>`,
-      creaking: `<rect x="5" y="4" width="14" height="16" fill="#42464a"/><rect x="7" y="6" width="10" height="12" fill="#25282b"/><rect x="8" y="9" width="2" height="2" fill="#ff8c24"/><rect x="14" y="9" width="2" height="2" fill="#ff8c24"/><rect x="11" y="13" width="2" height="2" fill="#ff8c24"/>`,
-      jungle: `<rect x="9" y="11" width="6" height="11" fill="#614226"/><rect x="3" y="4" width="18" height="8" fill="#2a8a21"/><rect x="5" y="12" width="2" height="6" fill="#3fb833"/><rect x="17" y="12" width="2" height="5" fill="#3fb833"/>`,
-      bamboo: `<rect x="7" y="4" width="3" height="18" fill="#6bc936"/><rect x="14" y="6" width="3" height="16" fill="#52ad23"/><rect x="7" y="10" width="3" height="1" fill="#2b5e10"/><rect x="14" y="14" width="3" height="1" fill="#2b5e10"/><rect x="4" y="7" width="3" height="2" fill="#8ae84f"/>`,
-      water: `<rect x="2" y="9" width="20" height="11" fill="#2980b9"/><rect x="2" y="9" width="20" height="2" fill="#6bc4ff"/><rect x="2" y="18" width="20" height="4" fill="#6e573e"/>`,
-      swamp: `<rect x="2" y="14" width="20" height="8" fill="#364a2b"/><rect x="8" y="6" width="4" height="10" fill="#4f3b2b"/><rect x="4" y="5" width="14" height="6" fill="#4a6b35"/><rect x="5" y="11" width="2" height="4" fill="#5b803f"/><rect x="16" y="14" width="2" height="2" fill="#40c4ff"/>`,
-      beach: `<rect x="2" y="13" width="20" height="9" fill="#ebd99b"/><rect x="2" y="9" width="20" height="5" fill="#269dc4"/><rect x="14" y="16" width="3" height="3" fill="#b84a39"/>`,
-      plains: `<rect x="2" y="14" width="20" height="8" fill="#6e4b2a"/><rect x="2" y="12" width="20" height="4" fill="#65b832"/><rect x="6" y="9" width="2" height="3" fill="#7be03e"/><rect x="15" y="10" width="2" height="2" fill="#ffdf4d"/>`,
-      sunflower: `<rect x="11" y="12" width="2" height="10" fill="#4b9426"/><rect x="6" y="4" width="12" height="10" fill="#f5c518"/><rect x="9" y="7" width="6" height="4" fill="#5c3618"/>`,
-      cactus: `<rect x="10" y="6" width="4" height="16" fill="#3d8a35"/><rect x="6" y="10" width="4" height="3" fill="#3d8a35"/><rect x="6" y="8" width="2" height="4" fill="#3d8a35"/><rect x="14" y="12" width="4" height="3" fill="#3d8a35"/><rect x="16" y="9" width="2" height="5" fill="#3d8a35"/>`,
-      savanna: `<rect x="10" y="12" width="4" height="10" fill="#78533b"/><rect x="4" y="8" width="16" height="4" fill="#829e38"/><rect x="7" y="6" width="10" height="2" fill="#9ab545"/>`,
-      badlands: `<rect x="3" y="16" width="18" height="6" fill="#b84c27"/><rect x="5" y="12" width="14" height="4" fill="#e07a38"/><rect x="7" y="8" width="10" height="4" fill="#f0b654"/><rect x="9" y="5" width="6" height="3" fill="#a83c24"/>`,
-      sculk: `<rect x="3" y="4" width="18" height="16" fill="#071217"/><rect x="5" y="6" width="4" height="4" fill="#00d4c8"/><rect x="14" y="8" width="4" height="3" fill="#00d4c8"/><rect x="8" y="14" width="8" height="3" fill="#00a89e"/><rect x="10" y="10" width="3" height="2" fill="#7bf5ec"/>`,
-      dripstone: `<rect x="3" y="3" width="18" height="4" fill="#635045"/><polygon points="5,7 9,7 7,17" fill="#947868"/><polygon points="12,7 16,7 14,15" fill="#7d6456"/><rect x="6" y="19" width="2" height="2" fill="#4cc3ff"/>`,
-      lush: `<rect x="3" y="4" width="18" height="5" fill="#4e8a2c"/><rect x="6" y="9" width="2" height="7" fill="#6ab53e"/><rect x="6" y="14" width="2" height="3" fill="#ffd94a"/><rect x="14" y="9" width="2" height="5" fill="#6ab53e"/><rect x="13" y="13" width="4" height="3" fill="#ff7ab8"/>`,
-      sulfur: `<rect x="3" y="12" width="18" height="10" fill="#d9c430"/><rect x="6" y="14" width="5" height="4" fill="#a82828"/><rect x="13" y="15" width="4" height="3" fill="#f5e65b"/><rect x="8" y="6" width="2" height="4" fill="#f5ea7d"/><rect x="14" y="5" width="2" height="5" fill="#f5ea7d"/>`,
-      void: `<rect x="2" y="2" width="20" height="20" fill="#050507"/><rect x="6" y="14" width="12" height="3" fill="#5c5c66"/><rect x="7" y="6" width="2" height="2" fill="#8f8fa3"/><rect x="16" y="8" width="2" height="2" fill="#ffffff"/>`,
-      nether: `<rect x="3" y="12" width="18" height="10" fill="#6b1d1d"/><rect x="5" y="14" width="14" height="6" fill="#ff6a1a"/><rect x="7" y="16" width="4" height="3" fill="#ffd13b"/><rect x="14" y="6" width="4" height="4" fill="#ffd95e"/>`,
-      soul: `<rect x="3" y="14" width="18" height="8" fill="#4a3b32"/><polygon points="7,14 10,6 13,14" fill="#38e4ff"/><polygon points="12,14 15,8 18,14" fill="#7ff2ff"/>`,
-      crimson: `<rect x="10" y="12" width="4" height="10" fill="#9c2c46"/><rect x="4" y="6" width="16" height="7" fill="#b81d3d"/><rect x="6" y="8" width="3" height="2" fill="#ffbe3b"/><rect x="14" y="7" width="3" height="2" fill="#ffbe3b"/>`,
-      warped: `<rect x="10" y="12" width="4" height="10" fill="#187872"/><rect x="4" y="6" width="16" height="7" fill="#14a89e"/><rect x="6" y="8" width="3" height="2" fill="#7bf5ec"/><rect x="15" y="7" width="2" height="2" fill="#a84dff"/>`,
-      basalt: `<rect x="4" y="8" width="4" height="14" fill="#3d3c42"/><rect x="10" y="5" width="4" height="17" fill="#525059"/><rect x="16" y="10" width="4" height="12" fill="#2c2b30"/><rect x="8" y="19" width="2" height="3" fill="#ff6a1a"/>`,
-      'end-dragon': `<rect x="4" y="5" width="16" height="14" fill="#17141f"/><rect x="6" y="10" width="4" height="3" fill="#d946ef"/><rect x="14" y="10" width="4" height="3" fill="#d946ef"/><rect x="8" y="15" width="8" height="3" fill="#2f2a3d"/>`,
-      chorus: `<rect x="10" y="12" width="4" height="10" fill="#8b5594"/><rect x="6" y="8" width="4" height="6" fill="#a36ea8"/><rect x="14" y="6" width="4" height="6" fill="#a36ea8"/><rect x="10" y="3" width="4" height="5" fill="#d9b2e0"/>`,
-      end: `<rect x="4" y="13" width="16" height="7" fill="#ded8a2"/><rect x="7" y="15" width="3" height="2" fill="#c4bc7d"/><rect x="13" y="6" width="4" height="7" fill="#a36ea8"/><rect x="9" y="4" width="3" height="4" fill="#e066ff"/>`,
-    };
+    const logoSrc = biome?.logoImage || (biome?.id ? `public/assets/biomes/logos/${String(biome.id).replace(/-/g, '_')}.png` : '');
+    if (!logoSrc) return fallbackSvg;
 
-    const body = ICONS[t] || `<rect x="4" y="6" width="16" height="12" fill="${accent}"/>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect width="24" height="24" fill="${sky}"/>${body}</svg>`;
+    return `
+      <div class="adv-biome-img-wrap">
+        <div class="adv-biome-fallback">${fallbackSvg}</div>
+        <img class="adv-biome-logo-img" src="${esc(logoSrc)}" alt="${esc(biome?.name || 'Biome')}" loading="lazy" decoding="async"
+          onload="this.classList.add('is-loaded');if(this.previousElementSibling)this.previousElementSibling.hidden=true;"
+          onerror="this.remove();" />
+      </div>`;
   }
 
   function renderBackdrop(biome) {
-    if (!FC.biomeArt || typeof FC.biomeArt.renderBiomeBackdrop !== 'function') {
-      return '';
-    }
-    return `<div class="adv-backdrop" aria-hidden="true">${FC.biomeArt.renderBiomeBackdrop(biome)}</div>`;
+    const fallbackSvg = (FC.biomeArt && typeof FC.biomeArt.renderBiomeBackdrop === 'function')
+      ? FC.biomeArt.renderBiomeBackdrop(biome)
+      : '';
+    const bgSrc = biome?.backgroundImage || (biome?.id ? `public/assets/biomes/backgrounds/${String(biome.id).replace(/-/g, '_')}.png` : '');
+
+    return `
+      <div class="adv-backdrop" aria-hidden="true">
+        ${fallbackSvg}
+        ${bgSrc ? `<img class="adv-backdrop__img" src="${esc(bgSrc)}" alt="" decoding="async" onload="this.classList.add('is-loaded');" onerror="this.remove();" />` : ''}
+      </div>`;
   }
 
   function renderDecorStrip(biome) {

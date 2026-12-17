@@ -121,6 +121,7 @@ window.FC = window.FC || {};
               return `
                 <button type="button" class="adv-biome-card ${unlocked ? '' : 'is-locked'}"
                   style="${atm().themeVars(b)}" data-open-biome="${esc(b.id)}">
+                  ${!unlocked ? '<span class="adv-lock-badge" title="Biome đang bị khóa"><i data-lucide="lock"></i></span>' : ''}
                   <div class="adv-biome-card__head">
                     <div class="adv-biome-card__emblem">${atm().renderBiomeIcon(b)}</div>
                     <div class="adv-biome-card__meta">

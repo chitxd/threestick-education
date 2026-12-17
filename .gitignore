@@ -3,3 +3,8 @@ Thumbs.db
 desktop.ini
 .vscode/
 *.log
+minecraft_66_biomes_assets_kit.zip
+.env
+.env.local
+__pycache__/
+*.pyc

@@ -29,6 +29,10 @@ window.FC = window.FC || {};
 
   function register(biome) {
     if (!biome || !biome.id) return;
+    const assetId = String(biome.assetId || biome.id).replace(/-/g, '_');
+    biome.assetId = assetId;
+    if (!biome.logoImage) biome.logoImage = `public/assets/biomes/logos/${assetId}.png`;
+    if (!biome.backgroundImage) biome.backgroundImage = `public/assets/biomes/backgrounds/${assetId}.png`;
     if (biomeMap.has(biome.id)) {
       const idx = biomes.findIndex((b) => b.id === biome.id);
       if (idx !== -1) biomes[idx] = biome;
