@@ -204,9 +204,9 @@ code {
 .site-header .container { max-width: 1320px; }
 
 .navbar {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
   min-height: 68px;
   padding: 10px 0;
@@ -240,11 +240,13 @@ code {
 .nav-links {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex: 1 1 auto;
+  justify-content: flex-start;
   gap: 4px;
   min-width: 0;
+  max-width: 100%;
+  margin: 0 auto;
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: none;
 }
 .nav-links::-webkit-scrollbar { display: none; }
@@ -311,6 +313,7 @@ code {
 .site-header .icon-btn { background: #4B4E56; color: #F2E6C9; }
 .icon-btn:hover { background: var(--surface-3); border-color: var(--mc-gold); }
 .site-header .icon-btn:hover { background: #5D616B; }
+.site-header .icon-btn.is-active { background: var(--mc-grass); border-color: var(--mc-gold); color: #F2E6C9; }
 .icon-btn:active { transform: translateY(2px); }
 .icon-btn--sm { width: 34px; height: 34px; }
 .icon-btn--sm svg { width: 15px; height: 15px; }
@@ -1452,6 +1455,7 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px) {
+  .navbar { display: flex; justify-content: space-between; }
   .nav-links { display: none; }
   .mobile-menu-btn { display: inline-grid; }
 }
