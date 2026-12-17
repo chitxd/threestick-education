@@ -12,6 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/adventure.css" />
 
   <!-- Áp dụng theme trước khi render để tránh nhấp nháy -->
   <script>
@@ -42,6 +43,7 @@
         <nav class="nav-links" id="nav-links" aria-label="Điều hướng chính">
           <a href="#/" class="nav-link" data-nav="home"><i data-lucide="home"></i><span>Trang chủ</span></a>
           <a href="#/decks" class="nav-link" data-nav="decks"><i data-lucide="layers"></i><span>Bộ từ vựng</span></a>
+          <a href="#/adventure" class="nav-link" data-nav="adventure"><i data-lucide="compass"></i><span>Phiêu lưu</span></a>
           <a href="#/studio" class="nav-link" data-nav="studio"><i data-lucide="plus-square"></i><span>Thêm từ</span></a>
           <a href="#/study" class="nav-link" data-nav="study"><i data-lucide="book-open"></i><span>Học Flashcard</span></a>
           <a href="#/quiz" class="nav-link" data-nav="quiz"><i data-lucide="target"></i><span>Quiz</span></a>
@@ -80,6 +82,7 @@
       <nav class="mobile-nav" id="mobile-nav" aria-label="Menu di động" hidden>
         <a href="#/" class="nav-link" data-nav="home"><i data-lucide="home"></i><span>Trang chủ</span></a>
         <a href="#/decks" class="nav-link" data-nav="decks"><i data-lucide="layers"></i><span>Bộ từ vựng</span></a>
+        <a href="#/adventure" class="nav-link" data-nav="adventure"><i data-lucide="compass"></i><span>Phiêu lưu (66 Biomes)</span></a>
         <a href="#/studio" class="nav-link" data-nav="studio"><i data-lucide="plus-square"></i><span>Thêm từ & Kho chủ đề</span></a>
         <a href="#/study" class="nav-link" data-nav="study"><i data-lucide="book-open"></i><span>Học Flashcard</span></a>
         <a href="#/quiz" class="nav-link" data-nav="quiz"><i data-lucide="target"></i><span>Quiz</span></a>
@@ -95,9 +98,9 @@
   <nav class="mobile-bottom-nav" aria-label="Điều hướng nhanh di động">
     <a href="#/" class="mobile-tab" data-nav="home"><i data-lucide="home"></i><span>Trang chủ</span></a>
     <a href="#/decks" class="mobile-tab" data-nav="decks"><i data-lucide="layers"></i><span>Bộ thẻ</span></a>
+    <a href="#/adventure" class="mobile-tab" data-nav="adventure"><i data-lucide="compass"></i><span>Phiêu lưu</span></a>
     <a href="#/study" class="mobile-tab" data-nav="study"><i data-lucide="book-open"></i><span>Học</span></a>
     <a href="#/quiz" class="mobile-tab" data-nav="quiz"><i data-lucide="target"></i><span>Quiz</span></a>
-    <a href="#/stats" class="mobile-tab" data-nav="stats"><i data-lucide="bar-chart-3"></i><span>Thống kê</span></a>
   </nav>
 
   <div id="modal-root"></div>
@@ -151,11 +154,28 @@
   <script src="js/components/modal.js"></script>
   <script src="js/components/forms.js"></script>
 
+  <!-- World Adventure (66 Biomes × 5 Màn = 330 Màn) -->
+  <script src="js/adventure/biomeRegistry.js"></script>
+  <script src="js/adventure/biomes/offshore.js"></script>
+  <script src="js/adventure/biomes/highland.js"></script>
+  <script src="js/adventure/biomes/woodland.js"></script>
+  <script src="js/adventure/biomes/wetland.js"></script>
+  <script src="js/adventure/biomes/flatland.js"></script>
+  <script src="js/adventure/biomes/arid.js"></script>
+  <script src="js/adventure/biomes/caveAndVoid.js"></script>
+  <script src="js/adventure/biomes/nether.js"></script>
+  <script src="js/adventure/biomes/end.js"></script>
+  <script src="js/adventure/progress.js"></script>
+  <script src="js/adventure/sfx.js"></script>
+  <script src="js/adventure/vocabularyProvider.js"></script>
+  <script src="js/adventure/atmosphere.js"></script>
+
   <!-- Views -->
   <script src="js/views/dashboard.js"></script>
   <script src="js/views/deckList.js"></script>
   <script src="js/views/deckDetail.js"></script>
   <script src="js/views/wordStudio.js"></script>
+  <script src="js/views/adventure.js"></script>
   <script src="js/views/study.js"></script>
   <script src="js/views/quiz.js"></script>
   <script src="js/views/stats.js"></script>

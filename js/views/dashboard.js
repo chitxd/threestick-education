@@ -215,7 +215,8 @@ window.FC = window.FC || {};
               <p class="hero-banner__accent">Mỗi ngày tiến bộ một chút!</p>
               <p class="hero-banner__desc">Học từ vựng thông minh, ghi nhớ lâu hơn với Flashcard 3D và thuật toán lặp lại ngắt quãng.</p>
               <div class="hero-banner__actions">
-                <a href="#/study" class="btn btn--orange btn--lg"><i data-lucide="play"></i>Tiếp tục học</a>
+                <a href="#/adventure" class="btn btn--orange btn--lg"><i data-lucide="compass"></i>Phiêu lưu 66 Biomes</a>
+                <a href="#/study" class="btn btn--primary btn--lg"><i data-lucide="play"></i>Học Flashcard</a>
                 <a href="#/decks" class="hero-banner__link">Khám phá bộ từ vựng <i data-lucide="arrow-right"></i></a>
               </div>
             </div>
@@ -240,16 +241,16 @@ window.FC = window.FC || {};
             <div class="card quick-card">
               <h3 class="card__title">Thao tác nhanh</h3>
               <div class="quick-grid">
+                <a href="#/adventure" class="quick-btn quick-btn--orange">
+                  <i data-lucide="compass"></i><span>Phiêu lưu (330 màn)</span>
+                </a>
                 <a href="#/studio" class="quick-btn quick-btn--blue">
                   <i data-lucide="plus-square"></i><span>Kho 25 chủ đề & Thêm từ</span>
                 </a>
                 <button type="button" class="quick-btn quick-btn--green" data-quick="new-card">
                   <i data-lucide="plus-circle"></i><span>Thêm thẻ mới</span>
                 </button>
-                <button type="button" class="quick-btn quick-btn--purple" data-quick="import-csv">
-                  <i data-lucide="file-up"></i><span>Nhập từ vựng CSV</span>
-                </button>
-                <a href="#/quiz" class="quick-btn quick-btn--orange">
+                <a href="#/quiz" class="quick-btn quick-btn--purple">
                   <i data-lucide="target"></i><span>Bắt đầu Quiz</span>
                 </a>
               </div>

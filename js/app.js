@@ -147,7 +147,8 @@ window.FC = window.FC || {};
     const parts = hash.split('/').filter(Boolean);
     const route = parts[0] || '';
     const param = parts[1] ? decodeURIComponent(parts[1]) : '';
-    return { route, param };
+    const param2 = parts[2] ? decodeURIComponent(parts[2]) : '';
+    return { route, param, param2 };
   }
 
   function pickDeckForMode(minCards) {
@@ -167,7 +168,7 @@ window.FC = window.FC || {};
     closeNotif();
     closeMobileNav();
 
-    const { route, param } = parseRoute();
+    const { route, param, param2 } = parseRoute();
 
     if (route === 'study' && !param) {
       const target = pickDeckForMode(1);
@@ -217,6 +218,9 @@ window.FC = window.FC || {};
       lastDeckId = param;
       setActiveNav('quiz');
       currentView = FC.views.quiz.mount(viewEl, param);
+    } else if (route === 'adventure') {
+      setActiveNav('adventure');
+      currentView = FC.views.adventure.mount(viewEl, param, param2);
     } else if (route === 'studio' || route === 'add' || route === 'library') {
       setActiveNav('studio');
       currentView = FC.views.wordStudio.mount(viewEl);

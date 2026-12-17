@@ -1,0 +1,636 @@
+/* ==========================================================================
+   adventure.css — World Adventure Theme Engine, 20 FX, Biomes & Boss Battle
+   ========================================================================== */
+
+.adv-wrap { display: flex; flex-direction: column; gap: 18px; }
+.adv-wrap > * { min-width: 0; }
+
+/* ---- World Map Header & Controls ---- */
+.adv-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background: linear-gradient(180deg, #1E281B 0%, #141913 100%);
+  border: 4px solid var(--mc-outline);
+  box-shadow: inset 3px 3px 0 rgba(128, 195, 66, 0.25), inset -3px -3px 0 rgba(0, 0, 0, 0.55), var(--shadow-lg);
+  color: #F2E6C9;
+}
+.adv-hero__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.adv-hero__eyebrow {
+  display: inline-block;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--mc-gold);
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+.adv-hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 700;
+  color: #F2E6C9;
+  line-height: 1.2;
+}
+.adv-hero__sub { font-size: 13.5px; color: #C9D2C0; margin-top: 4px; }
+
+.adv-hero__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.adv-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: #F2E6C9;
+  background: #2C2E33;
+  border: 2px solid var(--mc-outline);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.16), inset -2px -2px 0 rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+.adv-toggle-pill.is-creative {
+  background: #6D28D9;
+  border-color: var(--mc-gold);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.3), inset -2px -2px 0 rgba(0, 0, 0, 0.35);
+}
+.adv-toggle-pill.is-muted { opacity: 0.72; }
+.adv-toggle-pill svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+.adv-xp-strip {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #121518;
+  border: 2px solid var(--mc-outline);
+}
+.adv-xp-lvl {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--mc-xp);
+  white-space: nowrap;
+}
+.adv-xp-bar {
+  height: 14px;
+  background: #22262B;
+  border: 2px solid var(--mc-outline);
+  padding: 2px;
+}
+.adv-xp-bar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #55A630, #80C342);
+  transition: width 0.35s ease-out;
+}
+.adv-xp-stats {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mc-gold);
+  white-space: nowrap;
+}
+
+/* ---- Dimension Tabs & Region Filter ---- */
+.adv-dims {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.adv-dim-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 10px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-2);
+  background: var(--surface);
+  border: 3px solid var(--mc-outline);
+  box-shadow: inset 2px 2px 0 var(--bevel-light), inset -2px -2px 0 var(--bevel-dark), var(--shadow-sm);
+  cursor: pointer;
+}
+.adv-dim-tab:hover { color: var(--text); transform: translateY(-1px); }
+.adv-dim-tab.is-active {
+  background: var(--mc-grass);
+  color: #F2E6C9;
+  border-color: var(--mc-gold);
+}
+.adv-dim-tab svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+.adv-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.adv-filter-bar .search { flex: 1 1 240px; min-width: 0; }
+
+/* ---- Biome Cards Grid (66 Biomes) ---- */
+.adv-biome-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 14px;
+}
+.adv-biome-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--adv-sky-top), var(--adv-card));
+  color: var(--adv-text);
+  border: 3px solid var(--adv-border-dark);
+  box-shadow: inset 2px 2px 0 var(--adv-border-light), inset -2px -2px 0 var(--adv-border-dark), var(--shadow-sm);
+  transition: transform 0.14s ease, filter 0.14s ease;
+  text-align: left;
+}
+.adv-biome-card:not(.is-locked):hover { transform: translate(-2px, -2px); filter: brightness(1.06); }
+.adv-biome-card.is-locked { opacity: 0.72; filter: grayscale(0.55); }
+.adv-biome-card__head { display: flex; align-items: flex-start; gap: 10px; }
+.adv-biome-card__icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 2px solid var(--adv-border-dark);
+  box-shadow: inset 1px 1px 0 var(--adv-border-light);
+}
+.adv-biome-card__icon svg { width: 100%; height: 100%; display: block; }
+.adv-biome-card__meta { flex: 1; min-width: 0; }
+.adv-biome-card__num {
+  display: inline-block;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--adv-accent);
+}
+.adv-biome-card__title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--adv-text);
+  line-height: 1.25;
+  margin-top: 2px;
+}
+.adv-biome-card__vi { font-size: 12.5px; color: var(--adv-text-muted); }
+.adv-biome-card__desc { font-size: 12.5px; color: var(--adv-text-muted); line-height: 1.4; flex: 1; }
+.adv-biome-card__stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--adv-text);
+}
+.adv-biome-card__boss {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  color: var(--adv-accent);
+}
+
+/* ---- Dynamic Biome Atmosphere & Frame Styles ---- */
+.adv-stage-shell {
+  position: relative;
+  overflow: hidden;
+  padding: 20px;
+  min-height: 540px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: linear-gradient(180deg, var(--adv-sky-top) 0%, var(--adv-sky-bottom) 68%, var(--adv-ground) 100%);
+  color: var(--adv-text);
+  border: 4px solid var(--adv-border-dark);
+  box-shadow: inset 3px 3px 0 var(--adv-border-light), inset -3px -3px 0 var(--adv-border-dark), var(--shadow-lg);
+}
+.adv-stage-shell > *:not(.adv-fx):not(.adv-decor-strip) { position: relative; z-index: 2; min-width: 0; }
+
+/* Frame Material Accents */
+[data-frame="prismarine"] { border-color: #134e4a; }
+[data-frame="sculk"] { box-shadow: inset 0 0 24px rgba(0, 212, 200, 0.2), inset 3px 3px 0 var(--adv-border-light), var(--shadow-lg); }
+[data-frame="netherrack"], [data-frame="crimson"] { border-color: #3d0c0c; }
+[data-frame="soul-sand"] { box-shadow: inset 0 0 26px rgba(56, 228, 255, 0.16), inset 3px 3px 0 var(--adv-border-light), var(--shadow-lg); }
+[data-frame="obsidian"], [data-frame="purpur"], [data-frame="end-stone"] { border-color: #12051f; }
+[data-frame="void"] { border-color: #2f2f38; }
+
+.adv-decor-strip {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 44px;
+  margin-top: auto;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+/* ---- 20 Ambient CSS Particle Effects ---- */
+.adv-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.adv-p { position: absolute; left: var(--fx-left, 50%); width: var(--fx-size, 6px); height: var(--fx-size, 6px); opacity: 0; }
+
+.adv-fx--bubbles .adv-p {
+  bottom: -10px;
+  border: 2px solid rgba(185, 242, 255, 0.75);
+  background: rgba(185, 242, 255, 0.2);
+  animation: advRise var(--fx-dur, 4s) linear var(--fx-delay, 0s) infinite;
+}
+.adv-fx--magmaPull .adv-p {
+  top: -10px;
+  background: rgba(255, 138, 43, 0.7);
+  border: 1px solid #ffd166;
+  animation: advFall var(--fx-dur, 3.2s) linear var(--fx-delay, 0s) infinite;
+}
+.adv-fx--snowfall .adv-p, .adv-fx--powderSnowFrost .adv-p {
+  top: -10px;
+  background: rgba(255, 255, 255, 0.85);
+  animation: advSnow var(--fx-dur, 4.2s) linear var(--fx-delay, 0s) infinite;
+}
+.adv-fx--powderSnowFrost .adv-fx__veil {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 55px rgba(210, 242, 255, 0.45);
+}
+.adv-fx--cherryPetals .adv-p {
+  top: -10px;
+  width: 8px;
+  height: 5px;
+  background: #ffb3cf;
+  animation: advPetal var(--fx-dur, 5s) linear var(--fx-delay, 0s) infinite;
+}
+.adv-fx--windLines .adv-p {
+  top: var(--fx-top, 30%);
+  left: -15%;
+  width: 44px;
+  height: 2px;
+  background: rgba(235, 246, 255, 0.42);
+  animation: advWind var(--fx-dur, 2.8s) linear var(--fx-delay, 0s) infinite;
+}
+.adv-fx--fallingGravel .adv-p {
+  top: -10px;
+  background: #918e8a;
+  border: 1px solid #4d4b48;
+  animation: advFall var(--fx-dur, 2.6s) linear var(--fx-delay, 0s) infinite;
+}
+.adv-fx--fireflies .adv-p {
+  bottom: 14%;
+  background: #d8ff59;
+  box-shadow: 0 0 8px #d8ff59;
+  animation: advFloatGlow var(--fx-dur, 4.5s) ease-in-out var(--fx-delay, 0s) infinite;
+}
+.adv-fx--spores .adv-p {
+  bottom: 8%;
+  background: rgba(173, 255, 194, 0.65);
+  animation: advFloatGlow var(--fx-dur, 5.2s) ease-in-out var(--fx-delay, 0s) infinite;
+}
+.adv-fx--sunbeams .adv-fx__veil {
+  position: absolute;
+  inset: -20% 0 auto 0;
+  height: 80%;
+  background: linear-gradient(125deg, rgba(255, 244, 179, 0.14) 10%, transparent 45%, rgba(255, 244, 179, 0.1) 70%);
+}
+.adv-fx--sunbeams .adv-p {
+  bottom: 12%;
+  background: rgba(255, 241, 168, 0.6);
+  animation: advFloatGlow var(--fx-dur, 5s) ease-in-out var(--fx-delay, 0s) infinite;
+}
+.adv-fx--sandHaze .adv-fx__veil {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 45%;
+  background: linear-gradient(180deg, transparent, rgba(235, 189, 102, 0.24));
+}
+.adv-fx--sandHaze .adv-p {
+  top: 40%;
+  left: -10%;
+  width: 24px;
+  height: 3px;
+  background: rgba(247, 211, 136, 0.4);
+  animation: advWind var(--fx-dur, 3.4s) linear var(--fx-delay, 0s) infinite;
+}
+.adv-fx--sculkPulse .adv-fx__veil {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgba(0, 212, 200, 0.22);
+  animation: advSculkPulse 3.6s ease-in-out infinite;
+}
+.adv-fx--sculkPulse .adv-p {
+  bottom: 10%;
+  background: #00f0e0;
+  animation: advFloatGlow var(--fx-dur, 4.4s) ease-in-out var(--fx-delay, 0s) infinite;
+}
+.adv-fx--dripstoneDrops .adv-p {
+  top: -8px;
+  width: 4px;
+  height: 9px;
+  background: #67c4ff;
+  animation: advFall var(--fx-dur, 2.5s) ease-in var(--fx-delay, 0s) infinite;
+}
+.adv-fx--sulfurMist .adv-fx__veil {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 50%;
+  background: linear-gradient(180deg, transparent, rgba(217, 196, 48, 0.24));
+}
+.adv-fx--sulfurMist .adv-p {
+  bottom: 6%;
+  background: rgba(247, 232, 92, 0.6);
+  animation: advRise var(--fx-dur, 4.4s) linear var(--fx-delay, 0s) infinite;
+}
+.adv-fx--voidStars .adv-p {
+  top: calc(var(--fx-left, 20%) * 0.75);
+  width: 3px;
+  height: 3px;
+  background: #ffffff;
+  animation: advTwinkle var(--fx-dur, 3s) ease-in-out var(--fx-delay, 0s) infinite;
+}
+.adv-fx--lavaEmbers .adv-p {
+  bottom: -10px;
+  background: #ff7b00;
+  box-shadow: 0 0 6px #ff4800;
+  animation: advRise var(--fx-dur, 3.6s) linear var(--fx-delay, 0s) infinite;
+}
+.adv-fx--soulFire .adv-p {
+  bottom: -10px;
+  background: #38e4ff;
+  box-shadow: 0 0 8px #38e4ff;
+  animation: advRise var(--fx-dur, 3.8s) linear var(--fx-delay, 0s) infinite;
+}
+.adv-fx--ashFall .adv-p {
+  top: -10px;
+  background: #9e9a95;
+  animation: advSnow var(--fx-dur, 4.4s) linear var(--fx-delay, 0s) infinite;
+}
+.adv-fx--enderParticles .adv-p {
+  bottom: 10%;
+  background: #d946ef;
+  box-shadow: 0 0 6px #d946ef;
+  animation: advFloatGlow var(--fx-dur, 4s) ease-in-out var(--fx-delay, 0s) infinite;
+}
+
+@keyframes advRise {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 0.85; }
+  85% { opacity: 0.75; }
+  100% { transform: translateY(-480px); opacity: 0; }
+}
+@keyframes advFall {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 0.9; }
+  100% { transform: translateY(500px); opacity: 0; }
+}
+@keyframes advSnow {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 0.85; }
+  100% { transform: translate(26px, 500px); opacity: 0; }
+}
+@keyframes advPetal {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.9; }
+  100% { transform: translate(70px, 500px) rotate(180deg); opacity: 0; }
+}
+@keyframes advWind {
+  0% { transform: translateX(0); opacity: 0; }
+  20% { opacity: 0.7; }
+  100% { transform: translateX(900px); opacity: 0; }
+}
+@keyframes advFloatGlow {
+  0%, 100% { transform: translate(0, 0); opacity: 0.15; }
+  50% { transform: translate(12px, -45px); opacity: 0.9; }
+}
+@keyframes advTwinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.95; }
+}
+@keyframes advSculkPulse {
+  0%, 100% { box-shadow: inset 0 0 18px rgba(0, 212, 200, 0.16); }
+  50% { box-shadow: inset 0 0 42px rgba(0, 240, 224, 0.42); }
+}
+
+/* ---- Biome Stage Path (5 Màn nối tiếp) ---- */
+.adv-path-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.adv-biome-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  background: rgba(12, 16, 22, 0.78);
+  border: 3px solid var(--adv-border-dark);
+  box-shadow: inset 2px 2px 0 var(--adv-border-light);
+}
+.adv-biome-banner__icon { width: 58px; height: 58px; flex-shrink: 0; border: 2px solid var(--adv-border-dark); }
+.adv-biome-banner__icon svg { width: 100%; height: 100%; display: block; }
+.adv-biome-banner h1 { font-family: var(--font-display); font-size: clamp(20px, 3vw, 26px); color: var(--adv-text); }
+.adv-biome-banner p { font-size: 13px; color: var(--adv-text-muted); margin-top: 3px; }
+
+.adv-deck-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: rgba(12, 16, 22, 0.78);
+  border: 2px solid var(--adv-border-dark);
+}
+.adv-deck-picker__label { font-family: var(--font-display); font-size: 13.5px; font-weight: 700; color: var(--adv-accent); display: flex; align-items: center; gap: 6px; }
+.adv-deck-picker select { max-width: 360px; flex: 1; }
+
+.adv-stage-path {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.adv-stage-node {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: rgba(15, 20, 26, 0.88);
+  color: var(--adv-text);
+  border: 3px solid var(--adv-border-dark);
+  box-shadow: inset 2px 2px 0 var(--adv-border-light), var(--shadow-sm);
+}
+.adv-stage-node.is-boss { border-color: var(--mc-gold); background: rgba(34, 14, 24, 0.92); }
+.adv-stage-node.is-locked { opacity: 0.62; }
+.adv-stage-node__num {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  background: var(--adv-sky-top);
+  border: 2px solid var(--adv-border-dark);
+  color: #FFFFFF;
+}
+.adv-stage-node__boss-svg { width: 48px; height: 48px; flex-shrink: 0; }
+.adv-stage-node__boss-svg svg { width: 100%; height: 100%; display: block; }
+.adv-stage-node__body { flex: 1; min-width: 0; }
+.adv-stage-node__body h3 { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--adv-text); }
+.adv-stage-node__body p { font-size: 13px; color: var(--adv-text-muted); margin-top: 2px; }
+.adv-stage-node__stars { display: flex; gap: 3px; font-size: 15px; color: #555; }
+.adv-stage-node__stars .is-on { color: #FFC928; }
+
+/* ---- Level Play Screen & Boss Battle ---- */
+.adv-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: rgba(12, 15, 20, 0.88);
+  border: 3px solid var(--adv-border-dark);
+}
+.adv-hearts { display: flex; align-items: center; gap: 5px; }
+.adv-heart { font-size: 18px; line-height: 1; filter: drop-shadow(0 1px 0 #000); }
+.adv-heart.is-empty { opacity: 0.25; filter: grayscale(1); }
+
+.adv-boss-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: rgba(34, 12, 20, 0.9);
+  border: 3px solid var(--mc-gold);
+}
+.adv-boss-bar__avatar { width: 56px; height: 56px; flex-shrink: 0; }
+.adv-boss-bar__avatar svg { width: 100%; height: 100%; display: block; }
+.adv-boss-bar__info { flex: 1; min-width: 0; }
+.adv-boss-bar__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-family: var(--font-display); font-weight: 700; }
+.adv-boss-hp { height: 14px; background: #1e0b10; border: 2px solid #000; padding: 2px; }
+.adv-boss-hp > span { display: block; height: 100%; background: linear-gradient(90deg, #b91c1c, #ef4444); transition: width 0.3s ease; }
+
+.adv-timer-bar { height: 10px; background: rgba(0, 0, 0, 0.55); border: 2px solid var(--adv-border-dark); overflow: hidden; }
+.adv-timer-bar > span { display: block; height: 100%; background: var(--adv-accent); transition: width 0.2s linear; }
+.adv-timer-bar.is-danger > span { background: #ef4444; }
+
+.adv-hazard-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: rgba(18, 22, 28, 0.85);
+  border: 2px solid var(--adv-accent);
+  font-size: 13px;
+}
+
+.adv-play-card {
+  padding: 22px 18px;
+  background: rgba(14, 18, 24, 0.92);
+  border: 3px solid var(--adv-border-dark);
+  box-shadow: inset 2px 2px 0 var(--adv-border-light), var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.adv-play-prompt { text-align: center; font-family: var(--font-display); font-size: clamp(20px, 3vw, 28px); font-weight: 700; color: #FFFFFF; }
+.adv-play-sub { text-align: center; font-size: 14px; color: var(--adv-text-muted); }
+.adv-pattern { text-align: center; font-family: var(--font-pixel); font-size: clamp(13px, 2.2vw, 18px); letter-spacing: 0.1em; color: var(--mc-gold); word-break: break-word; }
+
+.adv-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+.adv-preview-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px solid var(--adv-border-dark);
+}
+
+/* Hazard Visual Modifiers */
+.adv-stage-shell.fx-shake { animation: advShake 0.38s ease; }
+.adv-stage-shell.fx-hurt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(220, 38, 38, 0.35);
+  z-index: 9;
+  pointer-events: none;
+}
+.adv-stage-shell.fx-frost { box-shadow: inset 0 0 65px rgba(168, 230, 255, 0.65); }
+.adv-stage-shell.fx-poison .adv-play-card { filter: blur(1.4px); }
+.adv-stage-shell.fx-wind .adv-play-card { animation: advWindSway 2.4s ease-in-out infinite; }
+.adv-stage-shell.fx-levitate .option { animation: advLevitate 2.2s ease-in-out infinite; }
+.adv-stage-shell.fx-fatigue .option { opacity: 0.35; pointer-events: none; }
+
+@keyframes advShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+@keyframes advWindSway {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(5px); }
+}
+@keyframes advLevitate {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* ---- Result & YOU DIED Overlays ---- */
+.adv-outcome {
+  padding: 28px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  background: rgba(12, 16, 20, 0.94);
+  border: 4px solid var(--mc-gold);
+}
+.adv-outcome--dead {
+  background: rgba(95, 10, 10, 0.92);
+  border-color: #ef4444;
+}
+.adv-outcome__title {
+  font-family: var(--font-pixel);
+  font-size: clamp(18px, 3vw, 26px);
+  color: var(--mc-gold);
+}
+.adv-outcome--dead .adv-outcome__title { color: #ff6b6b; }
+.adv-outcome__stars { font-size: 32px; letter-spacing: 6px; color: #555; }
+.adv-outcome__stars .is-on { color: #FFC928; }
+.adv-outcome__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+/* ---- Responsive Adventure ---- */
+@media (max-width: 760px) {
+  .adv-dims { grid-template-columns: repeat(2, 1fr); }
+  .adv-xp-strip { grid-template-columns: 1fr; gap: 8px; }
+  .adv-stage-shell { padding: 14px; }
+  .adv-biome-grid { grid-template-columns: 1fr; }
+  .adv-stage-node { flex-wrap: wrap; }
+  .adv-stage-node__stars { margin-left: auto; }
+  .adv-deck-picker select { max-width: none; width: 100%; }
+  .adv-outcome__actions .btn { width: 100%; }
+}
