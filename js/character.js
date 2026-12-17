@@ -751,9 +751,9 @@ window.FC = window.FC || {};
     const x2 = x + w;
     const y2 = y + h;
     return `
-      <polygon points="${x2},${y} ${x2 + dx},${y - dy} ${x2 + dx},${y2 - dy} ${x2},${y2}" fill="${sideCol}" stroke="#110C0A" stroke-width="0.65" stroke-linejoin="round"/>
-      <polygon points="${x},${y} ${x + dx},${y - dy} ${x2 + dx},${y - dy} ${x2},${y}" fill="${topCol}" stroke="#110C0A" stroke-width="0.65" stroke-linejoin="round"/>
-      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${frontCol}" stroke="#110C0A" stroke-width="0.7"/>`;
+      <polygon points="${x2},${y} ${x2 + dx},${y - dy} ${x2 + dx},${y2 - dy} ${x2},${y2}" fill="${sideCol}"/>
+      <polygon points="${x},${y} ${x + dx},${y - dy} ${x2 + dx},${y - dy} ${x2},${y}" fill="${topCol}"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${frontCol}"/>`;
   }
 
   function renderHeldWeapon3d(weaponId, x, y) {
@@ -823,8 +823,8 @@ window.FC = window.FC || {};
 
         <!-- Áo choàng 3D phía sau -->
         ${cp ? `
-          <polygon points="10,18 14,16 14,35 9,37" fill="${cp.side}" stroke="#110C0A" stroke-width="0.65"/>
-          <rect x="14" y="18" width="9" height="17" fill="${cp.bg}" stroke="#110C0A" stroke-width="0.65"/>
+          <polygon points="10,18 14,16 14,35 9,37" fill="${cp.side}"/>
+          <rect x="14" y="18" width="9" height="17" fill="${cp.bg}"/>
         ` : ''}
 
         <!-- Tay phải phía sau & Vũ khí -->
@@ -862,7 +862,7 @@ window.FC = window.FC || {};
         <!-- Tay trái phía trước + Giáp vai + Khiên Banner 3D -->
         ${box3dIso(7.5, 18.5, 5, 11.5, 2.5, 1.5, sp.sleeve, shadeHex(sp.sleeve, -22), sp.hi)}
         <rect x="7.8" y="24.5" width="4.4" height="5.2" fill="${c.skin}"/>
-        ${chestPal ? `<rect x="7.5" y="18.5" width="5" height="3.2" fill="${chestPal.hi}" stroke="#110C0A" stroke-width="0.65"/>` : ''}
+        ${chestPal ? `<rect x="7.5" y="18.5" width="5" height="3.2" fill="${chestPal.hi}"/>` : ''}
         ${renderEquippedShield3d(c.shield, 3.5, 20)}
       </svg>`;
   }
@@ -1062,7 +1062,7 @@ window.FC = window.FC || {};
     });
 
     const weaponHtml = c.weapon && c.weapon !== 'none'
-      ? `<div class="mc3d-attach mc3d-weapon">${renderItemIcon(c.weapon, 40)}</div>`
+      ? `<div class="mc3d-attach mc3d-weapon">${renderItemIcon(c.weapon, 44)}</div>`
       : '';
     const shieldHtml = c.shield && c.shield !== 'none'
       ? `<div class="mc3d-attach mc3d-shield">${renderItemIcon(c.shield, 46)}</div>`

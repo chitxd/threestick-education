@@ -2049,7 +2049,7 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
   width: var(--w);
   height: var(--h);
   box-sizing: border-box;
-  border: 1.5px solid rgba(17, 12, 10, 0.78);
+  border: none;
   backface-visibility: visible;
   overflow: hidden;
 }
@@ -2099,22 +2099,24 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
   left: 0;
   top: 0;
   transform-style: preserve-3d;
+  backface-visibility: visible;
 }
 .mc3d-attach svg {
   display: block;
   image-rendering: pixelated;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
 }
 .mc3d-weapon {
-  transform: translate3d(20px, -14px, 14px) rotateY(-12deg) rotateZ(-14deg);
+  transform-origin: 20% 82%;
+  transform: translate3d(28px, -10px, 19px) rotateZ(-10deg);
 }
 .mc3d-shield {
-  transform: translate3d(-60px, -16px, 14px) rotateY(-18deg);
+  transform: translate3d(-64px, -18px, 16px);
 }
 .mc3d-cape {
   width: 38px;
   height: 56px;
-  border: 2px solid #110C0A;
+  border: none;
   transform: translate3d(-19px, -28px, -14px) rotateX(10deg);
 }
 .mc3d-cape svg { width: 100%; height: 100%; }
