@@ -373,6 +373,7 @@ window.FC = window.FC || {};
     function render() {
       const decks = FC.store.getDecks();
       const g = FC.store.globalStats();
+      const catalogTotal = FC.topicRegistry ? FC.topicRegistry.getTotalWordCount() : 0;
       document.title = 'Hệ thống Thêm Từ & Kho 25 Chủ Đề — ThreeStick Education';
 
       root.innerHTML = `
@@ -396,7 +397,7 @@ window.FC = window.FC || {};
               <i data-lucide="file-spreadsheet"></i><span>Nhập hàng loạt / CSV</span>
             </button>
             <button type="button" class="tab ${activeTab === 'catalog' ? 'is-active' : ''}" data-studio-tab="catalog">
-              <i data-lucide="library"></i><span>Kho 25 Chủ Đề (2.000 từ)</span>
+              <i data-lucide="library"></i><span>Kho 25 Chủ Đề (${catalogTotal.toLocaleString('vi-VN')} từ)</span>
             </button>
           </div>
 
@@ -678,10 +679,11 @@ window.FC = window.FC || {};
 
       if (e.target.closest('[data-action="sync-all"]')) {
         const out = FC.store.syncTopicCatalog();
+        const catalogTotal = FC.topicRegistry ? FC.topicRegistry.getTotalWordCount() : 0;
         toast(
           out.cardsAdded > 0 || out.decksAdded > 0
             ? `Đã bổ sung ${out.decksAdded} chủ đề và ${out.cardsAdded} từ vựng mới!`
-            : 'Tất cả 25 chủ đề và 2.000 từ vựng đều đã đầy đủ!',
+            : `Tất cả 25 chủ đề và ${catalogTotal.toLocaleString('vi-VN')} từ vựng đều đã đầy đủ!`,
           out.cardsAdded > 0 ? 'success' : 'default'
         );
         render();

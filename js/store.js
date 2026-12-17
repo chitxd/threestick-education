@@ -9,7 +9,8 @@ window.FC = window.FC || {};
   const STORAGE_KEY = 'threestick:v1';
   const LEGACY_STORAGE_KEY = 'lexicard:v1';
   const HISTORY_DAYS = 90;
-  const CURRENT_CATALOG_VERSION = 1;
+  const CURRENT_CATALOG_VERSION = 2;
+  const STORAGE_VERSION = 2;
   const DECK_COLORS = ['#5b5bf0', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#8b5cf6', '#14b8a6'];
 
   const { uid, dateKey, addDays, normalizeIpa, normalizePos } = FC.utils;
@@ -32,6 +33,41 @@ window.FC = window.FC || {};
     };
   }
 
+  function catalogCardId(topicId, word) {
+    return `cat:${topicId}:${String(word || '').trim().toLowerCase()}`;
+  }
+
+  function createCatalogCard(topicId, data, srsOverride = null) {
+    return {
+      id: catalogCardId(topicId, data.word),
+      word: String(data.word || '').trim(),
+      ipa: normalizeIpa(data.ipa),
+      pos: normalizePos(data.pos),
+      meaning: String(data.meaning || '').trim(),
+      example: String(data.example || '').trim(),
+      exampleVi: String(data.exampleVi || '').trim(),
+      createdAt: 0,
+      srs: { ...FC.srs.initial(), ...(srsOverride || {}) },
+    };
+  }
+
+  function isSrsModified(srs) {
+    return Boolean(
+      srs && (srs.status !== 'new' || Number(srs.reps) > 0 || Number(srs.lapses) > 0 || Number(srs.interval) > 0)
+    );
+  }
+
+  function matchesCatalogEntry(card, base) {
+    return (
+      String(card.word || '').trim() === String(base.word || '').trim() &&
+      normalizeIpa(card.ipa) === normalizeIpa(base.ipa) &&
+      normalizePos(card.pos) === normalizePos(base.pos) &&
+      String(card.meaning || '').trim() === String(base.meaning || '').trim() &&
+      String(card.example || '').trim() === String(base.example || '').trim() &&
+      String(card.exampleVi || '').trim() === String(base.exampleVi || '').trim()
+    );
+  }
+
   function createDeckObject({ name, description = '', color, topicId = null, icon = 'layers' }) {
     return {
       id: uid(),
@@ -41,7 +77,134 @@ window.FC = window.FC || {};
       topicId: topicId ? String(topicId).trim() : null,
       icon: String(icon || 'layers').trim(),
       createdAt: Date.now(),
+      deletedCatalogWords: [],
       cards: [],
+    };
+  }
+
+  function hydrateDeck(rawDeck) {
+    const deletedCatalogWords = Array.isArray(rawDeck.deletedCatalogWords)
+      ? [...new Set(rawDeck.deletedCatalogWords.map((w) => String(w || '').trim().toLowerCase()).filter(Boolean))]
+      : [];
+
+    const deck = {
+      id: rawDeck.id || uid(),
+      name: String(rawDeck.name || 'Bộ thẻ').trim(),
+      description: String(rawDeck.description || '').trim(),
+      color: DECK_COLORS.includes(rawDeck.color) ? rawDeck.color : DECK_COLORS[0],
+      topicId: rawDeck.topicId ? String(rawDeck.topicId).trim() : null,
+      icon: String(rawDeck.icon || 'layers').trim(),
+      createdAt: Number(rawDeck.createdAt) || Date.now(),
+      deletedCatalogWords,
+      cards: [],
+    };
+
+    const topic = deck.topicId && FC.topicRegistry ? FC.topicRegistry.getTopic(deck.topicId) : null;
+    if (topic && !Array.isArray(rawDeck.cards)) {
+      const deletedSet = new Set(deletedCatalogWords);
+      const rawSrs = rawDeck.catalogSrs && typeof rawDeck.catalogSrs === 'object' ? rawDeck.catalogSrs : {};
+      const srsMap = {};
+      Object.keys(rawSrs).forEach((k) => {
+        srsMap[String(k).trim().toLowerCase()] = rawSrs[k];
+      });
+
+      const baseWords = new Set(topic.cards.map((c) => c.word.trim().toLowerCase()));
+      const customMap = new Map();
+      const extraCustom = [];
+
+      if (Array.isArray(rawDeck.customCards)) {
+        rawDeck.customCards.forEach((c) => {
+          const hydrated = {
+            ...createCard(c),
+            id: c.id || uid(),
+            createdAt: Number(c.createdAt) || Date.now(),
+            srs: { ...FC.srs.initial(), ...c.srs },
+          };
+          const w = hydrated.word.trim().toLowerCase();
+          if (baseWords.has(w) && !customMap.has(w)) {
+            customMap.set(w, hydrated);
+          } else {
+            extraCustom.push(hydrated);
+          }
+        });
+      }
+
+      topic.cards.forEach((base) => {
+        const w = base.word.trim().toLowerCase();
+        if (deletedSet.has(w)) return;
+        if (customMap.has(w)) {
+          deck.cards.push(customMap.get(w));
+        } else {
+          deck.cards.push(createCatalogCard(topic.id, base, srsMap[w]));
+        }
+      });
+
+      extraCustom.forEach((c) => deck.cards.push(c));
+      return deck;
+    }
+
+    const rawCards = Array.isArray(rawDeck.cards) ? rawDeck.cards : [];
+    deck.cards = rawCards.map((c) => ({
+      ...createCard(c),
+      id: c.id || uid(),
+      createdAt: Number(c.createdAt) || Date.now(),
+      srs: { ...FC.srs.initial(), ...c.srs },
+    }));
+    return deck;
+  }
+
+  function serializeDeck(deck) {
+    const topic = deck.topicId && FC.topicRegistry ? FC.topicRegistry.getTopic(deck.topicId) : null;
+    if (!topic) {
+      return {
+        id: deck.id,
+        name: deck.name,
+        description: deck.description,
+        color: deck.color,
+        topicId: deck.topicId || null,
+        icon: deck.icon || 'layers',
+        createdAt: deck.createdAt,
+        cards: deck.cards,
+      };
+    }
+
+    const baseMap = new Map(topic.cards.map((c) => [c.word.trim().toLowerCase(), c]));
+    const catalogSrs = {};
+    const customCards = [];
+
+    deck.cards.forEach((card) => {
+      const w = String(card.word || '').trim().toLowerCase();
+      const base = baseMap.get(w);
+      if (base && matchesCatalogEntry(card, base)) {
+        if (isSrsModified(card.srs)) {
+          catalogSrs[w] = card.srs;
+        }
+      } else {
+        customCards.push(card);
+      }
+    });
+
+    return {
+      id: deck.id,
+      name: deck.name,
+      description: deck.description,
+      color: deck.color,
+      topicId: deck.topicId,
+      icon: deck.icon || 'layers',
+      createdAt: deck.createdAt,
+      catalogSrs,
+      customCards,
+      deletedCatalogWords: Array.isArray(deck.deletedCatalogWords) ? deck.deletedCatalogWords : [],
+    };
+  }
+
+  function serializeState(st) {
+    return {
+      version: STORAGE_VERSION,
+      decks: st.decks.map(serializeDeck),
+      dismissedTopics: Array.isArray(st.dismissedTopics) ? st.dismissedTopics : [],
+      stats: st.stats,
+      settings: st.settings,
     };
   }
 
@@ -67,15 +230,22 @@ window.FC = window.FC || {};
     );
   }
 
-  function syncTopicCatalog(topicIds = null, persist = true) {
+  function syncTopicCatalog(topicIds = null, persist = true, opts = {}) {
     if (!FC.topicRegistry) return { decksAdded: 0, cardsAdded: 0 };
+    const includeDismissed = opts.includeDismissed !== false;
     const filterSet = Array.isArray(topicIds) && topicIds.length ? new Set(topicIds) : null;
+    const dismissedSet = new Set(Array.isArray(state.dismissedTopics) ? state.dismissedTopics : []);
     const topics = FC.topicRegistry.getTopics().filter((t) => !filterSet || filterSet.has(t.id));
 
     let decksAdded = 0;
     let cardsAdded = 0;
 
     topics.forEach((topic) => {
+      if (!includeDismissed && dismissedSet.has(topic.id)) return;
+      if (includeDismissed && state.dismissedTopics) {
+        state.dismissedTopics = state.dismissedTopics.filter((id) => id !== topic.id);
+      }
+
       let deck = findTopicDeck(topic);
       if (!deck) {
         deck = createDeckObject({
@@ -85,18 +255,23 @@ window.FC = window.FC || {};
           topicId: topic.id,
           icon: topic.icon,
         });
-        deck.cards = topic.cards.map(createCard);
+        deck.cards = topic.cards.map((c) => createCatalogCard(topic.id, c));
         state.decks.push(deck);
         decksAdded += 1;
         cardsAdded += deck.cards.length;
       } else {
         if (!deck.topicId) deck.topicId = topic.id;
         if (!deck.icon || deck.icon === 'layers') deck.icon = topic.icon;
+        if (includeDismissed) {
+          deck.deletedCatalogWords = [];
+        }
+        const deletedSet = new Set(Array.isArray(deck.deletedCatalogWords) ? deck.deletedCatalogWords : []);
         const existingWords = new Set(deck.cards.map((c) => c.word.trim().toLowerCase()));
         topic.cards.forEach((cardData) => {
           const w = cardData.word.trim().toLowerCase();
+          if (!includeDismissed && deletedSet.has(w)) return;
           if (!existingWords.has(w)) {
-            deck.cards.push(createCard(cardData));
+            deck.cards.push(createCatalogCard(topic.id, cardData));
             existingWords.add(w);
             cardsAdded += 1;
           }
@@ -129,8 +304,9 @@ window.FC = window.FC || {};
             ? 'threestick_edu'
             : undefined;
         state = {
-          version: 1,
-          decks: Array.isArray(parsed.decks) ? parsed.decks : [],
+          version: STORAGE_VERSION,
+          decks: Array.isArray(parsed.decks) ? parsed.decks.map(hydrateDeck) : [],
+          dismissedTopics: Array.isArray(parsed.dismissedTopics) ? [...new Set(parsed.dismissedTopics)] : [],
           stats: { ...defaultStats(), ...parsed.stats },
           settings: {
             ...defaultSettings(),
@@ -140,31 +316,29 @@ window.FC = window.FC || {};
           },
         };
         if (!state.stats.masteredHistory) state.stats.masteredHistory = {};
-        // Bảo đảm dữ liệu cũ luôn có đủ trường SRS
-        state.decks.forEach((deck) => {
-          deck.cards = Array.isArray(deck.cards) ? deck.cards : [];
-          deck.cards.forEach((c) => { c.srs = { ...FC.srs.initial(), ...c.srs }; });
-        });
+
         const needCatalogSync = (state.settings.catalogVersion || 0) < CURRENT_CATALOG_VERSION;
         if (needCatalogSync) {
-          syncTopicCatalog(null, false);
+          syncTopicCatalog(null, false, { includeDismissed: false });
           state.settings.catalogVersion = CURRENT_CATALOG_VERSION;
         }
-        if (!localStorage.getItem(STORAGE_KEY) || needUiUpgrade || needCatalogSync) save();
+        if (!localStorage.getItem(STORAGE_KEY) || needUiUpgrade || needCatalogSync || parsed.version !== STORAGE_VERSION) {
+          save();
+        }
         return;
       }
     } catch (err) {
       console.warn('[ThreeStick Education] Không đọc được dữ liệu, khởi tạo lại.', err);
     }
-    state = { version: 1, decks: seedDecks(), stats: defaultStats(), settings: defaultSettings() };
-    syncTopicCatalog(null, false);
+    state = { version: STORAGE_VERSION, decks: seedDecks(), dismissedTopics: [], stats: defaultStats(), settings: defaultSettings() };
+    syncTopicCatalog(null, false, { includeDismissed: false });
     state.settings.catalogVersion = CURRENT_CATALOG_VERSION;
     save();
   }
 
   function save() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeState(state)));
     } catch (err) {
       FC.utils.toast('Không thể lưu dữ liệu (bộ nhớ trình duyệt đầy?)', 'error');
     }
@@ -196,6 +370,13 @@ window.FC = window.FC || {};
   }
 
   function deleteDeck(id) {
+    const target = getDeck(id);
+    if (target && target.topicId) {
+      state.dismissedTopics = state.dismissedTopics || [];
+      if (!state.dismissedTopics.includes(target.topicId)) {
+        state.dismissedTopics.push(target.topicId);
+      }
+    }
     state.decks = state.decks.filter((d) => d.id !== id);
     save();
   }
@@ -280,13 +461,26 @@ window.FC = window.FC || {};
   }
 
   function updateCard(deckId, cardId, patch) {
-    const card = findCard(deckId, cardId);
+    const deck = getDeck(deckId);
+    const card = deck?.cards.find((c) => c.id === cardId) || null;
     if (!card) return null;
+    const prevWord = String(card.word || '').trim().toLowerCase();
     ['word', 'meaning', 'example', 'exampleVi'].forEach((k) => {
       if (patch[k] !== undefined) card[k] = String(patch[k]).trim();
     });
     if (patch.ipa !== undefined) card.ipa = normalizeIpa(patch.ipa);
     if (patch.pos !== undefined) card.pos = normalizePos(patch.pos);
+
+    const newWord = String(card.word || '').trim().toLowerCase();
+    if (deck.topicId && prevWord !== newWord) {
+      const topic = FC.topicRegistry?.getTopic(deck.topicId);
+      if (topic && topic.cards.some((b) => b.word.trim().toLowerCase() === prevWord)) {
+        deck.deletedCatalogWords = deck.deletedCatalogWords || [];
+        if (!deck.deletedCatalogWords.includes(prevWord)) {
+          deck.deletedCatalogWords.push(prevWord);
+        }
+      }
+    }
     save();
     return card;
   }
@@ -294,6 +488,17 @@ window.FC = window.FC || {};
   function deleteCard(deckId, cardId) {
     const deck = getDeck(deckId);
     if (!deck) return;
+    const target = deck.cards.find((c) => c.id === cardId);
+    if (target && deck.topicId) {
+      const w = String(target.word || '').trim().toLowerCase();
+      const topic = FC.topicRegistry?.getTopic(deck.topicId);
+      if (topic && topic.cards.some((b) => b.word.trim().toLowerCase() === w)) {
+        deck.deletedCatalogWords = deck.deletedCatalogWords || [];
+        if (!deck.deletedCatalogWords.includes(w)) {
+          deck.deletedCatalogWords.push(w);
+        }
+      }
+    }
     deck.cards = deck.cards.filter((c) => c.id !== cardId);
     save();
   }
@@ -448,7 +653,7 @@ window.FC = window.FC || {};
   }
 
   function exportData() {
-    return JSON.stringify(state, null, 2);
+    return JSON.stringify(serializeState(state), null, 2);
   }
 
   function importData(rawText) {
@@ -456,26 +661,11 @@ window.FC = window.FC || {};
     if (!parsed || !Array.isArray(parsed.decks)) {
       throw new Error('File sao lưu không hợp lệ');
     }
-    const decks = parsed.decks.map((d) => ({
-      id: d.id || uid(),
-      name: String(d.name || 'Bộ thẻ').trim(),
-      description: String(d.description || '').trim(),
-      color: DECK_COLORS.includes(d.color) ? d.color : DECK_COLORS[0],
-      topicId: d.topicId || null,
-      icon: d.icon || 'layers',
-      createdAt: Number(d.createdAt) || Date.now(),
-      cards: Array.isArray(d.cards)
-        ? d.cards.map((c) => ({
-            ...createCard(c),
-            id: c.id || uid(),
-            createdAt: Number(c.createdAt) || Date.now(),
-            srs: { ...FC.srs.initial(), ...c.srs },
-          }))
-        : [],
-    }));
+    const decks = parsed.decks.map(hydrateDeck);
     state = {
-      version: 1,
+      version: STORAGE_VERSION,
       decks,
+      dismissedTopics: Array.isArray(parsed.dismissedTopics) ? [...new Set(parsed.dismissedTopics)] : [],
       stats: { ...defaultStats(), ...(parsed.stats || {}) },
       settings: { ...defaultSettings(), ...(parsed.settings || {}) },
     };

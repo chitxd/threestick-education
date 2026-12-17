@@ -57,6 +57,26 @@ window.FC = window.FC || {};
     topicMap.set(entry.id, entry);
   }
 
+  function extend(topicId, extraWords) {
+    const entry = topicMap.get(String(topicId || '').trim());
+    if (!entry || !Array.isArray(extraWords)) return 0;
+
+    const existing = new Set(entry.words.map((w) => String(w[0] || '').trim().toLowerCase()));
+    let added = 0;
+
+    extraWords.forEach((item) => {
+      if (!Array.isArray(item) || !item[0] || !item[3]) return;
+      const key = String(item[0]).trim().toLowerCase();
+      if (!key || existing.has(key)) return;
+      entry.words.push(item);
+      existing.add(key);
+      added += 1;
+    });
+
+    if (added > 0) entry._cardsCache = null;
+    return added;
+  }
+
   function getTopics() {
     return [...topics].sort((a, b) => a.order - b.order);
   }
@@ -71,6 +91,7 @@ window.FC = window.FC || {};
 
   FC.topicRegistry = {
     register,
+    extend,
     expandWords,
     getTopics,
     getTopic,
