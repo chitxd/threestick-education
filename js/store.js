@@ -432,8 +432,8 @@ window.FC = window.FC || {};
 
   /* ---------------- Decks ---------------- */
 
-  const getDecks = () => state.decks;
-  const getDeck = (id) => state.decks.find((d) => d.id === id) || null;
+  const getDecks = () => (state ? state.decks : []);
+  const getDeck = (id) => (state ? state.decks.find((d) => d.id === id) || null : null);
 
   function createDeck(data) {
     const deck = createDeckObject(data);
@@ -680,6 +680,7 @@ window.FC = window.FC || {};
   }
 
   function globalStats() {
+    if (!state) return { total: 0, new: 0, learning: 0, mastered: 0, due: 0, needReview: 0, streak: 0 };
     const now = Date.now();
     const total = { total: 0, new: 0, learning: 0, mastered: 0, due: 0, needReview: 0 };
     state.decks.forEach((deck) => {
@@ -690,6 +691,7 @@ window.FC = window.FC || {};
   }
 
   function getXpStats() {
+    if (!state) return { xp: 0, level: 1, xpInLevel: 0, xpPerLevel: 100, totalReviews: 0 };
     const g = globalStats();
     const totalReviews = Object.values(state.stats.history || {}).reduce((s, n) => s + (Number(n) || 0), 0);
     const xp = totalReviews * 10 + g.mastered * 25 + g.learning * 5;
@@ -729,8 +731,9 @@ window.FC = window.FC || {};
 
   /* ---------------- Settings & Backup ---------------- */
 
-  const getSettings = () => state.settings;
+  const getSettings = () => (state ? state.settings : defaultSettings());
   function updateSettings(patch) {
+    if (!state) return;
     Object.assign(state.settings, patch);
     save();
   }

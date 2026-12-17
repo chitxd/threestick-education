@@ -377,8 +377,8 @@ window.FC = window.FC || {};
   /* ---------------- Khởi động ---------------- */
 
   async function bootstrap() {
-    mountArtwork();
     FC.store.load();
+    mountArtwork();
     FC.store.subscribe(syncTopbar);
     syncTopbar();
     syncAuthUi();
@@ -398,10 +398,14 @@ window.FC = window.FC || {};
         }
       });
 
-      await Promise.race([
-        FC.cloud.init(),
-        new Promise((resolve) => setTimeout(resolve, 1800)),
-      ]);
+      try {
+        await Promise.race([
+          FC.cloud.init(),
+          new Promise((resolve) => setTimeout(resolve, 1800)),
+        ]);
+      } catch (err) {
+        console.warn('[ThreeStick] Cloud init error:', err);
+      }
       const snap = FC.cloud.getSnapshot();
       lastSessionKey = `${snap.hasSession ? snap.user?.id : 'guest'}:${snap.admin ? '1' : '0'}:${snap.catalogOverridesCount}`;
       syncTopbar();

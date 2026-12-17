@@ -227,8 +227,12 @@ window.FC = window.FC || {};
   }
 
   function getConfig() {
-    const raw = FC.store?.getSettings?.()?.character;
-    return normalizeConfig(raw);
+    try {
+      const raw = FC.store?.getSettings?.()?.character;
+      return normalizeConfig(raw);
+    } catch (e) {
+      return { ...DEFAULT_CONFIG };
+    }
   }
 
   function randomConfig() {
