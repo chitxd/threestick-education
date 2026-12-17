@@ -796,6 +796,7 @@ window.FC = window.FC || {};
 
   FC.cloud = {
     SUPABASE_URL,
+    getClient: initClient,
     init,
     subscribe,
     getSnapshot,

@@ -358,6 +358,9 @@ window.FC = window.FC || {};
     } else if (route === 'quests' || route === 'npc') {
       setActiveNav('quests');
       currentView = FC.views.quests.mount(viewEl, param);
+    } else if (route === 'arena' || route === 'pvp') {
+      setActiveNav('arena');
+      currentView = FC.views.arena.mount(viewEl, param);
     } else if (route === 'settings') {
       setActiveNav('settings');
       currentView = FC.views.settings.mount(viewEl);

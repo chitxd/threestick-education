@@ -226,6 +226,7 @@ window.FC = window.FC || {};
                   <span class="xp-pill"><i data-lucide="sparkles"></i>Level ${xp.level} · ${(rankInfo ? rankInfo.xp : xp.xp).toLocaleString('vi-VN')} XP</span>
                   <span class="badge badge--success"><i data-lucide="check-circle-2"></i>${g.mastered} từ đã thuộc</span>
                   ${questBadgeHtml}
+                  <a href="#/arena" class="badge badge--warning"><i data-lucide="swords"></i>Đấu trường PvP</a>
                   <a href="#/achievements" class="badge badge--purple"><i data-lucide="trophy"></i>${unlockedCount}/${achievements.length} thành tựu${claimableAch > 0 ? ` (+${claimableAch} quà)` : ''}</a>
                   <a href="#/leaderboard" class="badge badge--blue"><i data-lucide="crown"></i>Bảng Rank</a>
                   <a href="#/character" class="badge badge--blue"><i data-lucide="shirt"></i>Custom Nhân vật</a>
@@ -311,6 +312,9 @@ window.FC = window.FC || {};
               <div class="quick-grid">
                 <a href="#/adventure" class="quick-btn quick-btn--orange">
                   <i data-lucide="compass"></i><span>Phiêu lưu (330 màn)</span>
+                </a>
+                <a href="#/arena" class="quick-btn quick-btn--red">
+                  <i data-lucide="swords"></i><span>Đấu trường PvP 1v1</span>
                 </a>
                 <a href="#/quests" class="quick-btn quick-btn--yellow">
                   <i data-lucide="scroll"></i><span>Nhiệm vụ NPC${readyQuests > 0 ? ` (${readyQuests})` : ''}</span>
