@@ -177,6 +177,8 @@ window.FC = window.FC || {};
     function currentFighters() {
       const me = A.getMyFighter();
       if (isOnline && matchRow) {
+        const mySnapChar = role === 'host' ? matchRow.host_character : matchRow.guest_character;
+        if (mySnapChar && Object.keys(mySnapChar).length) me.character = mySnapChar;
         const opp = role === 'host'
           ? {
               id: matchRow.guest_id,
@@ -206,8 +208,24 @@ window.FC = window.FC || {};
       return { me, opp: { name: 'Đối thủ', xp: 0, character: {} } };
     }
 
-    function myHp() { return Math.max(0, 100 - oppDmgDealt); }
-    function oppHp() { return Math.max(0, 100 - myDmgDealt); }
+    function calcTakenDamage(rawTotalDmg, charCfg, isBotDefender = false) {
+      const total = Math.max(0, Number(rawTotalDmg) || 0);
+      if (!total) return 0;
+      if (FC.character?.mitigateDamage) {
+        return FC.character.mitigateDamage(total, charCfg, isBotDefender ? { maxReduction: 0.45 } : {}).finalDmg;
+      }
+      return total;
+    }
+
+    function myHp() {
+      const { me } = currentFighters();
+      return Math.max(0, 100 - calcTakenDamage(oppDmgDealt, me.character, false));
+    }
+
+    function oppHp() {
+      const { opp } = currentFighters();
+      return Math.max(0, 100 - calcTakenDamage(myDmgDealt, opp.character, !isOnline));
+    }
 
     async function refreshRooms(silent = false) {
       if (!FC.cloud?.isAuthenticated?.()) {
@@ -287,6 +305,7 @@ window.FC = window.FC || {};
       }
 
       if (screen === 'battle') {
+        const prevMyHp = myHp();
         const prevOppDmg = oppDmgDealt;
         if (role === 'host') {
           oppScore = Number(row.guest_score) || 0;
@@ -305,7 +324,14 @@ window.FC = window.FC || {};
         }
 
         if (oppDmgDealt > prevOppDmg) {
-          dmgPop = { target: 'me', dmg: oppDmgDealt - prevOppDmg, crit: oppCombo >= 3 };
+          const rawHit = oppDmgDealt - prevOppDmg;
+          const actualHit = Math.max(0, prevMyHp - myHp());
+          dmgPop = {
+            target: 'me',
+            dmg: actualHit,
+            blocked: Math.max(0, rawHit - actualHit),
+            crit: oppCombo >= 3,
+          };
         }
 
         if (row.status === 'finished' || myHp() <= 0 || oppHp() <= 0 || (myFinished && oppFinished)) {
@@ -346,13 +372,20 @@ window.FC = window.FC || {};
         const isCorrect = Math.random() < currentBot.accuracy;
         const remainingSec = Math.max(1, QUESTION_SEC - delay / 1000);
         const res = A.scoreAnswer(isCorrect, remainingSec, oppCombo);
+        const prevMyHp = myHp();
         oppIndex += 1;
         oppCombo = res.combo;
         if (res.correct) {
           oppCorrect += 1;
           oppScore += res.points;
           oppDmgDealt += res.damage;
-          dmgPop = { target: 'me', dmg: res.damage, crit: res.isCrit };
+          const actualHit = Math.max(0, prevMyHp - myHp());
+          dmgPop = {
+            target: 'me',
+            dmg: actualHit,
+            blocked: Math.max(0, res.damage - actualHit),
+            crit: res.isCrit,
+          };
           FC.sfx?.wrong?.();
         }
         if (oppIndex >= questions.length) oppFinished = true;
@@ -407,13 +440,20 @@ window.FC = window.FC || {};
       answeredIdx = optIdx;
 
       const isCorrect = optIdx === q.answerIndex;
+      const prevOppHp = oppHp();
       const res = A.scoreAnswer(isCorrect, timeLeft, myCombo);
       myCombo = res.combo;
       if (res.correct) {
         myCorrect += 1;
         myScore += res.points;
         myDmgDealt += res.damage;
-        dmgPop = { target: 'opp', dmg: res.damage, crit: res.isCrit };
+        const actualHit = Math.max(0, prevOppHp - oppHp());
+        dmgPop = {
+          target: 'opp',
+          dmg: actualHit,
+          blocked: Math.max(0, res.damage - actualHit),
+          crit: res.isCrit,
+        };
         FC.sfx?.correct?.();
       } else {
         FC.sfx?.wrong?.();
@@ -494,8 +534,9 @@ window.FC = window.FC || {};
     }
 
     function renderFighterHudInner({ score, combo, progress, total, hp, pop }) {
+      const blockNote = pop && pop.blocked > 0 ? ` <small>(Giáp đỡ ${pop.blocked})</small>` : '';
       return `
-        ${pop ? `<div class="arena-dmg-pop ${pop.crit ? 'is-crit' : ''}">-${pop.dmg} HP${pop.crit ? ' CRIT!' : ''}</div>` : ''}
+        ${pop ? `<div class="arena-dmg-pop ${pop.crit ? 'is-crit' : ''}">-${pop.dmg} HP${pop.crit ? ' CRIT!' : ''}${blockNote}</div>` : ''}
         ${renderHeartsBar(hp)}
         <div class="arena-fighter__stats">
           <span><strong>${score.toLocaleString('vi-VN')}</strong> điểm</span>
@@ -773,6 +814,9 @@ window.FC = window.FC || {};
 
     function renderBattle() {
       const { me, opp } = currentFighters();
+      const myGear = FC.character?.getGearStats?.(me.character) || { armorPoints: 0, damageReductionPct: 0 };
+      const oppGear = FC.character?.getGearStats?.(opp.character) || { armorPoints: 0, damageReductionPct: 0 };
+      const oppRedPct = !isOnline ? Math.min(45, oppGear.damageReductionPct) : oppGear.damageReductionPct;
       const q = questions[qIndex];
       const timerPct = Math.max(0, Math.min(100, (timeLeft / QUESTION_SEC) * 100));
 
@@ -786,6 +830,7 @@ window.FC = window.FC || {};
                   <span class="badge badge--success">BẠN</span>
                   <strong>${esc(me.name)}</strong>
                   ${FC.ranks ? FC.ranks.renderBadge(me.xp, { compact: true }) : ''}
+                  ${myGear.armorPoints > 0 ? `<span class="arena-armor-tag">🛡 Giáp ${myGear.armorPoints} (-${myGear.damageReductionPct}% ST)</span>` : ''}
                 </div>
               </div>
               <div class="arena-fighter__hud" id="arena-me-hud">
@@ -816,6 +861,7 @@ window.FC = window.FC || {};
                   <span class="badge badge--warning">${isOnline ? 'ĐỐI THỦ' : 'BOT AI'}</span>
                   <strong>${esc(opp.name)}</strong>
                   ${FC.ranks ? FC.ranks.renderBadge(opp.xp, { compact: true }) : ''}
+                  ${oppGear.armorPoints > 0 ? `<span class="arena-armor-tag">🛡 Giáp ${oppGear.armorPoints} (-${oppRedPct}% ST)</span>` : ''}
                 </div>
               </div>
               <div class="arena-fighter__hud" id="arena-opp-hud">

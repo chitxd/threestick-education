@@ -275,6 +275,7 @@ window.FC = window.FC || {};
       const mechanic = meta.hazard?.mechanic || '';
 
       let phase = stageIndex === 1 ? 'preview' : 'playing';
+      const playerGear = FC.character?.getGearStats?.(FC.character.getConfig()) || { armorPoints: 0, damageReductionPct: 0, hasShield: false };
       let qIndex = 0;
       let hearts = meta.hearts;
       const maxHearts = meta.hearts;
@@ -471,7 +472,7 @@ window.FC = window.FC || {};
           }
 
           if (mechanic === 'heal-streak' && combo > 0 && combo % 3 === 0 && hearts < maxHearts) {
-            hearts += 1;
+            hearts = Math.min(maxHearts, Number((hearts + 1).toFixed(1)));
             sfx()?.heal();
             extraNote = 'Hiệu ứng an lành: +1 Tim!';
           } else if (mechanic === 'shield-streak' && combo > 0 && combo % 4 === 0) {
@@ -494,10 +495,25 @@ window.FC = window.FC || {};
             lastFeedback = { ok: false, title: 'Khiên Phấn Hoa đã đỡ đòn!', detail: `Đáp án đúng: ${q.card.word} (${q.card.meaning})` };
           } else {
             combo = 0;
-            hearts = Math.max(0, hearts - 1);
-            sfx()?.wrong();
-            triggerVisualFx('fx-shake', 420);
-            triggerVisualFx('fx-hurt', 320);
+            let heartLoss = 1;
+            if (playerGear.hasShield && playerGear.armorPoints >= 16 && Math.random() < 0.25) {
+              heartLoss = 0;
+            } else if (playerGear.armorPoints >= 18) {
+              heartLoss = 0.5;
+            } else if (playerGear.armorPoints >= 10 && Math.random() < 0.55) {
+              heartLoss = 0.5;
+            } else if (playerGear.armorPoints >= 4 && Math.random() < 0.30) {
+              heartLoss = 0.5;
+            }
+
+            hearts = Math.max(0, Number((hearts - heartLoss).toFixed(1)));
+            if (heartLoss === 0) {
+              sfx()?.click();
+            } else {
+              sfx()?.wrong();
+              triggerVisualFx('fx-shake', 420);
+              triggerVisualFx('fx-hurt', 320);
+            }
 
             if (mechanic === 'swamp-poison') triggerVisualFx('fx-poison', 1500);
             if (mechanic === 'angry-bees') wrongPenaltySec = Math.min(4, wrongPenaltySec + 2);
@@ -513,9 +529,16 @@ window.FC = window.FC || {};
               }
             }
 
+            let wrongTitle = customReason || (meta.isBoss ? `${biome.boss.name} phản công (-1 Tim)!` : 'Chưa đúng (-1 Tim)');
+            if (heartLoss === 0) {
+              wrongTitle = '🛡 Khiên & Giáp đã chặn hoàn toàn đòn đánh!';
+            } else if (heartLoss === 0.5) {
+              wrongTitle = `🛡 Giáp giảm sát thương! ${meta.isBoss ? `${biome.boss.name} phản công ` : ''}(-0.5 Tim · Giáp ${playerGear.armorPoints})`;
+            }
+
             lastFeedback = {
               ok: false,
-              title: customReason || (meta.isBoss ? `${biome.boss.name} phản công (-1 Tim)!` : 'Chưa đúng (-1 Tim)'),
+              title: wrongTitle,
               detail: `Đáp án đúng: ${q.card.word} — ${q.card.meaning}`,
             };
           }
@@ -561,10 +584,13 @@ window.FC = window.FC || {};
       }
 
       function renderHeartsRow() {
-        let html = `<div class="adv-hearts ${hearts === 1 ? 'is-low' : ''}" aria-label="Thanh máu: ${hearts}/${maxHearts} tim">`;
+        let html = `<div class="adv-hearts ${hearts <= 1 ? 'is-low' : ''}" aria-label="Thanh máu: ${hearts}/${maxHearts} tim">`;
         for (let i = 0; i < maxHearts; i++) {
-          const full = i < hearts;
-          html += `<span class="adv-mc-heart ${full ? 'is-full' : 'is-empty'}">${atm().renderHeartSvg(full)}</span>`;
+          const state = hearts >= i + 1 ? 'full' : hearts >= i + 0.5 ? 'half' : 'empty';
+          html += `<span class="adv-mc-heart ${state !== 'empty' ? 'is-full' : 'is-empty'}">${atm().renderHeartSvg(state)}</span>`;
+        }
+        if (playerGear.armorPoints > 0) {
+          html += `<span class="adv-armor-pill" title="Giáp đang mặc giúp giảm sát thương đòn phản công">🛡 ${playerGear.armorPoints} (-${playerGear.damageReductionPct}% ST)</span>`;
         }
         if (hasShield) html += '<span class="badge badge--green">🛡 Khiên</span>';
         html += '</div>';

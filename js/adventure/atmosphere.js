@@ -180,7 +180,8 @@ window.FC = window.FC || {};
   }
 
   /** Trái tim pixel 9x9 chuẩn Minecraft (đầy hoặc rỗng, tọa độ tuyệt đối bằng rect) */
-  function renderHeartSvg(filled = true) {
+  function renderHeartSvg(state = true) {
+    const mode = state === true ? 'full' : state === false ? 'empty' : state;
     const outline =
       '<rect x="2" y="0" width="2" height="1"/><rect x="5" y="0" width="2" height="1"/>' +
       '<rect x="1" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/>' +
@@ -202,12 +203,35 @@ window.FC = window.FC || {};
       '<rect x="2" y="3" width="2" height="1"/><rect x="5" y="3" width="2" height="1"/>' +
       '<rect x="3" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/>';
 
-    if (!filled) {
+    if (mode === 'empty') {
       return `
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
           <g fill="#000000">${outline}</g>
           <g fill="#2c2c32">${baseFill}</g>
           <g fill="#1a1a1f">${innerDark}</g>
+        </svg>`;
+    }
+
+    if (mode === 'half') {
+      const leftFill =
+        '<rect x="2" y="1" width="2" height="1"/>' +
+        '<rect x="1" y="2" width="4" height="3"/>' +
+        '<rect x="2" y="5" width="3" height="1"/>' +
+        '<rect x="3" y="6" width="2" height="1"/>' +
+        '<rect x="4" y="7" width="1" height="1"/>';
+      const leftRim =
+        '<rect x="1" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/>' +
+        '<rect x="3" y="6" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/>';
+      const leftEye =
+        '<rect x="2" y="2" width="1" height="1"/><rect x="2" y="3" width="2" height="1"/><rect x="3" y="4" width="1" height="1"/>';
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
+          <g fill="#000000">${outline}</g>
+          <g fill="#2c2c32">${baseFill}</g>
+          <g fill="#1a1a1f">${innerDark}</g>
+          <g fill="#ff0000">${leftFill}</g>
+          <g fill="#bb1414">${leftRim}</g>
+          <g fill="#600000">${leftEye}</g>
         </svg>`;
     }
 

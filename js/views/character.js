@@ -364,7 +364,8 @@ window.FC = window.FC || {};
                 </div>
 
                 <div class="mc-inv-stats">
-                  <span class="mc-stat-pill" title="Tổng điểm Giáp">🛡 Giáp: <strong>${stats.armorPoints}/20</strong></span>
+                  <span class="mc-stat-pill" title="Tổng điểm Giáp">🛡 Giáp: <strong>${stats.armorPoints}/24</strong></span>
+                  <span class="mc-stat-pill" title="Giảm sát thương nhận vào trong Đấu Trường PvP và Đánh Boss Phiêu lưu">🛡 Giảm ST: <strong>-${stats.damageReductionPct}%</strong></span>
                   <span class="mc-stat-pill" title="Sát thương vũ khí">⚔ Công: <strong>${stats.attackDamage}</strong></span>
                   <span class="mc-stat-pill" title="Số món đang mặc">🎒 Đang mặc: <strong>${stats.equippedCount}/6</strong></span>
                 </div>

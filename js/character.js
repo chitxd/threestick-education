@@ -365,7 +365,21 @@ window.FC = window.FC || {};
         if (k === 'weapon') attackDamage = Math.max(1, Number(it.damage) || 1);
       }
     });
-    return { armorPoints, attackDamage, equippedCount };
+    const effectiveArmor = Math.min(24, armorPoints);
+    const damageReduction = Math.min(0.60, Math.round(effectiveArmor * 2.5) / 100);
+    const damageReductionPct = Math.round(damageReduction * 100);
+    const hasShield = Boolean(c.shield && c.shield !== 'none' && ITEM_MAP.get(c.shield));
+    return { armorPoints, attackDamage, equippedCount, damageReduction, damageReductionPct, hasShield };
+  }
+
+  function mitigateDamage(rawDmg, rawCfg, opts = {}) {
+    const dmg = Math.max(0, Number(rawDmg) || 0);
+    if (!dmg) return { finalDmg: 0, blocked: 0, reductionPct: 0 };
+    const stats = getGearStats(rawCfg);
+    const cap = Number.isFinite(opts.maxReduction) ? opts.maxReduction : 0.60;
+    const red = Math.min(cap, stats.damageReduction);
+    const finalDmg = Math.max(1, Math.round(dmg * (1 - red)));
+    return { finalDmg, blocked: Math.max(0, dmg - finalDmg), reductionPct: Math.round(red * 100) };
   }
 
   function shadeHex(hex, delta) {
@@ -1235,6 +1249,7 @@ window.FC = window.FC || {};
     randomConfig,
     getItem,
     getGearStats,
+    mitigateDamage,
     renderSlotPlaceholder,
     renderItemIcon,
     renderAvatar,

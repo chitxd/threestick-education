@@ -3346,13 +3346,42 @@ tr.is-locked-row { opacity: 0.7; }
   padding: 2px 8px;
   background: #DC2626;
   color: #FFFFFF;
-  font-family: var(--font-pixel);
-  font-size: 11px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
   border: 2px solid var(--mc-outline);
   animation: dmgFloat 0.9s ease forwards;
   z-index: 4;
 }
+.arena-dmg-pop small { font-size: 11px; opacity: 0.95; }
 .arena-dmg-pop.is-crit { background: var(--mc-gold); color: #1A1109; }
+.arena-armor-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  background: var(--primary-soft);
+  color: var(--mc-diamond);
+  border: 1.5px solid var(--mc-outline);
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+[data-theme="light"] .arena-armor-tag { color: #0F4C81; }
+.adv-armor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  margin-left: 4px;
+  background: rgba(56, 189, 248, 0.22);
+  color: #BAE6FD;
+  border: 1.5px solid #110C0A;
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
 @keyframes dmgFloat {
   0% { opacity: 0; transform: translateY(6px) scale(0.85); }
   25% { opacity: 1; transform: translateY(0) scale(1.06); }
