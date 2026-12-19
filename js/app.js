@@ -406,6 +406,7 @@ window.FC = window.FC || {};
 
   async function bootstrap() {
     FC.store.load();
+    FC.fx?.init?.();
     mountArtwork();
     FC.store.subscribe(syncTopbar);
     syncTopbar();

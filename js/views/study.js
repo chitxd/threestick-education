@@ -120,6 +120,14 @@ window.FC = window.FC || {};
 
       const btn = root.querySelector(`[data-rate="${rating}"]`);
       if (btn) btn.classList.add('is-pressed');
+      if (rating === 3) {
+        FC.adventureSfx?.play?.quizCorrect?.();
+        FC.fx?.burstFromEl?.(btn, 'xp', 14);
+        FC.fx?.floatTextFromEl?.(btn, 'Đã thuộc! +XP', 'xp');
+      } else if (rating === 2) {
+        FC.adventureSfx?.play?.click?.();
+        FC.fx?.burstFromEl?.(btn, 'gold', 8);
+      }
 
       setTimeout(() => {
         isRating = false;
@@ -137,6 +145,8 @@ window.FC = window.FC || {};
             const totalReviewed = sessionStats[1] + sessionStats[2] + sessionStats[3];
             sessionChestReward = FC.rewards.awardForStudy(totalReviewed);
           }
+          FC.adventureSfx?.play?.victory?.();
+          FC.fx?.celebrate?.();
         } else {
           enterDir = 'enter-next';
         }

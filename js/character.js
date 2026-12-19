@@ -403,14 +403,19 @@ window.FC = window.FC || {};
     return map[shirtId] || map.steve;
   }
 
-  function armorMaterialFromId(id) {
+  function armorMaterialKeyFromId(id) {
     if (!id || id === 'none') return null;
-    if (id.includes('leather')) return MATERIAL_PALETTES.leather;
-    if (id.includes('iron')) return MATERIAL_PALETTES.iron;
-    if (id.includes('gold')) return MATERIAL_PALETTES.gold;
-    if (id.includes('diamond')) return MATERIAL_PALETTES.diamond;
-    if (id.includes('netherite')) return MATERIAL_PALETTES.netherite;
+    if (id.includes('leather')) return 'leather';
+    if (id.includes('iron')) return 'iron';
+    if (id.includes('gold')) return 'gold';
+    if (id.includes('diamond')) return 'diamond';
+    if (id.includes('netherite')) return 'netherite';
     return null;
+  }
+
+  function armorMaterialFromId(id) {
+    const key = armorMaterialKeyFromId(id);
+    return key ? MATERIAL_PALETTES[key] : null;
   }
 
   /* ---------------- Placeholder ô trống chuẩn Minecraft ---------------- */
@@ -640,7 +645,8 @@ window.FC = window.FC || {};
 
   /* ---------------- Render Nhân vật (Avatar 16x16 & Full Body 32x46) ---------------- */
 
-  function renderHeadParts(c, ox, oy) {
+  function renderHeadParts(c, ox, oy, opts = {}) {
+    const skipHelmet = Boolean(opts && opts.skipHelmet);
     const skinShadow = shadeHex(c.skin, -22);
     const hairDark = shadeHex(c.hairColor, -24);
     const eyeMeta = OPTIONS.eyes.find((e) => e.id === c.eyes) || OPTIONS.eyes[0];
@@ -702,7 +708,8 @@ window.FC = window.FC || {};
       <rect x="${ox + 3}" y="${oy + 4}" width="2" height="1" fill="${skinShadow}"/>
       <rect x="${ox + 2}" y="${oy + 6}" width="4" height="1" fill="${mouthColor}"/>`;
 
-    // Mũ / Giáp đầu đang trang bị
+    // Mũ / Giáp đầu đang trang bị (bỏ qua khi vẽ lớp đầu bên trong mũ 3D)
+    if (skipHelmet) return svg;
     if (c.helmet === 'headband') {
       svg += `
         <rect x="${ox}" y="${oy + 1}" width="8" height="1" fill="#55A630"/>
@@ -852,20 +859,22 @@ window.FC = window.FC || {};
         ${box3dIso(19.5, 30, 5, 10, 2.6, 1.6, legsDark, shadeHex(legsDark, -20), legsTop)}
         ${box3dIso(13.5, 30, 5.2, 10, 2.6, 1.6, legsMain, legsDark, legsTop)}
         ${legsPal ? `
-          <rect x="13.8" y="30.2" width="11" height="2" fill="${legsPal.trim}"/>
-          <rect x="14.5" y="33.5" width="3.2" height="2.2" fill="${legsPal.hi}"/>
-          <rect x="20.4" y="33.5" width="3.2" height="2.2" fill="${legsPal.main}"/>
+          <rect x="13.2" y="30.0" width="11.8" height="2.2" fill="${legsPal.trim}"/>
+          <rect x="14.0" y="33.4" width="3.8" height="2.6" fill="${legsPal.hi}"/>
+          <rect x="20.0" y="33.4" width="3.8" height="2.6" fill="${legsPal.main}"/>
+          <rect x="14.0" y="33.4" width="3.8" height="0.8" fill="#FFFFFF" opacity="0.22"/>
         ` : ''}
         <!-- Giày (nổi nhẹ ra ngoài ở mắt cá) -->
         ${box3dIso(19.2, 39.2, 5.4, 4.8, 2.8, 1.5, bootDark, shadeHex(bootDark, -18), bootTop)}
         ${box3dIso(13.2, 39.2, 5.6, 4.8, 2.8, 1.5, bootMain, bootDark, bootTop)}
-        ${bootsPal ? `<rect x="13.5" y="39.4" width="5" height="1" fill="${bootsPal.hi}"/><rect x="19.5" y="39.4" width="4.8" height="1" fill="${bootsPal.main}"/>` : ''}
+        ${bootsPal ? `<rect x="13.2" y="39.2" width="5.4" height="1.2" fill="${bootsPal.hi}"/><rect x="19.2" y="39.2" width="5.2" height="1.2" fill="${bootsPal.main}"/>` : ''}
 
         <!-- Thân 3D (Áo hoặc Giáp ngực nổi) -->
-        ${box3dIso(chestPal ? 12.5 : 13, 18, chestPal ? 12 : 11, 12.5, 3.2, 2, sp.main, shadeHex(sp.main, -24), sp.hi)}
+        ${box3dIso(chestPal ? 12.2 : 13, 18, chestPal ? 12.6 : 11, 12.5, 3.4, 2.1, sp.main, shadeHex(sp.main, -24), sp.hi)}
         <rect x="15.5" y="18.3" width="5.5" height="6.5" fill="${sp.trim}"/>
-        <rect x="13.2" y="28.2" width="10.6" height="2" fill="${sp.trim}"/>
-        <rect x="17.3" y="28.2" width="2.4" height="2" fill="#E6C15A"/>
+        ${chestPal ? `<rect x="13.5" y="19.6" width="9.8" height="4.4" fill="${chestPal.main}" opacity="0.85"/><rect x="13.5" y="19.6" width="9.8" height="0.9" fill="${chestPal.hi}"/>` : ''}
+        <rect x="13.0" y="28.0" width="11.2" height="2.2" fill="${sp.trim}"/>
+        <rect x="17.2" y="27.8" width="2.6" height="2.4" fill="#E6C15A"/>
         <rect x="14" y="19.2" width="1.2" height="2.5" fill="${sp.hi}"/>
         <rect x="21.5" y="19.2" width="1.2" height="2.5" fill="${sp.hi}"/>
 
@@ -878,7 +887,7 @@ window.FC = window.FC || {};
         <!-- Tay trái phía trước + Giáp vai + Khiên Banner 3D -->
         ${box3dIso(7.5, 18.5, 5, 11.5, 2.5, 1.5, sp.sleeve, shadeHex(sp.sleeve, -22), sp.hi)}
         <rect x="7.8" y="24.5" width="4.4" height="5.2" fill="${c.skin}"/>
-        ${chestPal ? `<rect x="7.5" y="18.5" width="5" height="3.2" fill="${chestPal.hi}"/>` : ''}
+        ${chestPal ? `<rect x="7.1" y="18.0" width="5.8" height="3.8" fill="${chestPal.main}"/><rect x="7.1" y="18.0" width="5.8" height="1.1" fill="${chestPal.hi}"/>` : ''}
         ${renderEquippedShield3d(c.shield, 0.5, 16.5)}
       </svg>`;
   }
@@ -1087,8 +1096,210 @@ window.FC = window.FC || {};
     </svg>`;
   }
 
-  function headFront3dSvg(c) {
-    const inner = renderHeadParts(c, 0, 0)
+  const ARMOR_3D_PALETTES = {
+    leather:   { main: '#965A38', hi: '#C28258', dark: '#5E341D', trim: '#3B2012', accent: '#E6C15A' },
+    iron:      { main: '#C4C8CE', hi: '#F3F4F6', dark: '#7A7F87', trim: '#4B5563', accent: '#FFFFFF' },
+    gold:      { main: '#E8BC38', hi: '#FEF08A', dark: '#9A6E11', trim: '#713F12', accent: '#FFFBEB' },
+    diamond:   { main: '#2BC0BC', hi: '#7AFDF5', dark: '#127D78', trim: '#0B4A48', accent: '#E0F2FE' },
+    netherite: { main: '#4A4046', hi: '#72646D', dark: '#292226', trim: '#171316', accent: '#C084FC' },
+  };
+
+  function armor3dPal(key) {
+    return key ? (ARMOR_3D_PALETTES[key] || MATERIAL_PALETTES[key] || null) : null;
+  }
+
+  function armorClass(matKey) {
+    return 'mc3d-part mc3d-armor' + ((matKey === 'diamond' || matKey === 'netherite') ? ' mc3d-enchanted' : '');
+  }
+
+  function armorCuirassSvg(pal, isBack, matKey) {
+    const accent = pal.accent || pal.hi;
+    if (isBack) {
+      return `<svg viewBox="0 0 12 13" preserveAspectRatio="none" shape-rendering="crispEdges">
+        <rect width="12" height="13" fill="${pal.dark}"/>
+        <rect x="1" y="1" width="10" height="10" fill="${pal.main}"/>
+        <rect x="1" y="1" width="10" height="1" fill="${pal.hi}"/>
+        <rect x="5" y="1" width="2" height="10" fill="${pal.dark}"/>
+        <rect x="2" y="2" width="1" height="1" fill="${accent}"/>
+        <rect x="9" y="2" width="1" height="1" fill="${accent}"/>
+        <rect x="0" y="10" width="12" height="3" fill="${pal.trim}"/>
+        ${matKey === 'netherite' ? `<rect x="3" y="4" width="6" height="1" fill="${accent}" opacity="0.75"/>` : ''}
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 12 13" preserveAspectRatio="none" shape-rendering="crispEdges">
+      <rect width="12" height="13" fill="${pal.main}"/>
+      <rect x="3" y="0" width="6" height="2" fill="${pal.trim}"/>
+      <rect x="0" y="0" width="12" height="1" fill="${pal.hi}"/>
+      <rect x="1" y="2" width="4" height="5" fill="${pal.hi}" opacity="0.32"/>
+      <rect x="7" y="2" width="4" height="5" fill="${pal.hi}" opacity="0.32"/>
+      <rect x="5" y="2" width="2" height="7" fill="${pal.dark}"/>
+      <rect x="1" y="6" width="10" height="1" fill="${pal.dark}"/>
+      <rect x="1" y="2" width="1" height="1" fill="${accent}"/>
+      <rect x="10" y="2" width="1" height="1" fill="${accent}"/>
+      <rect x="2" y="8" width="8" height="1" fill="${pal.hi}" opacity="0.5"/>
+      <rect x="0" y="10" width="12" height="3" fill="${pal.trim}"/>
+      ${matKey === 'netherite' ? `<rect x="2" y="4" width="2" height="1" fill="${accent}"/><rect x="8" y="4" width="2" height="1" fill="${accent}"/>` : ''}
+    </svg>`;
+  }
+
+  function armorPauldronSvg(pal) {
+    const accent = pal.accent || pal.hi;
+    return `<svg viewBox="0 0 6 6" preserveAspectRatio="none" shape-rendering="crispEdges">
+      <rect width="6" height="6" fill="${pal.main}"/>
+      <rect width="6" height="1" fill="${pal.hi}"/>
+      <rect y="5" width="6" height="1" fill="${pal.trim}"/>
+      <rect x="1" y="2" width="4" height="2" fill="${pal.dark}" opacity="0.45"/>
+      <rect x="1" y="1" width="1" height="1" fill="${accent}"/>
+      <rect x="4" y="1" width="1" height="1" fill="${accent}"/>
+    </svg>`;
+  }
+
+  function armorHelmetFrontSvg(pal) {
+    const accent = pal.accent || pal.hi;
+    return `<svg viewBox="0 0 10 4" preserveAspectRatio="none" shape-rendering="crispEdges">
+      <rect width="10" height="4" fill="${pal.main}"/>
+      <rect width="10" height="1" fill="${pal.hi}"/>
+      <rect y="3" width="10" height="1" fill="${pal.trim}"/>
+      <rect x="1" y="2" width="8" height="1" fill="${pal.dark}" opacity="0.5"/>
+      <rect x="4" y="1" width="2" height="1" fill="${accent}"/>
+    </svg>`;
+  }
+
+  function armorGreaveSvg(pal) {
+    const accent = pal.accent || pal.hi;
+    return `<svg viewBox="0 0 6 9" preserveAspectRatio="none" shape-rendering="crispEdges">
+      <rect width="6" height="9" fill="${pal.main}"/>
+      <rect width="6" height="1" fill="${pal.hi}"/>
+      <rect x="1" y="2" width="4" height="3" fill="${pal.dark}" opacity="0.3"/>
+      <rect x="1" y="5" width="4" height="1" fill="${pal.hi}" opacity="0.6"/>
+      <rect x="2" y="2" width="2" height="1" fill="${accent}" opacity="0.8"/>
+      <rect y="8" width="6" height="1" fill="${pal.trim}"/>
+    </svg>`;
+  }
+
+  function armorBootSvg(pal) {
+    const accent = pal.accent || pal.hi;
+    return `<svg viewBox="0 0 6 5" preserveAspectRatio="none" shape-rendering="crispEdges">
+      <rect width="6" height="5" fill="${pal.main}"/>
+      <rect width="6" height="1" fill="${pal.hi}"/>
+      <rect x="1" y="2" width="4" height="1" fill="${accent}" opacity="0.7"/>
+      <rect y="3" width="6" height="2" fill="${pal.dark}"/>
+      <rect y="4" width="6" height="1" fill="${pal.trim}"/>
+    </svg>`;
+  }
+
+  function armorPlateCube(cls, w, h, d, tx, ty, tz, front, side, top, rot = '') {
+    const s = side || shadeHex(front, -22);
+    const t = top || shadeHex(front, 16);
+    const b = shadeHex(front, -34);
+    const tr = `translate3d(${tx}px, ${ty}px, ${tz}px)${rot ? ' ' + rot : ''}`;
+    return box3dHtml(cls, w, h, d, { front, back: front, left: s, right: s, top: t, bottom: b }, tr);
+  }
+
+  function renderArmor3D(c) {
+    const parts = [];
+
+    // 1. Mũ 3D nổi khối
+    const helmKey = armorMaterialKeyFromId(c.helmet);
+    const helmPal = armor3dPal(helmKey);
+    if (helmPal) {
+      const cls = armorClass(helmKey);
+      const hFront = { bg: helmPal.main, html: armorHelmetFrontSvg(helmPal) };
+      parts.push(box3dHtml(cls, 50, 18, 50, {
+        front: hFront,
+        back: helmPal.dark,
+        left: hFront,
+        right: hFront,
+        top: helmPal.hi,
+        bottom: helmPal.trim,
+      }, 'translate3d(0, -68px, 0)'));
+      parts.push(armorPlateCube(cls, 8, 12, 5, 0, -54, 24.5, helmPal.main, helmPal.dark, helmPal.hi));
+      parts.push(armorPlateCube(cls, 6, 24, 26, -23, -49, 9, helmPal.main, helmPal.dark, helmPal.hi));
+      parts.push(armorPlateCube(cls, 6, 24, 26, 23, -49, 9, helmPal.main, helmPal.dark, helmPal.hi));
+      parts.push(armorPlateCube(cls, 50, 24, 7, 0, -49, -22.5, helmPal.dark, shadeHex(helmPal.dark, -14), helmPal.main));
+      if (helmKey === 'gold' || helmKey === 'diamond' || helmKey === 'netherite') {
+        parts.push(armorPlateCube(cls, 8, 5, 44, 0, -79.5, 0, helmPal.accent || helmPal.hi, helmPal.main, helmPal.hi));
+      }
+    } else if (c.helmet === 'crown') {
+      const cls = 'mc3d-part mc3d-armor';
+      parts.push(armorPlateCube(cls, 48, 8, 48, 0, -75, 0, '#E6C15A', '#B89228', '#FEF08A'));
+      parts.push(armorPlateCube(cls, 8, 8, 6, -16, -82, 22, '#E6C15A', '#B89228', '#FEF08A'));
+      parts.push(armorPlateCube(cls, 8, 10, 6, 0, -83, 22, '#FDE047', '#E6C15A', '#FFFBEB'));
+      parts.push(armorPlateCube(cls, 8, 8, 6, 16, -82, 22, '#E6C15A', '#B89228', '#FEF08A'));
+      parts.push(armorPlateCube(cls, 8, 8, 6, 0, -82, -22, '#E6C15A', '#B89228', '#FEF08A'));
+      parts.push(armorPlateCube(cls, 8, 6, 4, 0, -75, 24.5, '#EF4444', '#991B1B', '#FCA5A5'));
+    } else if (c.helmet === 'headband') {
+      const cls = 'mc3d-part mc3d-armor';
+      parts.push(armorPlateCube(cls, 48, 8, 48, 0, -65, 0, '#55A630', '#3D7A22', '#80C342'));
+      parts.push(armorPlateCube(cls, 10, 10, 5, 0, -65, 24.5, '#E6C15A', '#9A6E11', '#FEF08A'));
+    } else if (c.helmet === 'creeper_hood') {
+      const cls = 'mc3d-part mc3d-armor';
+      const cFront = { bg: '#4FA834', html: '<svg viewBox="0 0 10 4" preserveAspectRatio="none" shape-rendering="crispEdges"><rect width="10" height="4" fill="#4FA834"/><rect x="1" y="1" width="2" height="2" fill="#110C0A"/><rect x="7" y="1" width="2" height="2" fill="#110C0A"/><rect x="4" y="2" width="2" height="2" fill="#110C0A"/></svg>' };
+      parts.push(box3dHtml(cls, 50, 18, 50, { front: cFront, back: '#327520', left: '#3E8E2E', right: '#3E8E2E', top: '#65C43A', bottom: '#265B1C' }, 'translate3d(0, -68px, 0)'));
+      parts.push(armorPlateCube(cls, 6, 20, 48, -23, -50, 0, '#3E8E2E', '#265B1C', '#4FA834'));
+      parts.push(armorPlateCube(cls, 6, 20, 48, 23, -50, 0, '#3E8E2E', '#265B1C', '#4FA834'));
+    }
+
+    // 2. Giáp ngực + Cầu vai + Bao tay 3D
+    const chestKey = armorMaterialKeyFromId(c.chestplate);
+    const chestPal = armor3dPal(chestKey);
+    if (chestPal) {
+      const cls = armorClass(chestKey);
+      parts.push(box3dHtml(cls, 50, 54, 28, {
+        front: { bg: chestPal.main, html: armorCuirassSvg(chestPal, false, chestKey) },
+        back: { bg: chestPal.dark, html: armorCuirassSvg(chestPal, true, chestKey) },
+        left: chestPal.dark,
+        right: chestPal.dark,
+        top: chestPal.hi,
+        bottom: chestPal.trim,
+      }, 'translate3d(0, -2px, 0)'));
+      // Tấm giáp ngực & giáp lưng nổi khối
+      parts.push(armorPlateCube(cls, 38, 22, 4, 0, -11, 15.5, { bg: chestPal.main, html: `<svg viewBox="0 0 10 6" preserveAspectRatio="none" shape-rendering="crispEdges"><rect width="10" height="6" fill="${chestPal.main}"/><rect width="10" height="1" fill="${chestPal.hi}"/><rect y="5" width="10" height="1" fill="${chestPal.dark}"/><rect x="4" y="1" width="2" height="4" fill="${chestPal.dark}" opacity="0.65"/><rect x="1" y="2" width="2" height="1" fill="${chestPal.accent}"/><rect x="7" y="2" width="2" height="1" fill="${chestPal.accent}"/></svg>` }, chestPal.dark, chestPal.hi));
+      parts.push(armorPlateCube(cls, 34, 24, 4, 0, -10, -15.5, chestPal.dark, shadeHex(chestPal.dark, -14), chestPal.main));
+      // Thắt lưng giáp & khóa vàng
+      parts.push(armorPlateCube(cls, 52, 9, 30, 0, 22, 0, chestPal.trim, chestPal.dark, chestPal.main));
+      parts.push(armorPlateCube('mc3d-part mc3d-armor', 12, 11, 4, 0, 22, 16.5, '#E6C15A', '#9A6E11', '#FEF08A'));
+      // Cầu vai 3D dày (trái & phải)
+      const pFace = { bg: chestPal.main, html: armorPauldronSvg(chestPal) };
+      parts.push(box3dHtml(cls, 27, 24, 27, { front: pFace, back: pFace, left: pFace, right: pFace, top: chestPal.hi, bottom: chestPal.trim }, 'translate3d(-34.5px, -18px, 0)'));
+      parts.push(box3dHtml(cls, 27, 24, 27, { front: pFace, back: pFace, left: pFace, right: pFace, top: chestPal.hi, bottom: chestPal.trim }, 'translate3d(34.5px, -18px, 0)'));
+      parts.push(armorPlateCube(cls, 23, 4, 23, -34.5, -31.5, 0, chestPal.hi, chestPal.main, chestPal.hi));
+      parts.push(armorPlateCube(cls, 23, 4, 23, 34.5, -31.5, 0, chestPal.hi, chestPal.main, chestPal.hi));
+      // Bao cổ tay 3D
+      parts.push(armorPlateCube(cls, 24, 10, 24, -34, 6, 0, chestPal.main, chestPal.dark, chestPal.hi));
+      parts.push(armorPlateCube(cls, 24, 10, 24, 34, 6, 0, chestPal.main, chestPal.dark, chestPal.hi));
+    }
+
+    // 3. Quần giáp & giáp gối 3D
+    const legsKey = armorMaterialKeyFromId(c.leggings);
+    const legsPal = armor3dPal(legsKey);
+    if (legsPal) {
+      const cls = armorClass(legsKey);
+      const gFace = { bg: legsPal.main, html: armorGreaveSvg(legsPal) };
+      parts.push(armorPlateCube(cls, 49, 14, 27, 0, 34, 0, legsPal.dark, shadeHex(legsPal.dark, -14), legsPal.main));
+      parts.push(box3dHtml(cls, 25, 38, 25, { front: gFace, back: gFace, left: gFace, right: gFace, top: legsPal.hi, bottom: legsPal.trim }, 'translate3d(-11px, 50px, 0)'));
+      parts.push(box3dHtml(cls, 25, 38, 25, { front: gFace, back: gFace, left: gFace, right: gFace, top: legsPal.hi, bottom: legsPal.trim }, 'translate3d(11px, 50px, 0)'));
+      parts.push(armorPlateCube(cls, 15, 12, 4, -11, 56, 14, legsPal.hi, legsPal.main, legsPal.accent || legsPal.hi));
+      parts.push(armorPlateCube(cls, 15, 12, 4, 11, 56, 14, legsPal.hi, legsPal.main, legsPal.accent || legsPal.hi));
+    }
+
+    // 4. Giày giáp 3D dày
+    const bootsKey = armorMaterialKeyFromId(c.boots);
+    const bootsPal = armor3dPal(bootsKey);
+    if (bootsPal) {
+      const cls = armorClass(bootsKey);
+      const bFace = { bg: bootsPal.main, html: armorBootSvg(bootsPal) };
+      parts.push(box3dHtml(cls, 26, 20, 28, { front: bFace, back: bFace, left: bFace, right: bFace, top: bootsPal.hi, bottom: '#1A1715' }, 'translate3d(-11px, 78px, 1.5px)'));
+      parts.push(box3dHtml(cls, 26, 20, 28, { front: bFace, back: bFace, left: bFace, right: bFace, top: bootsPal.hi, bottom: '#1A1715' }, 'translate3d(11px, 78px, 1.5px)'));
+      parts.push(armorPlateCube(cls, 27, 6, 27, -11, 68, 0.5, bootsPal.hi, bootsPal.main, bootsPal.accent || bootsPal.hi));
+      parts.push(armorPlateCube(cls, 27, 6, 27, 11, 68, 0.5, bootsPal.hi, bootsPal.main, bootsPal.accent || bootsPal.hi));
+    }
+
+    return parts.join('');
+  }
+
+  function headFront3dSvg(c, skipHelmet = false) {
+    const inner = renderHeadParts(c, 0, 0, { skipHelmet })
       .replace(/<rect x="-1" y="-1" width="10" height="10" fill="#110C0A"\/>/, '');
     return `<svg viewBox="0 0 8 8" shape-rendering="crispEdges">${inner}</svg>`;
   }
@@ -1116,69 +1327,43 @@ window.FC = window.FC || {};
     const rotY = Number.isFinite(Number(opts.rotY)) ? Number(opts.rotY) : -24;
 
     const baseShirt = getShirtPalette(c.shirt);
-    const chestPal = armorMaterialFromId(c.chestplate);
-    const legsPal = armorMaterialFromId(c.leggings);
-    const bootsPal = armorMaterialFromId(c.boots);
-    const helmetPal = armorMaterialFromId(c.helmet);
-
-    const sp = chestPal
-      ? { main: chestPal.main, trim: chestPal.dark, sleeve: chestPal.dark, hi: chestPal.hi }
-      : baseShirt;
-    const legsMain = legsPal ? legsPal.main : c.pants;
-    const legsDark = legsPal ? legsPal.dark : shadeHex(c.pants, -20);
-    const legsTrim = legsPal ? legsPal.hi : shadeHex(c.pants, 14);
-    const bootMain = bootsPal ? bootsPal.main : '#2E2926';
-    const bootDark = bootsPal ? bootsPal.dark : '#1A1715';
-    const bootHi = bootsPal ? bootsPal.hi : '#4A4440';
+    const sp = baseShirt;
+    const legsMain = c.pants;
+    const legsDark = shadeHex(c.pants, -20);
+    const legsTrim = shadeHex(c.pants, 14);
+    const bootMain = '#2E2926';
+    const bootDark = '#1A1715';
+    const bootHi = '#4A4440';
     const skinDark = shadeHex(c.skin, -16);
 
-    const headMainCol = c.helmet === 'creeper_hood'
-      ? '#4FA834'
-      : helmetPal
-        ? helmetPal.main
-        : c.hairStyle !== 'bald'
-          ? c.hairColor
-          : c.skin;
-    const headSideCol = c.helmet === 'creeper_hood'
-      ? '#327520'
-      : helmetPal
-        ? helmetPal.dark
-        : c.hairStyle !== 'bald'
-          ? shadeHex(c.hairColor, -18)
-          : skinDark;
-    const headTopCol = c.helmet === 'crown'
-      ? '#E6C15A'
-      : helmetPal
-        ? helmetPal.hi
-        : headMainCol;
+    const headMainCol = c.hairStyle !== 'bald' ? c.hairColor : c.skin;
+    const headSideCol = c.hairStyle !== 'bald' ? shadeHex(c.hairColor, -18) : skinDark;
+    const headTopCol = headMainCol;
 
     const pedTop = c.bg === 'nether' ? '#9B2D2D' : c.bg === 'end' ? '#DED8A2' : c.bg === 'cherry' ? '#EC8DB0' : '#55A630';
     const pedSide = c.bg === 'nether' ? '#5C1B1B' : c.bg === 'end' ? '#999265' : '#76502E';
 
-    const torsoW = chestPal ? 48 : 44;
-    const torsoH = chestPal ? 62 : 60;
-    const torsoD = chestPal ? 26 : 22;
-
+    const hasHelmet3d = Boolean(c.helmet && c.helmet !== 'none');
     const headBox = box3dHtml('mc3d-part mc3d-head', 44, 44, 44, {
-      front: { bg: c.skin, html: headFront3dSvg(c) },
+      front: { bg: c.skin, html: headFront3dSvg(c, hasHelmet3d) },
       back: headMainCol,
-      left: { bg: c.skin, html: `<svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect width="8" height="8" fill="${c.skin}"/><rect width="8" height="${helmetPal ? 3 : 2}" fill="${headSideCol}"/>${c.hairStyle === 'long' && !helmetPal ? `<rect width="2" height="8" fill="${headSideCol}"/>` : ''}</svg>` },
-      right: { bg: c.skin, html: `<svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect width="8" height="8" fill="${c.skin}"/><rect width="8" height="${helmetPal ? 3 : 2}" fill="${headSideCol}"/>${c.hairStyle === 'long' && !helmetPal ? `<rect x="6" width="2" height="8" fill="${headSideCol}"/>` : ''}</svg>` },
+      left: { bg: c.skin, html: `<svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect width="8" height="8" fill="${c.skin}"/><rect width="8" height="2" fill="${headSideCol}"/>${c.hairStyle === 'long' ? `<rect width="2" height="8" fill="${headSideCol}"/>` : ''}</svg>` },
+      right: { bg: c.skin, html: `<svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect width="8" height="8" fill="${c.skin}"/><rect width="8" height="2" fill="${headSideCol}"/>${c.hairStyle === 'long' ? `<rect x="6" width="2" height="8" fill="${headSideCol}"/>` : ''}</svg>` },
       top: headTopCol,
       bottom: skinDark,
     });
 
-    const torsoBox = box3dHtml('mc3d-part mc3d-torso', torsoW, torsoH, torsoD, {
-      front: { bg: sp.main, html: torsoFaceSvg(sp, Boolean(chestPal), false) },
-      back: { bg: sp.main, html: torsoFaceSvg(sp, Boolean(chestPal), true) },
+    const torsoBox = box3dHtml('mc3d-part mc3d-torso', 44, 60, 22, {
+      front: { bg: sp.main, html: torsoFaceSvg(sp, false, false) },
+      back: { bg: sp.main, html: torsoFaceSvg(sp, false, true) },
       left: shadeHex(sp.main, -18),
       right: shadeHex(sp.main, -18),
       top: sp.hi,
       bottom: sp.trim,
     });
 
-    const armHtml = armFaceSvg(sp.sleeve, c.skin, sp.hi, Boolean(chestPal));
-    const armSideHtml = armFaceSvg(shadeHex(sp.sleeve, -16), skinDark, sp.main, Boolean(chestPal));
+    const armHtml = armFaceSvg(sp.sleeve, c.skin, sp.hi, false);
+    const armSideHtml = armFaceSvg(shadeHex(sp.sleeve, -16), skinDark, sp.main, false);
     const armRBox = box3dHtml('mc3d-part mc3d-arm-r', 20, 58, 20, {
       front: { bg: sp.sleeve, html: armHtml },
       back: { bg: sp.sleeve, html: armHtml },
@@ -1196,8 +1381,8 @@ window.FC = window.FC || {};
       bottom: skinDark,
     });
 
-    const legFront = legFaceSvg(legsMain, legsTrim, bootMain, bootHi, Boolean(legsPal), Boolean(bootsPal));
-    const legSide = legFaceSvg(legsDark, legsMain, bootDark, bootMain, Boolean(legsPal), Boolean(bootsPal));
+    const legFront = legFaceSvg(legsMain, legsTrim, bootMain, bootHi, false, false);
+    const legSide = legFaceSvg(legsDark, legsMain, bootDark, bootMain, false, false);
     const legRBox = box3dHtml('mc3d-part mc3d-leg-r', 21, 58, 21, {
       front: { bg: legsMain, html: legFront },
       back: { bg: legsDark, html: legSide },
@@ -1233,6 +1418,7 @@ window.FC = window.FC || {};
     const capeHtml = c.cape && c.cape !== 'none'
       ? `<div class="mc3d-attach mc3d-cape">${capeBackSvg(c.cape)}</div>`
       : '';
+    const armorHtml = renderArmor3D(c);
 
     return `
       <div class="mc3d-scene">
@@ -1244,9 +1430,10 @@ window.FC = window.FC || {};
           ${capeHtml}
           ${armRBox}
           ${armLBox}
+          ${headBox}
+          ${armorHtml}
           ${weaponHtml}
           ${shieldHtml}
-          ${headBox}
         </div>
       </div>`;
   }

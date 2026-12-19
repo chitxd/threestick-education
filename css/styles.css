@@ -3518,3 +3518,194 @@ tr.is-locked-row { opacity: 0.7; }
   .arena-result__versus { grid-template-columns: 1fr; }
   .arena-question-card__prompt h2 { font-size: 24px; }
 }
+
+/* ==========================================================================
+   3D Enchanted Armor Shimmer & Global Lively Pixel Effects (FC.fx)
+   ========================================================================== */
+.mc3d-armor .mc3d-face {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.22);
+}
+.mc3d-enchanted .mc3d-face {
+  position: absolute;
+  overflow: hidden;
+}
+.mc3d-enchanted .mc3d-face::after {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 34%,
+    rgba(192, 132, 252, 0.26) 46%,
+    rgba(255, 255, 255, 0.28) 50%,
+    rgba(103, 255, 242, 0.18) 54%,
+    transparent 66%
+  );
+  transform: translateX(-110%);
+  animation: mcArmorGlint 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes mcArmorGlint {
+  0%, 28% { transform: translateX(-110%); opacity: 0; }
+  45% { opacity: 1; }
+  72%, 100% { transform: translateX(110%); opacity: 0; }
+}
+
+.mc-inv-viewport.is-equip-flash {
+  animation: mcEquipFlash 0.45s ease-out;
+}
+@keyframes mcEquipFlash {
+  0% { box-shadow: inset 0 0 0 3px #FDE047, 0 0 22px rgba(253, 224, 71, 0.65); }
+  55% { box-shadow: inset 0 0 0 2px #67FFF2, 0 0 14px rgba(103, 255, 242, 0.42); }
+  100% { box-shadow: inset 2px 2px 0 #0A0A0A, inset -2px -2px 0 #555555; }
+}
+
+/* Ambient Floating Pixel Motes */
+.mc-ambient-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.mc-ambient-mote {
+  position: absolute;
+  bottom: -16px;
+  border-radius: 0;
+  opacity: 0;
+  image-rendering: pixelated;
+  animation: mcMoteDrift var(--dur, 16s) linear var(--delay, 0s) infinite;
+}
+.mc-ambient-mote.is-xp { background: #80C342; box-shadow: 0 0 8px rgba(128, 195, 66, 0.55); }
+.mc-ambient-mote.is-gold { background: #E6C15A; box-shadow: 0 0 8px rgba(230, 193, 90, 0.5); }
+.mc-ambient-mote.is-diamond { background: #67FFF2; box-shadow: 0 0 8px rgba(103, 255, 242, 0.5); }
+@keyframes mcMoteDrift {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  12%  { opacity: 0.42; }
+  85%  { opacity: 0.34; }
+  100% { transform: translate3d(var(--drift, 16px), -106vh, 0) rotate(180deg); opacity: 0; }
+}
+
+/* Interactive Pixel Burst Particles & Floating +XP Text */
+.mc-fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1200;
+  overflow: hidden;
+}
+.mc-fx-particle {
+  position: fixed;
+  margin-left: -3px;
+  margin-top: -3px;
+  box-shadow: 0 0 6px currentColor;
+  animation: mcFxBurst 0.72s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+}
+@keyframes mcFxBurst {
+  0%   { transform: translate3d(0, 0, 0) scale(1.15) rotate(0deg); opacity: 1; }
+  75%  { opacity: 0.95; }
+  100% { transform: translate3d(var(--dx, 0px), var(--dy, -40px), 0) scale(0.35) rotate(var(--rot, 120deg)); opacity: 0; }
+}
+.mc-fx-float {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-shadow: 2px 2px 0 #110C0A, -1px -1px 0 #110C0A;
+  animation: mcFxFloat 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.mc-fx-float.is-xp { color: #B9F66C; }
+.mc-fx-float.is-gold { color: #FDE047; }
+.mc-fx-float.is-diamond { color: #67FFF2; }
+.mc-fx-float.is-enchant { color: #E879F9; }
+@keyframes mcFxFloat {
+  0%   { transform: translate(-50%, -30%) scale(0.8); opacity: 0; }
+  20%  { transform: translate(-50%, -70%) scale(1.12); opacity: 1; }
+  100% { transform: translate(-50%, -180%) scale(1); opacity: 0; }
+}
+
+/* Primary Button Shine Sweep */
+.btn--primary {
+  position: relative;
+  overflow: hidden;
+}
+.btn--primary::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -65%;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: skewX(-22deg);
+  pointer-events: none;
+  transition: left 0.5s ease;
+}
+.btn--primary:hover::after {
+  left: 125%;
+}
+
+/* Animated Progress / XP Bar Sheen */
+.progress__bar {
+  position: relative;
+  overflow: hidden;
+}
+.progress__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+  animation: mcBarSheen 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes mcBarSheen {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* Active Streak Flame Glow */
+.streak-card.is-active .streak-card__icon {
+  animation: mcFlamePulse 1.8s ease-in-out infinite;
+}
+@keyframes mcFlamePulse {
+  0%, 100% { transform: scale(1) translateY(0); filter: drop-shadow(0 0 4px rgba(249, 115, 22, 0.4)); }
+  50%      { transform: scale(1.1) translateY(-2px); filter: drop-shadow(0 0 12px rgba(253, 224, 71, 0.72)); }
+}
+
+/* View Entrance & Crisp Card Hover Lifts */
+.view {
+  position: relative;
+  z-index: 1;
+  animation: viewFadeUp 0.28s ease-out both;
+}
+@keyframes viewFadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.deck-card,
+.ore-card,
+.quest-card,
+.ach-card {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.deck-card:hover,
+.ore-card:hover,
+.quest-card:hover,
+.ach-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-ambient-layer,
+  .mc-fx-layer { display: none !important; }
+  .mc3d-enchanted .mc3d-face::after,
+  .progress__bar::after,
+  .streak-card.is-active .streak-card__icon,
+  .view,
+  .mc-inv-viewport.is-equip-flash { animation: none !important; }
+  .btn--primary::after { display: none; }
+}

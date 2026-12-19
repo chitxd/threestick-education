@@ -79,10 +79,13 @@ window.FC = window.FC || {};
       if (!q || optIndex < 0 || optIndex >= q.options.length) return;
 
       answered = optIndex;
+      const optBtn = root.querySelector(`[data-opt="${optIndex}"]`);
       const picked = q.options[optIndex];
       if (picked.isCorrect) {
         score += 1;
         FC.adventureSfx?.play?.quizCorrect?.();
+        FC.fx?.burstFromEl?.(optBtn, 'xp', 14);
+        FC.fx?.floatTextFromEl?.(optBtn, '+10 XP', 'xp');
       } else {
         wrongCards.push(q.card);
       }
@@ -103,6 +106,7 @@ window.FC = window.FC || {};
         }
         if (questions.length > 0 && score / questions.length >= 0.8) {
           FC.adventureSfx?.play?.victory?.();
+          FC.fx?.celebrate?.();
         }
       } else {
         index += 1;

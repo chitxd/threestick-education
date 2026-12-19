@@ -464,6 +464,16 @@ window.FC = window.FC || {};
       if (!it) return;
       draft = FC.character.normalizeConfig({ ...draft, [it.slot]: it.id });
       render();
+      const vp = root.querySelector('.mc-inv-viewport');
+      const preset = it.rarity === 'legendary' ? 'enchant' : it.rarity === 'epic' ? 'diamond' : 'gold';
+      FC.adventureSfx?.play?.click?.();
+      FC.fx?.burstFromEl?.(vp, preset, 14);
+      if (vp) {
+        vp.classList.remove('is-equip-flash');
+        void vp.offsetWidth;
+        vp.classList.add('is-equip-flash');
+        setTimeout(() => vp.classList.remove('is-equip-flash'), 450);
+      }
     }
 
     function unequipSlot(slotKey) {
