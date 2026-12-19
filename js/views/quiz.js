@@ -82,6 +82,7 @@ window.FC = window.FC || {};
       const picked = q.options[optIndex];
       if (picked.isCorrect) {
         score += 1;
+        FC.adventureSfx?.play?.quizCorrect?.();
       } else {
         wrongCards.push(q.card);
       }
@@ -99,6 +100,9 @@ window.FC = window.FC || {};
         FC.quests?.track?.('quiz', 1);
         if (!quizChestReward && FC.rewards?.awardForQuiz) {
           quizChestReward = FC.rewards.awardForQuiz(score, questions.length);
+        }
+        if (questions.length > 0 && score / questions.length >= 0.8) {
+          FC.adventureSfx?.play?.victory?.();
         }
       } else {
         index += 1;
@@ -206,6 +210,7 @@ window.FC = window.FC || {};
       const total = questions.length;
       const pct = Math.round(((index + 1) / total) * 100);
       const isEnVi = direction === 'en-vi';
+      const sfxOn = FC.adventureProgress ? FC.adventureProgress.isSoundEnabled() : true;
       const promptText = isEnVi ? q.card.word : q.card.meaning;
       const pickedOpt = answered !== null ? q.options[answered] : null;
 
@@ -223,6 +228,9 @@ window.FC = window.FC || {};
             <button type="button" class="chip-btn" data-action="direction" title="Đổi chiều câu hỏi">
               <i data-lucide="arrow-right-left"></i>
               <span>${isEnVi ? 'Anh → Việt' : 'Việt → Anh'}</span>
+            </button>
+            <button type="button" class="icon-btn" data-action="toggle-sfx" title="${sfxOn ? 'Tắt âm thanh hiệu ứng' : 'Bật âm thanh hiệu ứng'}" aria-label="Bật tắt âm thanh hiệu ứng">
+              <i data-lucide="${sfxOn ? 'volume-2' : 'volume-x'}"></i>
             </button>
             <div class="score-pill" title="Số câu đúng">
               <i data-lucide="check"></i>
@@ -311,6 +319,13 @@ window.FC = window.FC || {};
         case 'direction':
           toggleDirection();
           break;
+        case 'toggle-sfx': {
+          const nextOn = !(FC.adventureProgress ? FC.adventureProgress.isSoundEnabled() : true);
+          FC.adventureProgress?.setSoundEnabled?.(nextOn);
+          if (nextOn) FC.adventureSfx?.play?.quizCorrect?.();
+          render();
+          break;
+        }
         case 'restart':
           buildQuestions();
           render();

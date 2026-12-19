@@ -779,8 +779,10 @@ window.FC = window.FC || {};
     const bp = BANNER_SHIELD_PALETTES[shieldId];
     if (!bp) return '';
     return `
-      <polygon points="${x - 2},${y + 1} ${x},${y} ${x},${y + 12} ${x - 2},${y + 11}" fill="#5C3D21"/>
-      ${renderBannerPattern(bp, x, y, 7, 12)}`;
+      <g transform="translate(${x},${y}) scale(1.38)">
+        <polygon points="-1.6,0.8 0,0 0,15 -1.6,14.2" fill="#5C3D21"/>
+        ${renderBannerPattern(bp, 0, 0, 9, 15)}
+      </g>`;
   }
 
   function renderFullBody(rawCfg) {
@@ -830,7 +832,7 @@ window.FC = window.FC || {};
           : skinDark;
 
     return `
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 54" shape-rendering="crispEdges" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 46 54" shape-rendering="crispEdges" aria-hidden="true">
         <!-- Bệ đứng 3D -->
         ${box3dIso(6, 44, 24, 5, 5, 3, pedFront, pedSide, pedTop)}
         <rect x="6.4" y="44.2" width="23.2" height="1.5" fill="${pedTop}"/>
@@ -877,7 +879,7 @@ window.FC = window.FC || {};
         ${box3dIso(7.5, 18.5, 5, 11.5, 2.5, 1.5, sp.sleeve, shadeHex(sp.sleeve, -22), sp.hi)}
         <rect x="7.8" y="24.5" width="4.4" height="5.2" fill="${c.skin}"/>
         ${chestPal ? `<rect x="7.5" y="18.5" width="5" height="3.2" fill="${chestPal.hi}"/>` : ''}
-        ${renderEquippedShield3d(c.shield, 3.5, 20)}
+        ${renderEquippedShield3d(c.shield, 0.5, 16.5)}
       </svg>`;
   }
 
@@ -937,7 +939,7 @@ window.FC = window.FC || {};
     netherite: { D: '#241C20', M: '#6B5A62', H: '#A18E98', G: '#C084FC', W: '#5C3D21', B: '#3B2418' },
   };
 
-  function extrudeVoxelGrid(grid, palette, pixelSize = 3, depth = 4) {
+  function extrudeVoxelGrid(grid, palette, pixelSize = 3, depth = 5) {
     const rows = grid.length;
     const cols = grid[0].length;
     const size = cols * pixelSize;
@@ -970,11 +972,12 @@ window.FC = window.FC || {};
       }
     }
 
-    const faceSvg = `<svg viewBox="0 0 ${cols} ${rows}" shape-rendering="crispEdges">${svgRects}</svg>`;
+    const frontFaceSvg = `<svg viewBox="0 0 ${cols} ${rows}" shape-rendering="crispEdges">${svgRects}</svg>`;
+    const backFaceSvg = `<svg viewBox="0 0 ${cols} ${rows}" shape-rendering="crispEdges"><g transform="translate(${cols},0) scale(-1,1)">${svgRects}</g></svg>`;
     return `
       <div class="mc3d-voxel-grid" style="--size:${size}px">
-        <div class="mc3d-vface" style="transform:translateZ(${halfD}px)">${faceSvg}</div>
-        <div class="mc3d-vface" style="transform:rotateY(180deg) translateZ(${halfD}px);filter:brightness(0.85)">${faceSvg}</div>
+        <div class="mc3d-vface" style="transform:translateZ(${halfD}px)">${frontFaceSvg}</div>
+        <div class="mc3d-vface" style="transform:rotateY(180deg) translateZ(${halfD}px);filter:brightness(0.85)">${backFaceSvg}</div>
         ${edges}
       </div>`;
   }
@@ -1019,21 +1022,31 @@ window.FC = window.FC || {};
     }
     const matKey = weaponId.replace('sword_', '');
     const pal = SWORD_PALETTES[matKey] || SWORD_PALETTES.iron;
-    return `<div class="mc3d-voxel-sword">${extrudeVoxelGrid(SWORD_GRID_16, pal, 3, 4)}</div>`;
+    return `<div class="mc3d-voxel-sword">${extrudeVoxelGrid(SWORD_GRID_16, pal, 3, 5)}</div>`;
   }
 
   function renderShield3D(shieldId) {
     const bp = BANNER_SHIELD_PALETTES[shieldId];
     if (!bp) return '';
-    const frontSvg = `<svg viewBox="0 0 10 15" shape-rendering="crispEdges">${renderBannerPattern(bp, 0, 0, 10, 15)}</svg>`;
-    return box3dHtml('mc3d-sub', 22, 38, 5, {
-      front: { bg: bp.bg, html: frontSvg },
-      back: '#5C3D21',
-      left: '#4A3018',
-      right: '#76502E',
-      top: '#8A6035',
-      bottom: '#3B2418',
-    });
+    const frontSvg = `<svg viewBox="0 0 10 18" preserveAspectRatio="none" shape-rendering="crispEdges">${renderBannerPattern(bp, 0, 0, 10, 18)}</svg>`;
+    const backSvg = `<svg viewBox="0 0 10 18" preserveAspectRatio="none" shape-rendering="crispEdges">
+      <rect width="10" height="18" fill="#5C3D21"/>
+      <rect x="1" y="1" width="8" height="16" fill="#6B4423"/>
+      <rect x="4" y="1" width="1" height="16" fill="#4A3018"/>
+      <rect x="1" y="4" width="8" height="2" fill="#7A7F87"/>
+      <rect x="1" y="12" width="8" height="2" fill="#7A7F87"/>
+    </svg>`;
+    return (
+      box3dHtml('mc3d-sub', 38, 68, 6, {
+        front: { bg: bp.border, html: frontSvg },
+        back: { bg: '#5C3D21', html: backSvg },
+        left: '#4A3018',
+        right: '#76502E',
+        top: '#8A6035',
+        bottom: '#3B2418',
+      }) +
+      solidCube(6, 16, 7, 0, 0, -5, '#4A3018', '#3B2418', '#76502E')
+    );
   }
 
   function torsoFaceSvg(sp, isChestArmor, isBack) {

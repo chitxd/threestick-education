@@ -1993,8 +1993,8 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
 
 .mc-inv-viewport {
   position: relative;
-  width: 196px;
-  height: 248px;
+  width: 216px;
+  height: 256px;
   background: radial-gradient(circle at 50% 42%, #1D222B 0%, #050507 78%);
   border: 3px solid #373737;
   box-shadow: inset 2px 2px 0 #0A0A0A, inset -2px -2px 0 #555555;
@@ -2108,14 +2108,14 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
   left: 0;
   top: 0;
   transform-style: preserve-3d;
-  transform: translate3d(34px, 21px, 15px) rotateX(-48deg);
+  transform: translate3d(36px, 21px, 14px) rotateY(12deg) rotateX(-36deg);
 }
 .mc3d-voxel-sword {
   position: absolute;
   left: 0;
   top: 0;
   transform-style: preserve-3d;
-  transform: translate3d(2px, -19px, 0) rotateZ(-45deg);
+  transform: translate3d(1px, -18px, 0) rotateZ(-45deg);
 }
 .mc3d-voxel-grid {
   position: absolute;
@@ -2128,7 +2128,7 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
 .mc3d-vface {
   position: absolute;
   inset: 0;
-  backface-visibility: visible;
+  backface-visibility: hidden;
 }
 .mc3d-vface svg {
   width: 100%;
@@ -2145,7 +2145,7 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
   left: 0;
   top: 0;
   transform-style: preserve-3d;
-  transform: translate3d(-48px, 4px, 4px) rotateY(-76deg);
+  transform: translate3d(-50px, 8px, 10px) rotateY(-58deg);
 }
 .mc3d-cape {
   width: 38px;

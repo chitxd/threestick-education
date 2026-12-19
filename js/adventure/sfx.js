@@ -8,18 +8,19 @@ window.FC = window.FC || {};
 
   let ctx = null;
 
+  function isSoundEnabled() {
+    return FC.adventureProgress ? FC.adventureProgress.isSoundEnabled() : true;
+  }
+
   function ensureCtx() {
-    if (!FC.adventureProgress?.isSoundEnabled()) return null;
+    if (!isSoundEnabled()) return null;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
     if (!ctx) ctx = new AudioCtx();
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     return ctx;
   }
 
-  function tone(freq, duration, type = 'square', gainVal = 0.05, delay = 0) {
-    const ac = ensureCtx();
-    if (!ac) return;
+  function scheduleTone(ac, freq, duration, type, gainVal, delay) {
     const start = ac.currentTime + delay;
     const osc = ac.createOscillator();
     const gain = ac.createGain();
@@ -33,6 +34,20 @@ window.FC = window.FC || {};
     osc.stop(start + duration + 0.01);
   }
 
+  function tone(freq, duration, type = 'square', gainVal = 0.05, delay = 0) {
+    const ac = ensureCtx();
+    if (!ac) return;
+    if (ac.state === 'suspended') {
+      ac.resume()
+        .then(() => {
+          scheduleTone(ac, freq, duration, type, gainVal, delay);
+        })
+        .catch(() => {});
+      return;
+    }
+    scheduleTone(ac, freq, duration, type, gainVal, delay);
+  }
+
   const play = {
     click() {
       tone(520, 0.045, 'square', 0.035);
@@ -40,6 +55,12 @@ window.FC = window.FC || {};
     correct() {
       tone(587.33, 0.07, 'square', 0.045, 0);
       tone(880, 0.12, 'square', 0.045, 0.065);
+    },
+    quizCorrect() {
+      tone(659.25, 0.075, 'triangle', 0.09, 0);
+      tone(880.0, 0.085, 'triangle', 0.095, 0.06);
+      tone(1174.66, 0.16, 'triangle', 0.10, 0.12);
+      tone(1318.51, 0.18, 'sine', 0.07, 0.15);
     },
     crit() {
       tone(659.25, 0.06, 'square', 0.05, 0);
@@ -78,4 +99,5 @@ window.FC = window.FC || {};
   };
 
   FC.adventureSfx = { play };
+  FC.sfx = FC.adventureSfx;
 })(window.FC);
