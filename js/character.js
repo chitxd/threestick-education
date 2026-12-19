@@ -920,15 +920,15 @@ window.FC = window.FC || {};
     '..........DHMHD.',
     '.........DHMHD..',
     '........DHMHD...',
-    '.......DHMHD....',
-    '..DD..DHMHD.....',
-    '..DGD.DHMD......',
-    '...DGDDHD.......',
-    '....DGGMD.......',
-    '...DBWDGD.......',
-    '..DBWDDGD.......',
-    'DDDWDD..DD......',
-    'DGD.............',
+    '..DD...DHMHD....',
+    '..DGD.DHMHD.....',
+    '...DGDHMHD......',
+    '....DGMHD.......',
+    '....DMGD........',
+    '...BWDDGD.......',
+    '..BWB..DGD......',
+    'DDDB....DD......',
+    'DMD.............',
     'DDD.............',
   ];
 
@@ -957,17 +957,19 @@ window.FC = window.FC || {};
 
         const px = x * pixelSize;
         const py = y * pixelSize;
+        const pOver = pixelSize + 0.5;
+        const dOver = depth + 0.5;
         if (y === 0 || grid[y - 1][x] === '.') {
-          edges += `<div class="mc3d-vedge" style="width:${pixelSize}px;height:${depth}px;left:${px}px;top:${py - halfD}px;background:${shadeHex(col, 10)};transform:rotateX(90deg)"></div>`;
+          edges += `<div class="mc3d-vedge" style="width:${pOver}px;height:${dOver}px;left:${px - 0.25}px;top:${py - halfD - 0.25}px;background:${shadeHex(col, 10)};transform:rotateX(90deg)"></div>`;
         }
         if (y === rows - 1 || grid[y + 1][x] === '.') {
-          edges += `<div class="mc3d-vedge" style="width:${pixelSize}px;height:${depth}px;left:${px}px;top:${py + pixelSize - halfD}px;background:${shadeHex(col, -24)};transform:rotateX(-90deg)"></div>`;
+          edges += `<div class="mc3d-vedge" style="width:${pOver}px;height:${dOver}px;left:${px - 0.25}px;top:${py + pixelSize - halfD - 0.25}px;background:${shadeHex(col, -24)};transform:rotateX(-90deg)"></div>`;
         }
         if (x === 0 || row[x - 1] === '.') {
-          edges += `<div class="mc3d-vedge" style="width:${depth}px;height:${pixelSize}px;left:${px - halfD}px;top:${py}px;background:${shadeHex(col, -12)};transform:rotateY(-90deg)"></div>`;
+          edges += `<div class="mc3d-vedge" style="width:${dOver}px;height:${pOver}px;left:${px - halfD - 0.25}px;top:${py - 0.25}px;background:${shadeHex(col, -12)};transform:rotateY(-90deg)"></div>`;
         }
         if (x === cols - 1 || row[x + 1] === '.') {
-          edges += `<div class="mc3d-vedge" style="width:${depth}px;height:${pixelSize}px;left:${px + pixelSize - halfD}px;top:${py}px;background:${shadeHex(col, -20)};transform:rotateY(90deg)"></div>`;
+          edges += `<div class="mc3d-vedge" style="width:${dOver}px;height:${pOver}px;left:${px + pixelSize - halfD - 0.25}px;top:${py - 0.25}px;background:${shadeHex(col, -20)};transform:rotateY(90deg)"></div>`;
         }
       }
     }

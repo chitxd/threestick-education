@@ -2108,7 +2108,7 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
   left: 0;
   top: 0;
   transform-style: preserve-3d;
-  transform: translate3d(36px, 21px, 14px) rotateY(12deg) rotateX(-36deg);
+  transform: translate3d(40px, 24px, 12px) rotateY(18deg) rotateX(-24deg) rotateZ(22deg);
 }
 .mc3d-voxel-sword {
   position: absolute;
