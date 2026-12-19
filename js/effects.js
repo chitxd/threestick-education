@@ -37,6 +37,70 @@ window.FC = window.FC || {};
     return layer;
   }
 
+  function cloudSvg(variant) {
+    if (variant === 1) {
+      return `<svg viewBox="0 0 180 56" aria-hidden="true">
+        <rect x="28" y="8" width="96" height="26" fill="#FFFFFF"/>
+        <rect x="6" y="20" width="168" height="24" fill="#FFFFFF"/>
+        <rect x="6" y="38" width="168" height="10" fill="#CFE7FA"/>
+        <rect x="28" y="8" width="96" height="6" fill="#FFFFFF"/>
+      </svg>`;
+    }
+    if (variant === 2) {
+      return `<svg viewBox="0 0 140 48" aria-hidden="true">
+        <rect x="22" y="6" width="76" height="22" fill="#FFFFFF"/>
+        <rect x="6" y="16" width="128" height="22" fill="#FFFFFF"/>
+        <rect x="6" y="32" width="128" height="8" fill="#CFE7FA"/>
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 120 40" aria-hidden="true">
+      <rect x="18" y="6" width="58" height="16" fill="#FFFFFF"/>
+      <rect x="4" y="14" width="112" height="18" fill="#FFFFFF"/>
+      <rect x="4" y="27" width="112" height="7" fill="#CFE7FA"/>
+    </svg>`;
+  }
+
+  function mountWorldBackdrop() {
+    if (document.querySelector('.mc-world-bg') || !document.body) return;
+    const bg = document.createElement('div');
+    bg.className = 'mc-world-bg';
+    bg.setAttribute('aria-hidden', 'true');
+
+    const starPositions = [
+      [8, 9, 3], [16, 21, 4], [24, 12, 3], [33, 6, 4], [41, 18, 3], [52, 10, 3],
+      [60, 22, 4], [68, 8, 3], [77, 15, 3], [86, 26, 4], [92, 11, 3], [11, 31, 3],
+      [29, 28, 3], [47, 25, 4], [64, 33, 3], [74, 29, 3], [83, 7, 3], [95, 22, 4],
+    ];
+    const starsHtml = starPositions
+      .map(([left, top, size], i) => {
+        const dur = (2.6 + (i % 5) * 0.7).toFixed(1);
+        const delay = (-i * 0.45).toFixed(2);
+        return `<span class="mc-world-star" style="left:${left}%;top:${top}%;width:${size}px;height:${size}px;--tw-dur:${dur}s;--tw-delay:${delay}s"></span>`;
+      })
+      .join('');
+
+    const clouds = [
+      { top: 7, width: 176, dur: 74, delay: -14, variant: 1 },
+      { top: 15, width: 138, dur: 96, delay: -52, variant: 2 },
+      { top: 24, width: 118, dur: 118, delay: -30, variant: 3 },
+      { top: 11, width: 152, dur: 84, delay: -68, variant: 2 },
+    ];
+    const cloudsHtml = clouds
+      .map(
+        (c) => `<div class="mc-world-cloud" style="top:${c.top}%;width:${c.width}px;--cloud-dur:${c.dur}s;--cloud-delay:${c.delay}s">${cloudSvg(c.variant)}</div>`
+      )
+      .join('');
+
+    bg.innerHTML = `
+      <div class="mc-world-bg__art mc-world-bg__art--night"></div>
+      <div class="mc-world-bg__art mc-world-bg__art--day"></div>
+      <div class="mc-world-bg__stars">${starsHtml}</div>
+      <div class="mc-world-bg__clouds">${cloudsHtml}</div>
+      <div class="mc-world-bg__scrim"></div>
+    `;
+    document.body.prepend(bg);
+  }
+
   function mountAmbientMotes() {
     if (document.querySelector('.mc-ambient-layer') || !document.body) return;
     const ambient = document.createElement('div');
@@ -131,6 +195,7 @@ window.FC = window.FC || {};
   function init() {
     if (initialized) return;
     initialized = true;
+    mountWorldBackdrop();
     if (prefersReducedMotion()) return;
     mountAmbientMotes();
     ensureLayer();
