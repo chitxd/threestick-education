@@ -467,28 +467,49 @@ window.FC = window.FC || {};
 
   /* ---------------- API Supabase PvP Online ---------------- */
 
+  async function cancelMyWaitingRooms() {
+    const sb = FC.cloud?.getClient?.();
+    if (!sb || !FC.cloud?.isAuthenticated?.()) return 0;
+    const { data, error } = await sb.rpc('arena_cancel_my_waiting');
+    if (!error) return Number(data) || 0;
+    // Fallback nếu RPC chưa khả dụng
+    const myId = FC.cloud?.getUser?.()?.id;
+    if (!myId) return 0;
+    await sb
+      .from(TABLE)
+      .update({ status: 'cancelled' })
+      .eq('host_id', myId)
+      .eq('status', 'waiting');
+    return 0;
+  }
+
   async function listOpenRooms() {
     const sb = FC.cloud?.getClient?.();
     if (!sb || !FC.cloud?.isAuthenticated?.()) return [];
+    const { data, error } = await sb.rpc('arena_list_open_rooms', { p_limit: 12 });
+    if (!error && Array.isArray(data)) return data;
+    // Fallback dùng updated_at trong 35s gần nhất
     const myId = FC.cloud?.getUser?.()?.id;
-    const cutoff = new Date(Date.now() - 15 * 60 * 1000).toISOString();
-    const { data, error } = await sb
+    const cutoff = new Date(Date.now() - 35 * 1000).toISOString();
+    const res = await sb
       .from(TABLE)
-      .select('id, code, topic_id, question_count, host_id, host_name, host_xp, host_character, created_at')
+      .select('id, code, topic_id, question_count, host_id, host_name, host_xp, host_character, created_at, updated_at')
       .eq('status', 'waiting')
       .eq('is_public', true)
       .is('guest_id', null)
-      .gte('created_at', cutoff)
-      .order('created_at', { ascending: false })
+      .gte('updated_at', cutoff)
+      .order('updated_at', { ascending: false })
       .limit(12);
-    if (error) throw error;
-    return (data || []).filter((r) => !myId || r.host_id !== myId);
+    if (res.error) throw res.error;
+    return (res.data || []).filter((r) => !myId || r.host_id !== myId);
   }
 
   async function createRoom({ topicId = 'mixed', questionCount = 10, isPublic = true } = {}) {
     const sb = requireSupabase();
     const me = getMyFighter();
     const n = Math.min(20, Math.max(5, Number(questionCount) || 10));
+
+    await cancelMyWaitingRooms().catch(() => {});
 
     let lastErr = null;
     for (let attempt = 0; attempt < 4; attempt++) {
@@ -522,6 +543,8 @@ window.FC = window.FC || {};
     const code = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (code.length < 4) throw new Error('Mã phòng không hợp lệ.');
 
+    await cancelMyWaitingRooms().catch(() => {});
+
     const { data: room, error: findErr } = await sb
       .from(TABLE)
       .select('*')
@@ -543,7 +566,6 @@ window.FC = window.FC || {};
         guest_character: me.character,
         status: 'playing',
         started_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
       })
       .eq('id', room.id)
       .eq('status', 'waiting')
@@ -558,18 +580,38 @@ window.FC = window.FC || {};
   }
 
   async function quickMatch({ topicId = 'mixed', questionCount = 10 } = {}) {
-    requireSupabase();
-    const rooms = await listOpenRooms();
-    for (let i = 0; i < rooms.length; i++) {
-      try {
-        const joined = await joinRoomByCode(rooms[i].code);
-        return { role: 'guest', match: joined };
-      } catch (e) {
-        // Phòng vừa bị lấy -> thử phòng kế
-      }
-    }
-    const created = await createRoom({ topicId, questionCount, isPublic: true });
-    return { role: 'host', match: created };
+    const sb = requireSupabase();
+    const me = getMyFighter();
+    const n = Math.min(20, Math.max(5, Number(questionCount) || 10));
+
+    const { data, error } = await sb.rpc('arena_quick_match', {
+      p_topic_id: topicId || 'mixed',
+      p_question_count: n,
+      p_name: me.name.slice(0, 40),
+      p_xp: me.xp,
+      p_character: me.character,
+    });
+
+    if (error) throw error;
+    if (!data) throw new Error('Không thể ghép trận lúc này, vui lòng thử lại.');
+    return {
+      role: data.host_id === me.id ? 'host' : 'guest',
+      match: data,
+    };
+  }
+
+  async function heartbeatAndMergeWaiting(matchId) {
+    const sb = FC.cloud?.getClient?.();
+    if (!sb || !matchId || !FC.cloud?.isAuthenticated?.()) return null;
+    const me = getMyFighter();
+    const { data, error } = await sb.rpc('arena_try_merge_waiting', {
+      p_match_id: matchId,
+      p_name: me.name.slice(0, 40),
+      p_xp: me.xp,
+      p_character: me.character,
+    });
+    if (error) throw error;
+    return data || null;
   }
 
   async function cancelRoom(matchId) {
@@ -720,6 +762,8 @@ window.FC = window.FC || {};
     scoreAnswer,
     getMyFighter,
     listOpenRooms,
+    cancelMyWaitingRooms,
+    heartbeatAndMergeWaiting,
     createRoom,
     joinRoomByCode,
     quickMatch,

@@ -139,6 +139,10 @@ window.FC = window.FC || {};
     let qTimer = null;
     let advanceTimer = null;
     let botTimer = null;
+    let waitHeartbeatTimer = null;
+    let oppWaitTimer = null;
+    let oppWaitSec = 0;
+    let lastOppActivityAt = 0;
     let unsubMatch = null;
     let dmgPop = null; // { target: 'opp'|'me', dmg: number, crit: boolean }
     let outcome = null; // { result: 'win'|'lose'|'draw', isKo: boolean, reward: object }
@@ -148,9 +152,11 @@ window.FC = window.FC || {};
       if (qTimer) { clearInterval(qTimer); qTimer = null; }
       if (advanceTimer) { clearTimeout(advanceTimer); advanceTimer = null; }
       if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+      if (oppWaitTimer) { clearInterval(oppWaitTimer); oppWaitTimer = null; }
     }
 
     function stopRealtime() {
+      if (waitHeartbeatTimer) { clearInterval(waitHeartbeatTimer); waitHeartbeatTimer = null; }
       if (unsubMatch) { unsubMatch(); unsubMatch = null; }
     }
 
@@ -168,6 +174,8 @@ window.FC = window.FC || {};
       oppIndex = 0;
       oppDmgDealt = 0;
       oppFinished = false;
+      oppWaitSec = 0;
+      lastOppActivityAt = Date.now();
       answeredIdx = null;
       timeLeft = QUESTION_SEC;
       dmgPop = null;
@@ -245,9 +253,63 @@ window.FC = window.FC || {};
       }
     }
 
+    function startWaitingLoop(roomId) {
+      if (waitHeartbeatTimer) { clearInterval(waitHeartbeatTimer); waitHeartbeatTimer = null; }
+      let busy = false;
+      waitHeartbeatTimer = setInterval(async () => {
+        if (busy || destroyed || screen !== 'waiting' || !matchRow || matchRow.id !== roomId) return;
+        busy = true;
+        try {
+          const nextRow = await A.heartbeatAndMergeWaiting(roomId);
+          if (destroyed || screen !== 'waiting' || !matchRow || matchRow.id !== roomId || !nextRow) return;
+          if (nextRow.status === 'playing' && nextRow.guest_id) {
+            if (nextRow.id !== roomId) {
+              const myId = FC.cloud?.getUser?.()?.id;
+              role = nextRow.host_id === myId ? 'host' : 'guest';
+              stopRealtime();
+              matchRow = nextRow;
+              unsubMatch = A.subscribeMatch(nextRow.id, syncFromMatchRow);
+              startOnlineBattle();
+            } else {
+              syncFromMatchRow(nextRow);
+            }
+          } else if (nextRow.status === 'cancelled') {
+            syncFromMatchRow(nextRow);
+          }
+        } catch (err) {
+          /* bỏ qua lỗi mạng tạm thời khi heartbeat */
+        } finally {
+          busy = false;
+        }
+      }, 3000);
+    }
+
+    function startOppWaitLoop() {
+      if (oppWaitTimer) { clearInterval(oppWaitTimer); oppWaitTimer = null; }
+      if (!isOnline || !myFinished || oppFinished) return;
+      oppWaitSec = Math.max(0, Math.floor((Date.now() - lastOppActivityAt) / 1000));
+      oppWaitTimer = setInterval(() => {
+        if (destroyed || screen !== 'battle' || !myFinished || oppFinished) {
+          clearInterval(oppWaitTimer);
+          oppWaitTimer = null;
+          return;
+        }
+        oppWaitSec = Math.max(0, Math.floor((Date.now() - lastOppActivityAt) / 1000));
+        if (oppWaitSec >= 35) {
+          resolveMatchOutcome();
+          return;
+        }
+        const elapsedEl = root.querySelector('#arena-wait-elapsed');
+        const forceBtn = root.querySelector('#arena-force-finish');
+        if (elapsedEl) elapsedEl.textContent = `${oppWaitSec}s`;
+        if (forceBtn) forceBtn.hidden = oppWaitSec < 15;
+      }, 1000);
+    }
+
     function resolveMatchOutcome(forcedWinnerId = null) {
       if (outcome) return;
       clearMatchTimers();
+      stopRealtime();
       FC.speech?.stop?.();
 
       const mHp = myHp();
@@ -282,13 +344,17 @@ window.FC = window.FC || {};
         A.finishMatch(matchRow.id, winId).catch(() => {});
       }
 
-      if (result === 'win') FC.sfx?.victory?.();
-      else if (result === 'lose') FC.sfx?.defeat?.();
+      if (result === 'win') {
+        FC.adventureSfx?.play?.victory?.();
+        FC.fx?.celebrate?.();
+      } else if (result === 'lose') {
+        FC.adventureSfx?.play?.defeat?.();
+      }
       render();
     }
 
     function syncFromMatchRow(row) {
-      if (!row || destroyed) return;
+      if (!row || destroyed || !matchRow || row.id !== matchRow.id) return;
       matchRow = row;
 
       if (screen === 'waiting' && row.status === 'playing' && row.guest_id) {
@@ -307,6 +373,8 @@ window.FC = window.FC || {};
       if (screen === 'battle') {
         const prevMyHp = myHp();
         const prevOppDmg = oppDmgDealt;
+        const prevOppIndex = oppIndex;
+        const prevOppFinished = oppFinished;
         if (role === 'host') {
           oppScore = Number(row.guest_score) || 0;
           oppCorrect = Number(row.guest_correct) || 0;
@@ -323,6 +391,11 @@ window.FC = window.FC || {};
           oppFinished = Boolean(row.host_finished);
         }
 
+        if (oppIndex !== prevOppIndex || oppDmgDealt !== prevOppDmg || oppFinished !== prevOppFinished) {
+          lastOppActivityAt = Date.now();
+          oppWaitSec = 0;
+        }
+
         if (oppDmgDealt > prevOppDmg) {
           const rawHit = oppDmgDealt - prevOppDmg;
           const actualHit = Math.max(0, prevMyHp - myHp());
@@ -332,6 +405,7 @@ window.FC = window.FC || {};
             blocked: Math.max(0, rawHit - actualHit),
             crit: oppCombo >= 3,
           };
+          FC.adventureSfx?.play?.wrong?.();
         }
 
         if (row.status === 'finished' || myHp() <= 0 || oppHp() <= 0 || (myFinished && oppFinished)) {
@@ -339,6 +413,10 @@ window.FC = window.FC || {};
           return;
         }
         updateBattleHud();
+        const waitText = root.querySelector('.arena-wait-finish p');
+        if (waitText) {
+          waitText.innerHTML = `Đang chờ đối thủ hoàn tất lượt đấu của họ... (${oppIndex}/${questions.length} câu · <strong id="arena-wait-elapsed">${oppWaitSec}s</strong>)`;
+        }
       }
     }
 
@@ -386,7 +464,7 @@ window.FC = window.FC || {};
             blocked: Math.max(0, res.damage - actualHit),
             crit: res.isCrit,
           };
-          FC.sfx?.wrong?.();
+          FC.adventureSfx?.play?.wrong?.();
         }
         if (oppIndex >= questions.length) oppFinished = true;
 
@@ -400,6 +478,7 @@ window.FC = window.FC || {};
     }
 
     function startOnlineBattle() {
+      if (waitHeartbeatTimer) { clearInterval(waitHeartbeatTimer); waitHeartbeatTimer = null; }
       resetBattleState();
       isOnline = true;
       currentBot = null;
@@ -454,9 +533,11 @@ window.FC = window.FC || {};
           blocked: Math.max(0, res.damage - actualHit),
           crit: res.isCrit,
         };
-        FC.sfx?.correct?.();
+        const chosenBtn = root.querySelector(`[data-arena-opt="${optIdx}"]`);
+        FC.adventureSfx?.play?.quizCorrect?.();
+        FC.fx?.burstFromEl?.(chosenBtn, res.isCrit ? 'gold' : 'xp', res.isCrit ? 16 : 10);
       } else {
-        FC.sfx?.wrong?.();
+        FC.adventureSfx?.play?.wrong?.();
       }
 
       const nextIdx = qIndex + 1;
@@ -480,7 +561,9 @@ window.FC = window.FC || {};
           dmgDealt: myDmgDealt,
           finished: nowFinished,
         }).then((updated) => {
-          if (updated && !destroyed) matchRow = updated;
+          if (updated && !destroyed && matchRow && updated.id === matchRow.id) {
+            syncFromMatchRow(updated);
+          }
         }).catch(() => {});
       }
 
@@ -499,6 +582,7 @@ window.FC = window.FC || {};
             return;
           }
           render();
+          startOppWaitLoop();
           return;
         }
         render();
@@ -548,16 +632,22 @@ window.FC = window.FC || {};
     /* ---------------- Actions tạo / vào phòng ---------------- */
 
     async function doCreateRoom(opts) {
+      stopRealtime();
+      clearMatchTimers();
       busyMsg = 'Đang tạo phòng đấu...';
       render();
       try {
         const room = await A.createRoom(opts);
-        if (destroyed) return;
+        if (destroyed) {
+          A.cancelRoom(room.id).catch(() => {});
+          return;
+        }
         isOnline = true;
         role = 'host';
         matchRow = room;
         screen = 'waiting';
         unsubMatch = A.subscribeMatch(room.id, syncFromMatchRow);
+        startWaitingLoop(room.id);
       } catch (err) {
         toast(err?.message || 'Không thể tạo phòng', 'error');
       } finally {
@@ -567,6 +657,8 @@ window.FC = window.FC || {};
     }
 
     async function doJoinRoom(code) {
+      stopRealtime();
+      clearMatchTimers();
       busyMsg = 'Đang vào phòng đấu...';
       render();
       try {
@@ -586,11 +678,16 @@ window.FC = window.FC || {};
     }
 
     async function doQuickMatch() {
+      stopRealtime();
+      clearMatchTimers();
       busyMsg = 'Đang tìm đối thủ...';
       render();
       try {
         const res = await A.quickMatch({ topicId: selTopic, questionCount: selCount });
-        if (destroyed) return;
+        if (destroyed) {
+          if (res?.role === 'host' && res?.match?.id) A.cancelRoom(res.match.id).catch(() => {});
+          return;
+        }
         isOnline = true;
         role = res.role;
         matchRow = res.match;
@@ -599,6 +696,7 @@ window.FC = window.FC || {};
           startOnlineBattle();
         } else {
           screen = 'waiting';
+          startWaitingLoop(res.match.id);
         }
       } catch (err) {
         toast(err?.message || 'Chưa thể ghép trận', 'error');
@@ -882,7 +980,8 @@ window.FC = window.FC || {};
               <i data-lucide="hourglass"></i>
               <div>
                 <h3>Đã hoàn thành ${questions.length}/${questions.length} câu!</h3>
-                <p>Đang chờ đối thủ hoàn tất lượt đấu của họ... (${oppIndex}/${questions.length} câu)</p>
+                <p>Đang chờ đối thủ hoàn tất lượt đấu của họ... (${oppIndex}/${questions.length} câu · <strong id="arena-wait-elapsed">${oppWaitSec}s</strong>)</p>
+                ${isOnline ? `<button type="button" class="btn btn--secondary btn--sm" id="arena-force-finish" style="margin-top:10px" ${oppWaitSec >= 15 ? '' : 'hidden'}>Chốt kết quả ngay (Đối thủ không phản hồi)</button>` : ''}
               </div>
             </div>` : q ? `
             <div class="card arena-question-card">
@@ -1072,7 +1171,22 @@ window.FC = window.FC || {};
         return;
       }
 
+      if (e.target.closest('#arena-force-finish')) {
+        resolveMatchOutcome();
+        return;
+      }
+
       if (e.target.closest('#arena-back-lobby')) {
+        if (screen === 'battle' && isOnline && matchRow && !myFinished) {
+          A.submitProgress(matchRow.id, role, {
+            score: myScore,
+            correct: myCorrect,
+            combo: myCombo,
+            index: questions.length,
+            dmgDealt: myDmgDealt,
+            finished: true,
+          }).catch(() => {});
+        }
         stopRealtime();
         clearMatchTimers();
         matchRow = null;
@@ -1096,7 +1210,14 @@ window.FC = window.FC || {};
       }
     }
 
+    function onPageHide() {
+      if (screen === 'waiting' && matchRow?.id) {
+        A.cancelRoom(matchRow.id).catch(() => {});
+      }
+    }
+
     document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('pagehide', onPageHide);
 
     render();
     refreshRooms(true);
@@ -1108,6 +1229,17 @@ window.FC = window.FC || {};
       destroy() {
         destroyed = true;
         document.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('pagehide', onPageHide);
+        if (screen === 'battle' && isOnline && matchRow && !myFinished) {
+          A.submitProgress(matchRow.id, role, {
+            score: myScore,
+            correct: myCorrect,
+            combo: myCombo,
+            index: questions.length,
+            dmgDealt: myDmgDealt,
+            finished: true,
+          }).catch(() => {});
+        }
         clearMatchTimers();
         stopRealtime();
         if (screen === 'waiting' && matchRow?.id) {
