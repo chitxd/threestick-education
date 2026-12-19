@@ -211,7 +211,7 @@ window.FC = window.FC || {};
               ${renderSkinGroup('Đôi mắt & Kính', 'eyes', opts.eyes, 'chip')}
             ` : skinTab === 'base' ? `
               ${renderSkinGroup('Áo mặc trong (khi chưa mặc giáp)', 'shirt', opts.shirts, 'chip')}
-              ${renderSkinGroup('Quần cơ bản (khi chưa mặc giáp)', 'pants', opts.pants, 'swatch')}
+              ${renderSkinGroup('Quần cơ bản (khi chưa mặc giáp)', 'pants', opts.pants, 'chip')}
               ${renderSkinGroup('Áo choàng (Cape)', 'cape', opts.capes, 'chip')}
               ${renderSkinGroup('Khung nền Avatar', 'bg', opts.bgs, 'chip')}
             ` : `
@@ -311,7 +311,7 @@ window.FC = window.FC || {};
             <div>
               <span class="eyebrow">MINECRAFT LOOT & SURVIVAL INVENTORY</span>
               <h1 class="page-title">Rương Phần Thưởng & Túi Đồ Nhân Vật</h1>
-              <p class="page-subtitle">Mở Rương nhận từ luyện tập và Phiêu lưu để sưu tầm 41 món Áo giáp, Vũ khí, Khiên Banner rồi kéo thả lên nhân vật!</p>
+              <p class="page-subtitle">Mở Rương nhận từ luyện tập và Phiêu lưu để sưu tầm ${FC.character.ITEMS.length} món Áo giáp, Vũ khí, Khiên Banner rồi kéo thả lên nhân vật!</p>
             </div>
             <div class="page-head__actions">
               <a href="#/" class="btn btn--ghost"><i data-lucide="home"></i>Trang chủ</a>

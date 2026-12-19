@@ -70,10 +70,11 @@ window.FC = window.FC || {};
       { id: 'tunic_gold', name: 'Áo Vàng Hoàng Kim' },
     ],
     pants: [
-      { id: '#2B3A67', name: 'Quần bò Steve' },
-      { id: '#5C4028', name: 'Nâu thám hiểm' },
-      { id: '#1F1D24', name: 'Đen than' },
-      { id: '#443440', name: 'Tím Obsidian' },
+      { id: '#2B3A67', name: 'Quần bò Steve', color: '#2B3A67' },
+      { id: '#5C4028', name: 'Nâu thám hiểm', color: '#5C4028' },
+      { id: '#1F1D24', name: 'Đen than', color: '#1F1D24' },
+      { id: '#443440', name: 'Tím Obsidian', color: '#443440' },
+      { id: 'stick3', name: 'Quần 3 Gậy (3D)', color: '#C99C58' },
     ],
     capes: [
       { id: 'none', name: 'Không áo choàng' },
@@ -98,6 +99,7 @@ window.FC = window.FC || {};
     gold: { main: '#E8BC38', hi: '#FEF08A', dark: '#9A6E11', trim: '#713F12' },
     diamond: { main: '#38C8DE', hi: '#A5F3FC', dark: '#167E94', trim: '#0E4F5E' },
     netherite: { main: '#42393F', hi: '#C084FC', dark: '#231D21', trim: '#E6C15A' },
+    stick3: { main: '#332A47', hi: '#C99C58', dark: '#1E182C', trim: '#E6C15A' },
   };
 
   const BANNER_SHIELD_PALETTES = {
@@ -135,6 +137,7 @@ window.FC = window.FC || {};
     { id: 'legs_gold', slot: 'leggings', category: 'armor', rarity: 'rare', name: 'Quần Giáp Vàng', material: 'gold', armor: 3, damage: 0, desc: 'Quần giáp Vàng lấp lánh.' },
     { id: 'legs_diamond', slot: 'leggings', category: 'armor', rarity: 'epic', name: 'Quần Giáp Kim Cương', material: 'diamond', armor: 6, damage: 0, desc: 'Quần giáp Kim Cương siêu cứng.' },
     { id: 'legs_netherite', slot: 'leggings', category: 'armor', rarity: 'legendary', name: 'Quần Giáp Netherite', material: 'netherite', armor: 6, damage: 0, desc: 'Quần giáp Netherite đẳng cấp huyền thoại.' },
+    { id: 'legs_stick3', slot: 'leggings', category: 'armor', rarity: 'epic', name: 'Quần Giáp 3 Gậy', material: 'stick3', armor: 6, damage: 0, desc: 'Quần giáp độc quyền ThreeStick nổi khối 3 gậy gỗ 3D ngay mặt trước!' },
 
     // Giày (Boots)
     { id: 'boots_leather', slot: 'boots', category: 'armor', rarity: 'common', name: 'Giày Da', material: 'leather', armor: 1, damage: 0, desc: 'Giày da nhẹ giúp băng rừng êm ái.' },
@@ -410,6 +413,7 @@ window.FC = window.FC || {};
     if (id.includes('gold')) return 'gold';
     if (id.includes('diamond')) return 'diamond';
     if (id.includes('netherite')) return 'netherite';
+    if (id.includes('stick3')) return 'stick3';
     return null;
   }
 
@@ -567,14 +571,26 @@ window.FC = window.FC || {};
         <rect x="9" y="6" width="2" height="2" fill="${p.hi}"/>
         <rect x="5" y="10" width="6" height="2" fill="${p.trim}"/>`;
     } else if (it.slot === 'leggings') {
-      const p = armorMaterialFromId(it.id) || MATERIAL_PALETTES.iron;
-      body = `
-        <rect x="3" y="2" width="10" height="12" fill="#110C0A"/>
-        <rect x="4" y="3" width="8" height="3" fill="${p.main}"/>
-        <rect x="5" y="3" width="6" height="1" fill="${p.hi}"/>
-        <rect x="4" y="6" width="3" height="7" fill="${p.main}"/>
-        <rect x="9" y="6" width="3" height="7" fill="${p.dark}"/>
-        <rect x="7" y="6" width="2" height="7" fill="#110C0A"/>`;
+      if (it.id === 'legs_stick3') {
+        body = `
+          <rect x="3" y="2" width="10" height="12" fill="#110C0A"/>
+          <rect x="4" y="3" width="8" height="2" fill="#E6C15A"/>
+          <rect x="4" y="5" width="3" height="8" fill="#332A47"/>
+          <rect x="9" y="5" width="3" height="8" fill="#241D38"/>
+          <rect x="7" y="5" width="2" height="8" fill="#110C0A"/>
+          <path fill="#C99C58" d="M5 8h1v1H5zm1-1h1v1H6zm1-1h1v1H7z"/>
+          <path fill="#E2B978" d="M5 11h1v1H5zm1-1h1v1H6zm1-1h1v1H7zm1-1h1v1H8zm1-1h1v1H9zm1-1h1v1h1z"/>
+          <path fill="#996B2F" d="M8 10h1v1H8zm1-1h1v1H9zm1-1h1v1h1z"/>`;
+      } else {
+        const p = armorMaterialFromId(it.id) || MATERIAL_PALETTES.iron;
+        body = `
+          <rect x="3" y="2" width="10" height="12" fill="#110C0A"/>
+          <rect x="4" y="3" width="8" height="3" fill="${p.main}"/>
+          <rect x="5" y="3" width="6" height="1" fill="${p.hi}"/>
+          <rect x="4" y="6" width="3" height="7" fill="${p.main}"/>
+          <rect x="9" y="6" width="3" height="7" fill="${p.dark}"/>
+          <rect x="7" y="6" width="2" height="7" fill="#110C0A"/>`;
+      }
     } else if (it.slot === 'boots') {
       const p = armorMaterialFromId(it.id) || MATERIAL_PALETTES.iron;
       body = `
@@ -803,9 +819,10 @@ window.FC = window.FC || {};
     const sp = chestPal
       ? { main: chestPal.main, trim: chestPal.dark, sleeve: chestPal.dark, hi: chestPal.hi }
       : baseShirt;
-    const legsMain = legsPal ? legsPal.main : c.pants;
-    const legsDark = legsPal ? legsPal.dark : shadeHex(c.pants, -22);
-    const legsTop = legsPal ? legsPal.hi : shadeHex(c.pants, 14);
+    const basePantsHex = c.pants === 'stick3' ? '#241D38' : c.pants;
+    const legsMain = legsPal ? legsPal.main : basePantsHex;
+    const legsDark = legsPal ? legsPal.dark : shadeHex(basePantsHex, -22);
+    const legsTop = legsPal ? legsPal.hi : shadeHex(basePantsHex, 14);
     const bootMain = bootsPal ? bootsPal.main : '#2E2926';
     const bootDark = bootsPal ? bootsPal.dark : '#1A1715';
     const bootTop = bootsPal ? bootsPal.hi : '#443E3A';
@@ -863,6 +880,14 @@ window.FC = window.FC || {};
           <rect x="14.0" y="33.4" width="3.8" height="2.6" fill="${legsPal.hi}"/>
           <rect x="20.0" y="33.4" width="3.8" height="2.6" fill="${legsPal.main}"/>
           <rect x="14.0" y="33.4" width="3.8" height="0.8" fill="#FFFFFF" opacity="0.22"/>
+        ` : ''}
+        ${c.leggings === 'legs_stick3' || (!legsPal && c.pants === 'stick3') ? `
+          <rect x="14.2" y="31.5" width="9.8" height="7.5" fill="#1A1429"/>
+          <rect x="14.2" y="31.5" width="9.8" height="0.8" fill="#E6C15A"/>
+          <rect x="14.2" y="38.2" width="9.8" height="0.8" fill="#E6C15A"/>
+          <line x1="15.2" y1="35.6" x2="18.2" y2="32.6" stroke="#C99C58" stroke-width="1.2"/>
+          <line x1="16.2" y1="37.6" x2="21.4" y2="32.4" stroke="#E2B978" stroke-width="1.4"/>
+          <line x1="19.6" y1="37.6" x2="22.8" y2="34.4" stroke="#C99C58" stroke-width="1.2"/>
         ` : ''}
         <!-- Giày (nổi nhẹ ra ngoài ở mắt cá) -->
         ${box3dIso(19.2, 39.2, 5.4, 4.8, 2.8, 1.5, bootDark, shadeHex(bootDark, -18), bootTop)}
@@ -1102,6 +1127,7 @@ window.FC = window.FC || {};
     gold:      { main: '#E8BC38', hi: '#FEF08A', dark: '#9A6E11', trim: '#713F12', accent: '#FFFBEB' },
     diamond:   { main: '#2BC0BC', hi: '#7AFDF5', dark: '#127D78', trim: '#0B4A48', accent: '#E0F2FE' },
     netherite: { main: '#4A4046', hi: '#72646D', dark: '#292226', trim: '#171316', accent: '#C084FC' },
+    stick3:    { main: '#332A47', hi: '#C99C58', dark: '#1E182C', trim: '#E6C15A', accent: '#E2B978' },
   };
 
   function armor3dPal(key) {
@@ -1109,7 +1135,29 @@ window.FC = window.FC || {};
   }
 
   function armorClass(matKey) {
-    return 'mc3d-part mc3d-armor' + ((matKey === 'diamond' || matKey === 'netherite') ? ' mc3d-enchanted' : '');
+    return 'mc3d-part mc3d-armor' + ((matKey === 'diamond' || matKey === 'netherite' || matKey === 'stick3') ? ' mc3d-enchanted' : '');
+  }
+
+  function renderPantsStick3Front3D(zFront, isArmor) {
+    const out = [];
+    if (!isArmor) {
+      out.push(armorPlateCube('mc3d-part mc3d-armor', 46, 6, 24, 0, 32, 0, '#1E182C', '#141020', '#E6C15A'));
+    }
+    const plaqueFront = {
+      bg: '#241D38',
+      html: `<svg viewBox="0 0 14 12" preserveAspectRatio="none" shape-rendering="crispEdges">
+        <rect width="14" height="12" fill="#E6C15A"/>
+        <rect x="1" y="1" width="12" height="10" fill="#241D38"/>
+        <rect x="2" y="2" width="10" height="8" fill="#1A1429"/>
+      </svg>`,
+    };
+    const plaqueCls = isArmor ? 'mc3d-part mc3d-armor mc3d-enchanted' : 'mc3d-part mc3d-armor';
+    out.push(armorPlateCube(plaqueCls, 28, 24, 4, 0, 44, zFront + 1.5, plaqueFront, '#171324', '#E6C15A'));
+    // 3 gậy gỗ Minecraft nổi khối 3D chéo trước mặt quần
+    out.push(armorPlateCube('mc3d-part mc3d-armor', 4, 18, 4, -5.5, 40.5, zFront + 5.5, '#C99C58', '#8B5A2B', '#E2B978', 'rotateZ(45deg)'));
+    out.push(armorPlateCube('mc3d-part mc3d-armor', 4.5, 25, 5, 0, 44, zFront + 6.5, '#E2B978', '#996B2F', '#FFF0C2', 'rotateZ(45deg)'));
+    out.push(armorPlateCube('mc3d-part mc3d-armor', 4, 18, 4, 5.5, 47.5, zFront + 5.5, '#C99C58', '#8B5A2B', '#E2B978', 'rotateZ(45deg)'));
+    return out.join('');
   }
 
   function armorCuirassSvg(pal, isBack, matKey) {
@@ -1279,8 +1327,16 @@ window.FC = window.FC || {};
       parts.push(armorPlateCube(cls, 49, 14, 27, 0, 34, 0, legsPal.dark, shadeHex(legsPal.dark, -14), legsPal.main));
       parts.push(box3dHtml(cls, 25, 38, 25, { front: gFace, back: gFace, left: gFace, right: gFace, top: legsPal.hi, bottom: legsPal.trim }, 'translate3d(-11px, 50px, 0)'));
       parts.push(box3dHtml(cls, 25, 38, 25, { front: gFace, back: gFace, left: gFace, right: gFace, top: legsPal.hi, bottom: legsPal.trim }, 'translate3d(11px, 50px, 0)'));
-      parts.push(armorPlateCube(cls, 15, 12, 4, -11, 56, 14, legsPal.hi, legsPal.main, legsPal.accent || legsPal.hi));
-      parts.push(armorPlateCube(cls, 15, 12, 4, 11, 56, 14, legsPal.hi, legsPal.main, legsPal.accent || legsPal.hi));
+      if (legsKey === 'stick3') {
+        parts.push(armorPlateCube(cls, 15, 8, 4, -11, 61, 14, legsPal.hi, legsPal.main, legsPal.accent || legsPal.hi));
+        parts.push(armorPlateCube(cls, 15, 8, 4, 11, 61, 14, legsPal.hi, legsPal.main, legsPal.accent || legsPal.hi));
+        parts.push(renderPantsStick3Front3D(13, true));
+      } else {
+        parts.push(armorPlateCube(cls, 15, 12, 4, -11, 56, 14, legsPal.hi, legsPal.main, legsPal.accent || legsPal.hi));
+        parts.push(armorPlateCube(cls, 15, 12, 4, 11, 56, 14, legsPal.hi, legsPal.main, legsPal.accent || legsPal.hi));
+      }
+    } else if (c.pants === 'stick3') {
+      parts.push(renderPantsStick3Front3D(10.5, false));
     }
 
     // 4. Giày giáp 3D dày
@@ -1328,9 +1384,10 @@ window.FC = window.FC || {};
 
     const baseShirt = getShirtPalette(c.shirt);
     const sp = baseShirt;
-    const legsMain = c.pants;
-    const legsDark = shadeHex(c.pants, -20);
-    const legsTrim = shadeHex(c.pants, 14);
+    const basePantsHex = c.pants === 'stick3' ? '#241D38' : c.pants;
+    const legsMain = basePantsHex;
+    const legsDark = shadeHex(basePantsHex, -20);
+    const legsTrim = shadeHex(basePantsHex, 14);
     const bootMain = '#2E2926';
     const bootDark = '#1A1715';
     const bootHi = '#4A4440';
